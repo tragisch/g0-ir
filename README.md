@@ -12,7 +12,7 @@ breaking changes are recorded in the [CHANGELOG](docs/CHANGELOG.md).
 
 | Component | Version | Publication status |
 | --- | --- | --- |
-| G0-IR | 0.5.0 | Release candidate (source checkout; GitHub and crates.io publication pending) |
+| G0-IR | 0.5.0 | Current Version |
 | [vex-format](https://crates.io/crates/vex-format/0.1.0) | 0.1.0 | Published |
 
 See the [installation guide](docs/guides/installation.md) for available
