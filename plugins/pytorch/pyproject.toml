@@ -1,0 +1,12 @@
+[project]
+name = "g0-ir-pytorch-tools"
+version = "0.1.0"
+description = "PyTorch Frontend and Exporter tools for G0-IR."
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.2.0",
+    "numpy>=1.24.0",
+]
+
+[tool.uv]
+package = false

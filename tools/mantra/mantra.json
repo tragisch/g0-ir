@@ -1,0 +1,12 @@
+{
+  "products": [{
+    "id": "G0-IR",
+    "name": "G0-IR",
+    "requirements": [
+      {"path": "../../docs/requirements", "source": "markup"},
+      {"path": "../../docs/architecture", "source": "markup"}
+    ],
+    "annotations": [{"path": "../../target/mantra/annotations.json", "source": "schema"}],
+    "test_runs": [{"path": "../../target/mantra/test-runs.json", "source": "schema"}]
+  }]
+}

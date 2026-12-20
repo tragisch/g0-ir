@@ -1,0 +1,75 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+package(default_visibility = ["//visibility:private"])
+
+rust_library(
+    name = "g0_ir_coreai",
+    srcs = ["src/lib.rs"],
+    edition = "2021",
+    deps = ["//:g0_ir_lib"],
+)
+
+rust_binary(
+    name = "g0-ir-coreai",
+    srcs = ["src/main.rs"],
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":g0_ir_coreai",
+        "//:g0_ir_lib",
+    ],
+)
+
+rust_test(
+    name = "coreai_unit_test",
+    size = "small",
+    srcs = ["tests/coreai_unit.rs"],
+    compile_data = ["//crates/g0-ir:tests/fixtures/execution_mlp.g0-ir.json"],
+    edition = "2021",
+    deps = [
+        ":g0_ir_coreai",
+        "//:g0_ir_lib",
+    ],
+)
+
+rust_test(
+    name = "coreai_conformance_test",
+    size = "small",
+    srcs = ["tests/coreai_conformance.rs"],
+    data = ["//tools/testing/conformance:corpus"],
+    edition = "2021",
+    deps = [
+        ":g0_ir_coreai",
+        "//:g0_ir_lib",
+    ],
+)
+
+# The native report records skipped runtime checks unless local backends are enabled.
+rust_test(
+    name = "coreai_opset2_e2e_test",
+    size = "small",
+    srcs = ["tests/coreai_opset2_e2e.rs"],
+    edition = "2021",
+    deps = [
+        ":g0_ir_coreai",
+        "//:g0_ir_lib",
+    ],
+)
+
+sh_test(
+    name = "execution_mlp_coreai_e2e_test",
+    srcs = ["verify_execution_mlp.sh"],
+    data = [
+        "pyproject.toml",
+        "uv.lock",
+        "verify_execution_mlp.py",
+        ":g0-ir-coreai",
+        "//:g0-ir",
+        "//crates/g0-ir:tests/fixtures/execution_mlp.g0-ir.json",
+    ],
+    tags = [
+        "manual",
+        "requires-macos27",
+    ],
+)

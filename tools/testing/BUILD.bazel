@@ -1,0 +1,49 @@
+load("@rules_python//python:defs.bzl", "py_binary", "py_library")
+
+py_library(
+    name = "native_tests_lib",
+    srcs = [
+        "__init__.py",
+        "native_tests.py",
+    ],
+    visibility = [
+        "//tools/mantra:__pkg__",
+        "//tools/release:__pkg__",
+    ],
+)
+
+py_library(
+    name = "mutations_lib",
+    srcs = ["mutations.py"],
+    visibility = ["//tools/release:__pkg__"],
+    deps = [
+        ":native_tests_lib",
+        "//tools/mantra:pilot_lib",
+    ],
+)
+
+py_binary(
+    name = "native_tests",
+    srcs = ["native_tests.py"],
+    deps = [":native_tests_lib"],
+)
+
+py_binary(
+    name = "unit_tests",
+    srcs = ["unit_tests.py"],
+    legacy_create_init = 0,
+)
+
+py_binary(
+    name = "mutations",
+    srcs = ["mutations.py"],
+    deps = [":mutations_lib"],
+)
+
+filegroup(
+    name = "verification_scripts",
+    srcs = [
+        "buildifier.sh",
+        "verify-linux.sh",
+    ],
+)

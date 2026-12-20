@@ -1,0 +1,27 @@
+load("@package_metadata//licenses/rules:license.bzl", "license")
+load("@package_metadata//rules:package_metadata.bzl", "package_metadata")
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+package(default_package_metadata = [":package_metadata"])
+
+# G0-IR uses the MIT option of the published dual-licensed crate.
+license(
+    name = "license",
+    kind = "@package_metadata//licenses/spdx:MIT",
+    text = "LICENSE-MIT",
+)
+
+package_metadata(
+    name = "package_metadata",
+    attributes = [":license"],
+    purl = "pkg:cargo/vex-format@0.1.0",
+    visibility = ["//visibility:public"],
+)
+
+rust_library(
+    name = "vex_format",
+    srcs = ["src/lib.rs"],
+    compile_data = ["src/network.plist"],
+    edition = "2021",
+    visibility = ["//visibility:public"],
+)

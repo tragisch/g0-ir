@@ -1,0 +1,10 @@
+alias(
+    name = "corpus",
+    actual = "//crates/g0-ir:conformance_corpus",
+    visibility = [
+        "//plugins/coreai:__pkg__",
+        "//plugins/nm_lib:__pkg__",
+        "//plugins/pytorch:__pkg__",
+        "//plugins/tensorflow:__pkg__",
+    ],
+)

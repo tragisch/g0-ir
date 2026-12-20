@@ -1,0 +1,92 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+package(default_visibility = ["//visibility:private"])
+
+rust_library(
+    name = "g0_ir_nm_lib",
+    srcs = ["src/lib.rs"],
+    compile_data = ["src/nm_lib.profile.json"],
+    edition = "2021",
+    deps = ["//:g0_ir_lib"],
+)
+
+rust_binary(
+    name = "g0-ir-nm_lib",
+    srcs = ["src/main.rs"],
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":g0_ir_nm_lib",
+        "//:g0_ir_lib",
+    ],
+)
+
+rust_test(
+    name = "plugin_test",
+    size = "small",
+    srcs = ["tests/plugin_test.rs"],
+    compile_data = ["src/nm_lib.profile.json"],
+    data = ["//tools/testing/conformance:corpus"],
+    edition = "2021",
+    deps = [
+        ":g0_ir_nm_lib",
+        "//:g0_ir_lib",
+    ],
+)
+
+# Only the explicit FFI suite needs the external archive supplied by native_tests.py.
+rust_library(
+    name = "g0_ir_nm_lib_ffi",
+    testonly = True,
+    srcs = [
+        "src/lib.rs",
+        "src/session.rs",
+    ],
+    compile_data = ["src/nm_lib.profile.json"],
+    crate_features = ["ffi"],
+    crate_name = "g0_ir_nm_lib",
+    edition = "2021",
+    tags = ["manual"],
+    deps = ["//:g0_ir_lib"],
+)
+
+_NM_LIB_LINK_FLAGS = ["-Clink-arg=$(execpath @nm_lib_archive//:libnm_api_static.a)"] + select({
+    "@platforms//os:macos": [
+        "-lframework=Accelerate",
+        "-lframework=Foundation",
+        "-lframework=Metal",
+        "-lframework=MetalPerformanceShaders",
+        "-lframework=MetalPerformanceShadersGraph",
+        "-lobjc",
+    ],
+    "//conditions:default": [],
+})
+
+rust_test(
+    name = "nm_lib_ffi_unit_test",
+    size = "small",
+    compile_data = [
+        "src/nm_lib.profile.json",
+        "@nm_lib_archive//:libnm_api_static.a",
+    ],
+    crate = ":g0_ir_nm_lib_ffi",
+    crate_features = ["ffi"],
+    rustc_flags = _NM_LIB_LINK_FLAGS,
+    tags = ["manual"],
+)
+
+rust_test(
+    name = "nm_lib_session_test",
+    size = "small",
+    srcs = ["tests/nm_lib_session.rs"],
+    compile_data = ["@nm_lib_archive//:libnm_api_static.a"],
+    crate_features = ["ffi"],
+    data = ["//tools/testing/conformance:corpus"],
+    edition = "2021",
+    rustc_flags = _NM_LIB_LINK_FLAGS,
+    tags = ["manual"],
+    deps = [
+        ":g0_ir_nm_lib_ffi",
+        "//:g0_ir_lib",
+    ],
+)

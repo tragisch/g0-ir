@@ -1,0 +1,34 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+package(default_visibility = ["//visibility:private"])
+
+rust_library(
+    name = "g0_ir_pytorch",
+    srcs = ["src/lib.rs"],
+    edition = "2021",
+    deps = ["//:g0_ir_lib"],
+)
+
+rust_binary(
+    name = "g0-ir-pytorch",
+    srcs = ["src/main.rs"],
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":g0_ir_pytorch",
+        "//:g0_ir_lib",
+    ],
+)
+
+# The native report records skipped runtime checks unless local backends are enabled.
+rust_test(
+    name = "pytorch_backend_test",
+    size = "small",
+    srcs = ["tests/pytorch_backend.rs"],
+    data = ["//tools/testing/conformance:corpus"],
+    edition = "2021",
+    deps = [
+        ":g0_ir_pytorch",
+        "//:g0_ir_lib",
+    ],
+)

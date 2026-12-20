@@ -1,0 +1,73 @@
+# Bazel
+/bazel-*
+/.bazel-cache/
+
+# Rust and build outputs
+target/
+*.rs.bk
+*.pdb
+rustc-ice-*.txt
+
+# Python and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+/build/
+/dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Coverage and profiling
+.coverage
+.coverage.*
+htmlcov/
+/coverage/
+*.profraw
+*.profdata
+
+# Local analysis and release artifacts
+/.grail-db/
+/artifacts/
+/evidence/
+*.log
+*.tmp
+*.bak
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.envrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Generated benchmark and example artifacts
+/benchmarks/pytorch_deepmodel/deepmodel.g0-ir.json
+/benchmarks/pytorch_deepmodel/deepmodel.g0-ir.rs
+/benchmarks/pytorch_deepmodel/deepmodel_coreai.py
+/benchmarks/pytorch_deepmodel/run_coreai_bench.py
+/benchmarks/pytorch_deepmodel/deepmodel_generated_bench.rs
+/benchmarks/pytorch_deepmodel/deepmodel_bench
+/examples/pytorch_transformer/build/
+*.aimodel/
+
+# macOS
+.DS_Store
+._*
+__MACOSX/
+.localized
+.AppleDouble
+.LSOverride
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~

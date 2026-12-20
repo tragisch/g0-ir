@@ -1,0 +1,6 @@
+# Binary test fixtures and weight packages
+*.girw binary
+*.f32 binary
+*.i64 binary
+*.bool binary
+*.png binary

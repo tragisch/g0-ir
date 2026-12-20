@@ -1,0 +1,18 @@
+[package]
+publish = false
+name = "g0-ir-coreai"
+version = "0.1.0"
+edition = "2021"
+description = "External G0-IR backend plugin for Core AI Python authoring code."
+license = "MIT"
+
+[lib]
+name = "g0_ir_coreai"
+path = "src/lib.rs"
+
+[[bin]]
+name = "g0-ir-coreai"
+path = "src/main.rs"
+
+[dependencies]
+g0-ir = { path = "../../crates/g0-ir" }

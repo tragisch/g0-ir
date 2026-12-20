@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "G0-IR backend capability profile, profile_version 1",
+  "description": "What a backend accepts (docs/specifications/plugin-protocol.md). Readers ignore members not listed here. G0-IR rejects unknown operation, dtype and rule names.",
+  "type": "object",
+  "required": [
+    "profile_version",
+    "backend",
+    "dtypes",
+    "supports_quantization",
+    "supports_external_weights",
+    "requires_constant_data",
+    "operations"
+  ],
+  "properties": {
+    "profile_version": {
+      "const": 1
+    },
+    "backend": {
+      "type": "string"
+    },
+    "g0_ir": {
+      "type": "object",
+      "properties": {
+        "format_versions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "opset_versions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "dtypes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "float16",
+          "bfloat16",
+          "float32",
+          "float64",
+          "int8",
+          "uint8",
+          "int32",
+          "int64",
+          "bool"
+        ]
+      }
+    },
+    "promoted_dtypes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "float16",
+          "bfloat16",
+          "float32",
+          "float64",
+          "int8",
+          "uint8",
+          "int32",
+          "int64",
+          "bool"
+        ]
+      }
+    },
+    "supports_quantization": {
+      "type": "boolean"
+    },
+    "supports_external_weights": {
+      "type": "boolean"
+    },
+    "external_storage_dtypes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "float16",
+          "bfloat16",
+          "float32",
+          "float64",
+          "int4",
+          "uint4",
+          "int8",
+          "uint8"
+        ]
+      }
+    },
+    "requires_constant_data": {
+      "type": "boolean"
+    },
+    "supports_multiple_outputs": {
+      "type": "boolean"
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "Input",
+              "Constant",
+              "Add",
+              "Sub",
+              "Mul",
+              "Div",
+              "Neg",
+              "Exp",
+              "Sqrt",
+              "GELU",
+              "SiLU",
+              "MatMul",
+              "ReduceMean",
+              "ReduceSum",
+              "ReduceMax",
+              "Concat",
+              "Gather",
+              "Slice",
+              "Expand",
+              "Squeeze",
+              "Unsqueeze",
+              "Pad",
+              "Where",
+              "Conv2D",
+              "MaxPool2D",
+              "AveragePool2D",
+              "BatchNorm2D",
+              "LayerNorm",
+              "RMSNorm",
+              "ReLU",
+              "Sigmoid",
+              "Tanh",
+              "Softmax",
+              "MaskedSoftmax",
+              "Reshape",
+              "Transpose",
+              "Equal",
+              "Less",
+              "LessOrEqual",
+              "Greater",
+              "GreaterOrEqual",
+              "Not",
+              "And",
+              "Or",
+              "Cast",
+              "Range",
+              "Erf",
+              "Log",
+              "Abs",
+              "Sin",
+              "Cos",
+              "Pow",
+              "Min",
+              "Max",
+              "Clip",
+              "ReduceMin",
+              "ArgMax"
+            ]
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "allowed"
+              ],
+              "properties": {
+                "allowed": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "last_axis",
+                "bias_required",
+                "symmetric_pads",
+                "flatten_to_2d",
+                "float_inputs"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

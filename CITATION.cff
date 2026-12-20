@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use G0-IR, please cite this software using the metadata below."
+title: G0-IR
+type: software
+authors:
+  - name: tragisch
+version: 0.5.0
+abstract: A small intermediate representation for framework-independent computational graphs.
+license: MIT

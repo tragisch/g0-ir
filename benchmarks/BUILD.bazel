@@ -1,0 +1,22 @@
+load("@rules_python//python:defs.bzl", "py_binary")
+load("@rules_rust//rust:defs.bzl", "rust_binary")
+
+rust_binary(
+    name = "benchmark",
+    srcs = ["src/benchmark.rs"],
+    compile_data = ["src/measure.rs"],
+    edition = "2021",
+    visibility = ["//:__pkg__"],
+    deps = ["//crates/g0-ir:g0_ir_lib"],
+)
+
+# The full benchmark uses the plugin's locked PyTorch environment.
+py_binary(
+    name = "smoke",
+    srcs = [
+        "direct.py",
+        "run.py",
+    ],
+    args = ["--smoke"],
+    main = "run.py",
+)

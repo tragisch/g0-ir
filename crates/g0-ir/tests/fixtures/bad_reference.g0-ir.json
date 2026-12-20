@@ -1,0 +1,1 @@
+{"format_version":1,"name":"bad_reference","metadata":{},"inputs":[0],"outputs":[99],"values":[{"id":0,"name":"x","producer":0,"tensor":{"dtype":"float32","shape":[1],"layout":null,"quantization":null,"name":"x"}}],"nodes":[{"id":0,"name":"x","operation":"Input","inputs":[],"outputs":[0],"attributes":{},"metadata":{}}]}

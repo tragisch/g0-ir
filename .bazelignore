@@ -1,0 +1,4 @@
+plugins/tensorflow/.venv
+plugins/pytorch/.venv
+plugins/coreai/.venv
+target

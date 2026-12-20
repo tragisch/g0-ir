@@ -1,0 +1,10 @@
+[package]
+publish = false
+name = "g0-ir-tensorflow"
+version = "0.1.0"
+edition = "2021"
+description = "External G0-IR backend plugin emitting TensorFlow tf.Module code."
+license = "MIT"
+
+[dependencies]
+g0-ir = { path = "../../crates/g0-ir" }

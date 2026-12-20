@@ -1,0 +1,42 @@
+load("@package_metadata//licenses/rules:license.bzl", "license")
+load("@package_metadata//purl:purl.bzl", "purl")
+load("@package_metadata//rules:package_metadata.bzl", "package_metadata")
+
+license(
+    name = "license",
+    kind = "@package_metadata//licenses/spdx:MIT",
+    text = "LICENSE",
+)
+
+package_metadata(
+    name = "package_metadata",
+    attributes = [":license"],
+    purl = purl.bazel(
+        module_name(),
+        module_version(),
+    ),
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "benchmark",
+    actual = "//benchmarks:benchmark",
+)
+
+alias(
+    name = "g0-ir",
+    actual = "//crates/g0-ir:g0-ir",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "g0_ir_lib",
+    actual = "//crates/g0-ir:g0_ir_lib",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "conformance_corpus",
+    actual = "//crates/g0-ir:conformance_corpus",
+    visibility = ["//visibility:private"],
+)

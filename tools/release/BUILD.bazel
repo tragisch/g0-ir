@@ -1,0 +1,39 @@
+load("@rules_python//python:defs.bzl", "py_binary", "py_library")
+
+py_library(
+    name = "release_lib",
+    srcs = [
+        "__init__.py",
+        "release.py",
+    ],
+    data = [":consumer_sources"],
+    visibility = ["//tools/mantra:__pkg__"],
+    deps = ["//tools/testing:native_tests_lib"],
+)
+
+py_binary(
+    name = "verify",
+    srcs = ["release.py"],
+    main = "release.py",
+    deps = [":release_lib"],
+)
+
+py_binary(
+    name = "publication",
+    srcs = ["publication.py"],
+    deps = [
+        ":release_lib",
+        "//tools/mantra:report_lib",
+        "//tools/testing:mutations_lib",
+        "//tools/testing:native_tests_lib",
+    ],
+)
+
+filegroup(
+    name = "consumer_sources",
+    srcs = [
+        "consumer.rs",
+        "independent.rs",
+        "reproduce.sh",
+    ],
+)

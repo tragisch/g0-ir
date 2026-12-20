@@ -1,0 +1,132 @@
+{
+  "crates/g0-ir/src/emitters/dot.rs": {
+    "pub fn to_dot(": ["REQ-DOT-001","REQ-DOT-002","REQ-DOT-003"],
+    "fn dot_id(": ["REQ-DOT-001"],
+    "fn escape_label(": ["REQ-DOT-002"]
+  },
+  "crates/g0-ir/src/cli/mod.rs": {
+    "pub fn run_args": ["REQ-DOT-003","REQ-VEX-004"]
+  },
+  "crates/g0-ir/src/emitters/vex.rs": {
+    "pub fn to_vex(": ["REQ-VEX-001","REQ-VEX-002","REQ-VEX-003","REQ-VEX-004","REQ-VEX-005","REQ-VEX-006"],
+    "fn place_layers(": ["REQ-VEX-002"],
+    "fn network_node(": ["REQ-VEX-005"]
+  },
+  "crates/g0-ir/tests/vex_format_contract.rs": {
+    "    fn v2_header_points_past_the_complete_layout(": ["REQ-VEX-003"],
+    "    fn layout_matches_the_native_vex_writer(": ["REQ-VEX-003"],
+    "    fn rejects_invalid_text_endpoints_and_geometry(": ["REQ-VEX-006"]
+  },
+  "crates/g0-ir/tests/visualization.rs": {
+    "fn vex_export_preserves_parallel_inputs_and_escapes_dot(": ["REQ-VEX-001"],
+    "fn vex_cli_writes_binary_only_after_validation(": ["REQ-VEX-004"]
+  },
+  "plugins/pytorch/export.py": {
+    "def main(": ["REQ-TORCH-004"]
+  },
+  "plugins/pytorch/torch_to_g0_ir.py": {
+    "    def convert(": ["REQ-TORCH-004","REQ-TORCH-006","REQ-XFW-001","REQ-XFW-002","REQ-XFW-003"],
+    "    def finish(": ["REQ-TORCH-005"],
+    "def merge_dimension_exports(": ["REQ-TORCH-008"],
+    "def export_model(": ["REQ-TORCH-004","REQ-TORCH-005","REQ-TORCH-006","REQ-TORCH-007","REQ-TORCH-008"]
+  },
+  "plugins/pytorch/test_torch_to_g0_ir.py": {
+    "    def test_nonfinite_constants_are_rejected(": {"clarifies": ["REQ-TORCH-006"]},
+    "    def test_default_parameter_uses_requested_dtype(": {"clarifies": ["REQ-TORCH-007"]},
+    "    def test_layer_norm_default_scale_uses_requested_dtype(": {"clarifies": ["REQ-TORCH-007"]},
+    "    def test_mlp_uses_v4_inline_weights_and_opset1(": ["REQ-TORCH-006"],
+    "    def test_large_weights_move_to_a_girw_package(": ["REQ-TORCH-007"],
+    "    def test_opset2_elementwise_reduction_and_shape_operations(": ["REQ-TORCH-006"],
+    "    def test_cnn_with_batch_norm_and_pooling(": ["REQ-TORCH-006"],
+    "    def test_layer_norm_and_batched_matmul(": ["REQ-TORCH-006"],
+    "    def test_small_transformer_with_embeddings_and_masks(": ["REQ-TORCH-006"],
+    "    def test_torch_transformer_encoder_layer_with_padding_mask(": ["REQ-TORCH-006"],
+    "    def test_opset5_elementwise_clip_and_argmax(": ["REQ-TORCH-006"],
+    "    def test_float64_model_exports_and_runs_in_double_precision(": ["REQ-TORCH-007"],
+    "    def test_float64_weights_move_to_a_girw_package(": ["REQ-TORCH-007"],
+    "    def test_unsupported_operation_is_reported(": ["REQ-TORCH-006"],
+    "    def test_dynamic_batch_exports_a_template(": ["REQ-TORCH-008"],
+    "    def test_dynamic_batch_transformer_binds_reshape_targets(": ["REQ-TORCH-008"],
+    "    def test_derived_sizes_become_dimension_expressions(": ["REQ-TORCH-008"],
+    "    def test_unsupported_dimension_dependencies_are_rejected(": ["REQ-TORCH-008"]
+  },
+  "plugins/pytorch/src/lib.rs": {
+    "fn emit_module(": ["REQ-XFW-001","REQ-XFW-002","REQ-XFW-003"]
+  },
+  "plugins/tensorflow/tensorflow_to_g0_ir.py": {
+    "def export_saved_model(": ["REQ-TF-005","REQ-TF-006","REQ-XFW-001","REQ-XFW-002","REQ-XFW-003"],
+    "    def lower(": ["REQ-TF-007","REQ-TF-008","REQ-TF-010"],
+    "    def spatial(": ["REQ-TF-008"],
+    "    def constant(": ["REQ-TF-007","REQ-TF-009"],
+    "def export_model(": ["REQ-TF-008","REQ-TF-009","REQ-TF-010"]
+  },
+  "plugins/tensorflow/test_tensorflow_to_g0_ir.py": {
+    "    def test_importer_rejects_unpinned_tensorflow(": {"clarifies": ["REQ-TF-010"]},
+    "    def test_nested_dictionary_outputs_preserve_paths_and_values(": {"clarifies": ["REQ-TF-005"]},
+    "    def test_saved_signature_with_dynamic_batch_multiple_inputs_and_outputs(": ["REQ-TF-005"],
+    "    def test_integer_ids_and_gather(": ["REQ-TF-007"],
+    "    def test_integer_table_and_constant_indices_preserve_precision(": ["REQ-TF-007"],
+    "    def test_batched_gather_is_rejected(": ["REQ-TF-010"],
+    "    def test_keras_cnn_same_padding_and_batch_norm(": ["REQ-TF-008"],
+    "    def test_script_and_transposed_batched_matmul(": ["REQ-TF-008"],
+    "    def test_layer_norm_silu_and_fully_masked_rows(": ["REQ-TF-008"],
+    "    def test_builtin_and_deterministic_weight_package(": ["REQ-TF-009"],
+    "    def test_unsupported_operation_and_dtype_are_diagnostic(": ["REQ-TF-010"]
+  },
+  "tools/testing/conformance/cross_framework/test_conversions.py": {
+    "    def test_float_integer_and_boolean_outputs(": {"clarifies": ["REQ-XFW-001"]},
+    "    def test_rust_output_parses_dtype_and_boolean_inputs(": {"clarifies": ["REQ-XFW-001"]},
+    "    def test_integer(": {"clarifies": ["REQ-XFW-001"]},
+    "    def test_dense(": ["REQ-XFW-001"],
+    "    def test_embedding(": ["REQ-XFW-001"],
+    "    def test_cnn(": ["REQ-XFW-002"],
+    "    def test_dilated(": ["REQ-XFW-002"],
+    "    def test_attention(": ["REQ-XFW-003"],
+    "    def test_residual(": ["REQ-XFW-003"],
+    "    def test_broadcast(": ["REQ-XFW-003"]
+  },
+  "plugins/tensorflow/src/lib.rs": {
+    "pub fn capabilities(": ["REQ-TF-001"],
+    "fn emit_module(": ["REQ-TF-001","REQ-TF-002","REQ-TF-003","REQ-TF-006","REQ-XFW-001","REQ-XFW-002","REQ-XFW-003"],
+    "fn trainable_parameters(": ["REQ-TF-004"]
+  },
+  "plugins/tensorflow/tests/tensorflow_backend.rs": {
+    "fn tensorflow_profile_matches_the_emitter(": ["REQ-TF-001"],
+    "fn incomplete_or_duplicate_inputs_are_rejected(": ["REQ-TF-001"],
+    "fn invalid_groups_and_pool_options_are_rejected_before_execution(": ["REQ-TF-001"],
+    "fn corpus_matches_rust_and_manifest(": ["REQ-TF-002","REQ-TF-006"],
+    "fn pooling_padding_and_fully_masked_attention_match_rust(": ["REQ-TF-003"],
+    "fn elementwise_broadcast_and_multiple_outputs_match_rust(": ["REQ-TF-003"],
+    "fn gather_and_reductions_match_rust(": ["REQ-TF-003"],
+    "fn grouped_convolution_and_normalization_match_rust(": ["REQ-TF-004"],
+    "fn external_dense_weights_match_rust_and_train(": ["REQ-TF-004"]
+  },
+  "MODULE.bazel": {
+    "register_toolchains(": ["REQ-BLD-001","REQ-BLD-002"]
+  },
+  "rust-toolchain.toml": {
+    "channel": ["REQ-BLD-001"]
+  },
+  "crates/g0-ir/tests/support/mod.rs": {
+    "pub fn rustc(": ["REQ-BLD-002"]
+  },
+  "tools/testing/native_tests.py": {
+    "def compare_inventory(": ["REQ-BLD-003"],
+    "def run(": ["REQ-BLD-003"]
+  },
+  "crates/g0-ir/src/lib.rs": {
+    "pub use backends": ["REQ-REL-001"]
+  },
+  "crates/g0-ir/Cargo.toml": {
+    "rust-version": ["REQ-REL-001"],
+    "include": ["REQ-REL-002"],
+    "[dependencies]": ["REQ-REL-003","REQ-REL-006"]
+  },
+  "tools/release/release.py": {
+    "CRATES": ["REQ-REL-003","REQ-REL-005"],
+    "def toolchains(": ["REQ-BLD-001"],
+    "def inventory(": ["REQ-BLD-003","REQ-REL-005"],
+    "def packaged_consumer(": ["REQ-REL-001","REQ-REL-002","REQ-REL-003","REQ-REL-005","REQ-REL-006"],
+    "def published_consumer(": ["REQ-REL-006"]
+  }
+}

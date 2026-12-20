@@ -1,0 +1,4 @@
+[workspace]
+resolver = "2"
+members = ["crates/g0-ir", "plugins/coreai", "plugins/nm_lib", "plugins/pytorch", "plugins/tensorflow"]
+default-members = ["crates/g0-ir"]

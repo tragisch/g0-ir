@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""G0-IR frontend plugin `g0-ir-import-pytorch`.
+
+Invoked by `g0-ir import pytorch <args>...` when `plugins/pytorch` is on PATH.
+"""
+
+import os
+from pathlib import Path
+import sys
+
+os.environ.setdefault("G0_IR_PLUGIN_PROTOCOL", "1")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from export import main
+
+
+if __name__ == "__main__":
+    main()

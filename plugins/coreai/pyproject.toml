@@ -1,0 +1,11 @@
+[project]
+name = "g0-ir-coreai-tools"
+version = "0.1.0"
+description = "Pinned macOS 27 verification tools for G0-IR Core AI output."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "coreai-core==1.0.0b2",
+]
+
+[tool.uv]
+package = false

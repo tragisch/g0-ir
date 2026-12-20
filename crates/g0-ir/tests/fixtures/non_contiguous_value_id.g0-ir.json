@@ -1,0 +1,24 @@
+{
+    "format_version": 1,
+    "name": "bad_value_ids",
+    "metadata": {},
+    "inputs": [],
+    "outputs": [],
+    "values": [
+        {
+            "id": 1,
+            "name": "x",
+            "producer": null,
+            "tensor": {
+                "dtype": "float32",
+                "shape": [
+                    1
+                ],
+                "layout": null,
+                "quantization": null,
+                "name": "x"
+            }
+        }
+    ],
+    "nodes": []
+}

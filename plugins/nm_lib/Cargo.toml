@@ -1,0 +1,37 @@
+[package]
+publish = false
+name = "g0-ir-nm_lib"
+version = "0.1.0"
+edition = "2021"
+description = "External G0-IR backend plugin and C-API session adapter for nm_lib."
+license = "MIT"
+
+[lib]
+name = "g0_ir_nm_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "g0-ir-nm_lib"
+path = "src/main.rs"
+
+[features]
+# Links libnm_api_static.a via build.rs and exposes `session::NmLibSession`.
+ffi = []
+
+[dependencies]
+g0-ir = { path = "../../crates/g0-ir" }
+
+[[example]]
+name = "nm_lib_harness"
+path = "examples/nm_lib_harness.rs"
+required-features = ["ffi"]
+
+[[example]]
+name = "mnist_nmlib"
+path = "examples/mnist_nmlib.rs"
+required-features = ["ffi"]
+
+[[example]]
+name = "transformer_nmlib"
+path = "examples/transformer_nmlib.rs"
+required-features = ["ffi"]

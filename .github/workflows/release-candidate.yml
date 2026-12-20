@@ -1,0 +1,123 @@
+name: Release candidate evidence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native release checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+            environment: native Linux x86_64
+          - os: macos-15
+            arch: arm64
+            environment: native macOS arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: bazelbuild/setup-bazelisk@v3
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - name: Check platform and install minimum compiler
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+      - name: Collect full release evidence
+        env:
+          G0_IR_EXECUTION_ENV: ${{ matrix.environment }}
+        run: |
+          test -z "$(git status --porcelain)"
+          bazel run --lockfile_mode=error //tools/testing:unit_tests
+          bazel run --lockfile_mode=error //tools/mantra:pilot -- --check-release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-evidence-${{ matrix.os }}
+          path: target/mantra/
+          if-no-files-found: error
+
+      - name: Run all mutation probes
+        if: matrix.arch == 'x86_64'
+        run: bazel run --lockfile_mode=error //tools/testing:mutations
+      - uses: actions/upload-artifact@v4
+        if: matrix.arch == 'x86_64'
+        with:
+          name: release-mutation-evidence
+          path: target/mutations/
+          if-no-files-found: error
+
+  backends:
+    name: Optional runtime evidence (provisioned macOS arm64)
+    runs-on: [self-hosted, macOS, ARM64, g0-ir-backends]
+    env:
+      G0_IR_EXECUTION_ENV: native macOS arm64, provisioned backends
+      NM_LIB_DIR: ${{ vars.G0_IR_NM_LIB_DIR }}
+      NM_LIB_ARCHIVE: ${{ vars.G0_IR_NM_LIB_ARCHIVE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: bazelbuild/setup-bazelisk@v3
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.19"
+      - name: Check environment and install locked runtimes
+        run: |
+          test "$(uname -m)" = arm64
+          test -d "$NM_LIB_DIR"
+          test -f "$NM_LIB_ARCHIVE"
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          uv sync --locked --project plugins/coreai --python 3.13
+          uv sync --locked --project plugins/pytorch --python 3.14
+          uv sync --locked --project plugins/tensorflow --python 3.12
+      - name: Collect optional runtime and release evidence
+        run: |
+          test -z "$(git status --porcelain)"
+          bazel run --lockfile_mode=error //tools/mantra:pilot -- --check-release --local-backends --nm-lib-archive "$NM_LIB_ARCHIVE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-evidence-backends
+          path: target/mantra/
+          if-no-files-found: error
+
+  candidate:
+    name: Verify combined native candidate and create public evidence
+    needs: [native, backends]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-evidence-*
+          path: target/runs
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-mutation-evidence
+          path: target/mutations
+      - name: Require complete, matching evidence from the exact checkout
+        run: |
+          set -- target/mutations/*/report.json
+          test "$#" -eq 1
+          bazel run --lockfile_mode=error //tools/release:publication -- --candidate --native --mutations "$(dirname "$1")" --output target/G0-IR-${{ github.sha }}-evidence.tar.gz \
+            target/runs/release-evidence-macos-15 target/runs/release-evidence-ubuntu-24.04 target/runs/release-evidence-backends
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g0-ir-candidate-${{ github.sha }}
+          path: target/G0-IR-${{ github.sha }}-evidence.tar.gz
+          if-no-files-found: error

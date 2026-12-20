@@ -1,0 +1,6 @@
+exports_files(
+    ["g0_ir_tests.bzl"],
+    visibility = ["//crates/g0-ir:__pkg__"],
+)
+
+exports_files(["vex_format.BUILD.bazel"])

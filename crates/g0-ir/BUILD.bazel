@@ -1,0 +1,319 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+load("//tools/bazel:g0_ir_tests.bzl", "g0_ir_codegen_test", "g0_ir_test")
+
+package(default_visibility = ["//visibility:private"])
+
+exports_files(
+    ["tests/support/mod.rs"],
+    visibility = ["//visibility:private"],
+)
+
+# Fixtures the plugin packages under plugins/ test against.
+exports_files(
+    ["tests/fixtures/execution_mlp.g0-ir.json"],
+    visibility = ["//plugins/coreai:__pkg__"],
+)
+
+filegroup(
+    name = "conformance_corpus",
+    srcs = glob(["tests/fixtures/conformance/*"]),
+    visibility = [
+        "//:__pkg__",
+        "//tools/testing/conformance:__pkg__",
+    ],
+)
+
+rust_library(
+    name = "g0_ir_lib",
+    srcs = [
+        "src/backends/capabilities.rs",
+        "src/backends/memory.rs",
+        "src/backends/mod.rs",
+        "src/backends/rust.rs",
+        "src/cli/mod.rs",
+        "src/cli/options.rs",
+        "src/cli/output.rs",
+        "src/cli/reference.rs",
+        "src/cli/transport.rs",
+        "src/conformance.rs",
+        "src/emitters/dot.rs",
+        "src/emitters/mod.rs",
+        "src/emitters/rust/constants.rs",
+        "src/emitters/rust/graph.rs",
+        "src/emitters/rust/helpers/bytes.rs",
+        "src/emitters/rust/helpers/bytes_f64.rs",
+        "src/emitters/rust/helpers/matmul.rs",
+        "src/emitters/rust/helpers/numerics.rs",
+        "src/emitters/rust/mod.rs",
+        "src/emitters/rust/operations.rs",
+        "src/emitters/rust/planning.rs",
+        "src/emitters/rust/state.rs",
+        "src/emitters/vex.rs",
+        "src/graph/attributes.rs",
+        "src/graph/builder.rs",
+        "src/graph/mod.rs",
+        "src/graph/operation.rs",
+        "src/graph/operators.rs",
+        "src/graph/shape.rs",
+        "src/halfprec.rs",
+        "src/kernels/convolution.rs",
+        "src/kernels/convolution_naive.rs",
+        "src/kernels/elementwise.rs",
+        "src/kernels/float.rs",
+        "src/kernels/indexing.rs",
+        "src/kernels/matmul.rs",
+        "src/kernels/matmul_tiles.rs",
+        "src/kernels/mod.rs",
+        "src/kernels/normalization.rs",
+        "src/kernels/pooling.rs",
+        "src/kernels/quantization.rs",
+        "src/kernels/reductions.rs",
+        "src/kernels/shape.rs",
+        "src/layout.rs",
+        "src/lib.rs",
+        "src/optimizer/mod.rs",
+        "src/optimizer/rewrites.rs",
+        "src/plugin.rs",
+        "src/runtime/evaluation.rs",
+        "src/runtime/executor.rs",
+        "src/runtime/memory.rs",
+        "src/runtime/mod.rs",
+        "src/runtime/plan.rs",
+        "src/runtime/state.rs",
+        "src/runtime/value.rs",
+        "src/serialization/json.rs",
+        "src/serialization/mod.rs",
+        "src/types.rs",
+        "src/validation/convolution.rs",
+        "src/validation/elementwise.rs",
+        "src/validation/linear_algebra.rs",
+        "src/validation/mod.rs",
+        "src/validation/normalization.rs",
+        "src/validation/reduction.rs",
+        "src/validation/shape.rs",
+        "src/validation/state.rs",
+        "src/validation/structure.rs",
+        "src/weights.rs",
+        "src/xxh64.rs",
+    ],
+    crate_name = "g0_ir",
+    crate_root = "src/lib.rs",
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = ["@vex_format"],
+)
+
+rust_binary(
+    name = "g0-ir",
+    srcs = ["src/bin/g0-ir.rs"],
+    edition = "2021",
+    visibility = ["//visibility:public"],
+    deps = [":g0_ir_lib"],
+)
+
+rust_test(
+    name = "g0_ir_lib_test",
+    size = "small",
+    crate = ":g0_ir_lib",
+)
+
+rust_test(
+    name = "visualization_test",
+    size = "small",
+    srcs = [
+        "tests/support/cli.rs",
+        "tests/support/external.rs",
+        "tests/visualization.rs",
+    ],
+    compile_data = [
+        "tests/fixtures/execution_mlp.g0-ir.json",
+        "tests/fixtures/invalid_matmul_shape.g0-ir.json",
+    ],
+    crate_root = "tests/visualization.rs",
+    edition = "2021",
+    deps = [":g0_ir_lib"],
+)
+
+g0_ir_test(
+    name = "half_precision_executor_test",
+    src = "tests/half_precision_executor.rs",
+)
+
+g0_ir_codegen_test(
+    name = "simple_graphs_test",
+    src = "tests/simple_graphs.rs",
+    compile_data = glob(["tests/fixtures/*.json"]),
+    support = ["tests/support/cli.rs"],
+)
+
+g0_ir_test(
+    name = "runtime_executor_test",
+    src = "tests/runtime_executor.rs",
+)
+
+g0_ir_codegen_test(
+    name = "external_weights_backends_test",
+    src = "tests/external_weights_backends.rs",
+    support = ["tests/support/external.rs"],
+)
+
+g0_ir_test(
+    name = "weight_package_checksum_test",
+    src = "tests/weight_package_checksum.rs",
+    compile_data = ["tests/fixtures/weights_v2.girw"],
+)
+
+g0_ir_codegen_test(
+    name = "conformance_corpus_test",
+    src = "tests/conformance_corpus.rs",
+    compile_data = glob(["tests/fixtures/conformance/*"]),
+    data = glob(["tests/fixtures/conformance/*"]),
+)
+
+g0_ir_codegen_test(
+    name = "rust_emitter_opset2_test",
+    src = "tests/rust_emitter_opset2.rs",
+)
+
+g0_ir_codegen_test(
+    name = "opset3_test",
+    src = "tests/opset3.rs",
+)
+
+g0_ir_codegen_test(
+    name = "float64_test",
+    src = "tests/float64.rs",
+    data = ["tests/fixtures/spec/valid/float64_constants.g0-ir.json"],
+)
+
+g0_ir_codegen_test(
+    name = "state_test",
+    src = "tests/state.rs",
+)
+
+g0_ir_test(
+    name = "symbolic_dimensions_test",
+    src = "tests/symbolic_dimensions.rs",
+)
+
+g0_ir_codegen_test(
+    name = "opset5_test",
+    src = "tests/opset5.rs",
+)
+
+g0_ir_test(
+    name = "opset2_executor_test",
+    src = "tests/opset2_executor.rs",
+)
+
+g0_ir_test(
+    name = "layout_and_fusion_test",
+    src = "tests/layout_and_fusion.rs",
+)
+
+g0_ir_test(
+    name = "optimizer_test",
+    src = "tests/optimizer.rs",
+)
+
+g0_ir_test(
+    name = "backend_optimization_test",
+    src = "tests/backend_optimization.rs",
+)
+
+g0_ir_test(
+    name = "execution_plan_test",
+    src = "tests/execution_plan.rs",
+    compile_data = ["tests/fixtures/sample.profile.json"],
+)
+
+genrule(
+    name = "execution_mlp_rust_source",
+    srcs = [
+        "tests/fixtures/execution_mlp.g0-ir.json",
+        "tests/support/generated_mlp.rs",
+    ],
+    outs = ["execution_mlp_generated.rs"],
+    cmd = "$(execpath :g0-ir) rust $(execpath tests/fixtures/execution_mlp.g0-ir.json) > $@ && cat $(location tests/support/generated_mlp.rs) >> $@",
+    tools = [":g0-ir"],
+)
+
+rust_test(
+    name = "generated_execution_mlp_test",
+    srcs = [":execution_mlp_rust_source"],
+    edition = "2021",
+)
+
+g0_ir_test(
+    name = "backend_contract_test",
+    src = "tests/backend_contract.rs",
+    data = glob([
+        "tests/fixtures/*.json",
+        "tests/fixtures/*.girw",
+        "tests/fixtures/conformance/*",
+    ]),
+)
+
+g0_ir_test(
+    name = "spec_conformance_test",
+    src = "tests/spec_conformance.rs",
+    data = glob(["tests/fixtures/spec/**"]) + [
+        "spec/capabilities.schema.json",
+        "spec/g0-ir-json.md",
+        "spec/g0-ir-json.schema.json",
+    ],
+)
+
+rust_test(
+    name = "external_plugins_test",
+    size = "small",
+    srcs = ["tests/external_plugins.rs"],
+    data = [
+        "tests/fixtures/execution_mlp.g0-ir.json",
+        ":external_backend",
+        ":g0-ir",
+    ],
+    edition = "2021",
+    env = {
+        "G0_IR_BIN": "$(rootpath :g0-ir)",
+        "G0_IR_EXAMPLE_BACKEND": "$(rootpath :external_backend)",
+    },
+    deps = [":g0_ir_lib"],
+)
+
+rust_binary(
+    name = "external_backend",
+    srcs = ["examples/external_backend.rs"],
+    edition = "2021",
+    deps = [":g0_ir_lib"],
+)
+
+rust_binary(
+    name = "simple_mlp",
+    srcs = ["examples/simple_mlp.rs"],
+    edition = "2021",
+    deps = [":g0_ir_lib"],
+)
+
+rust_binary(
+    name = "simple_mlp_dot",
+    srcs = ["examples/simple_mlp_dot.rs"],
+    edition = "2021",
+    deps = [":g0_ir_lib"],
+)
+
+rust_binary(
+    name = "mnist_pipeline",
+    srcs = ["examples/mnist_pipeline.rs"],
+    edition = "2021",
+    deps = [":g0_ir_lib"],
+)
+
+rust_test(
+    name = "vex_format_contract_test",
+    size = "small",
+    srcs = ["tests/vex_format_contract.rs"],
+    compile_data = ["tests/fixtures/network-v2.layout"],
+    edition = "2021",
+    deps = ["@vex_format"],
+)

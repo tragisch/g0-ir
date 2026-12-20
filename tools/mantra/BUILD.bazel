@@ -1,0 +1,47 @@
+load("@rules_python//python:defs.bzl", "py_binary", "py_library")
+
+py_library(
+    name = "pilot_lib",
+    srcs = [
+        "__init__.py",
+        "pilot.py",
+        "python_tests.py",
+    ],
+    data = [":configuration"],
+    visibility = ["//tools/testing:__pkg__"],
+    deps = [
+        "//tools/release:release_lib",
+        "//tools/testing:native_tests_lib",
+    ],
+)
+
+py_library(
+    name = "report_lib",
+    srcs = ["report.py"],
+    visibility = ["//tools/release:__pkg__"],
+    deps = [
+        ":pilot_lib",
+        "//tools/release:release_lib",
+        "//tools/testing:native_tests_lib",
+    ],
+)
+
+py_binary(
+    name = "pilot",
+    srcs = ["pilot.py"],
+    deps = [":pilot_lib"],
+)
+
+py_binary(
+    name = "report",
+    srcs = ["report.py"],
+    deps = [":report_lib"],
+)
+
+filegroup(
+    name = "configuration",
+    srcs = [
+        "bindings.json",
+        "mantra.json",
+    ],
+)

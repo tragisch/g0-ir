@@ -1,0 +1,10 @@
+[package]
+name = "g0-ir-mantra-vendor"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+mantra = "=0.9.0"

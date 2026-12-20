@@ -1,0 +1,17 @@
+common --enable_bzlmod
+common --color=yes
+common --curses=yes
+
+build --announce_rc
+build --verbose_failures
+
+# CI profile
+build:ci --keep_going
+test:ci --keep_going
+
+# Test defaults
+test --test_output=errors
+
+# Keep procedural macros loadable on macOS 27 in the isolated Mantra build.
+build:mantra --@rules_rust//rust/settings:extra_exec_rustc_flag=-Cstrip=none
+build:mantra --@rules_rust//rust/settings:extra_rustc_flag=-Cstrip=none

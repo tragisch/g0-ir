@@ -1,0 +1,14 @@
+exports_files(
+    [
+        "Cargo.lock",
+        "Cargo.toml",
+    ],
+    visibility = ["//:__pkg__"],
+)
+
+alias(
+    name = "mantra",
+    actual = "@mantra_crates//:mantra__mantra",
+    tags = ["manual"],
+    visibility = ["//visibility:private"],
+)

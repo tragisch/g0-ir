@@ -1,0 +1,17 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+sh_test(
+    name = "cross_framework_test",
+    size = "large",
+    timeout = "long",
+    srcs = ["run_bazel_test.sh"],
+    data = [
+        "pytorch_models.py",
+        "tensorflow_models.py",
+        "test_conversions.py",
+        "//:g0-ir",
+        "//plugins/pytorch:g0-ir-pytorch",
+        "//plugins/tensorflow:g0-ir-tensorflow",
+    ],
+    tags = ["manual"],
+)

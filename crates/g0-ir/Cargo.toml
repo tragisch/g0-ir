@@ -1,0 +1,45 @@
+[package]
+name = "g0-ir"
+version = "0.5.0"
+edition = "2021"
+authors = ["tragisch"]
+repository = "https://github.com/tragisch/g0-ir"
+documentation = "https://docs.rs/g0-ir/0.5.0"
+description = "A small intermediate representation for framework-independent computational graphs."
+license = "MIT"
+readme = "README.md"
+rust-version = "1.85"
+keywords = ["ir", "graph", "neural-network", "compiler", "machine-learning"]
+categories = ["compilers", "science"]
+include = [
+    "/LICENSE",
+    "/src/**/*.rs",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/spec/**",
+    "/tests/**/*.rs",
+    "/tests/fixtures/**",
+    "/examples/external_backend.rs",
+    "/examples/mnist_pipeline.rs",
+    "/examples/simple_mlp.rs",
+    "/examples/simple_mlp_dot.rs",
+]
+
+[lib]
+name = "g0_ir"
+path = "src/lib.rs"
+
+[[bin]]
+name = "g0-ir"
+path = "src/bin/g0-ir.rs"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(g0_ir_benchmark)', 'cfg(g0_ir_direct)'] }
+
+[dependencies]
+vex-format = "=0.1.0"
+
+[[example]]
+name = "benchmark"
+path = "../../benchmarks/src/benchmark.rs"

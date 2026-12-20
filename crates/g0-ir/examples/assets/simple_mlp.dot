@@ -1,0 +1,18 @@
+digraph mlp {
+  rankdir=LR;
+  n0 [shape=box,label="x\nInput"];
+  n1 [shape=box,label="W1\nConstant"];
+  n2 [shape=box,label="b1\nConstant"];
+  n3 [shape=box,label="z1_linear\nMatMul"];
+  n4 [shape=box,label="z1\nAdd"];
+  n5 [shape=box,label="a1\nReLU"];
+  n6 [shape=box,label="y\nSoftmax"];
+  n0 -> n3 [label="x: float32[1,784]"];
+  n1 -> n3 [label="W1: float32[784,128]"];
+  n3 -> n4 [label="z1_linear: float32[1,128]"];
+  n2 -> n4 [label="b1: float32[128]"];
+  n4 -> n5 [label="z1: float32[1,128]"];
+  n5 -> n6 [label="a1: float32[1,128]"];
+  out6 [shape=doublecircle,label="y: float32[1,128]"];
+  n6 -> out6;
+}

@@ -1,0 +1,33 @@
+# Source inventory
+
+Start with the [product goals](product.md), [contract inventory](inventory.md)
+and [operation inventory](operation-inventory.md).
+
+Follow a requirement link to see which parts of each specification have
+acceptance criteria. The [matrix](../verification/traceability.md) shows
+the result for each claim.
+
+| Domain | Product | Contract to review | Evidence to inspect | Requirements |
+| --- | --- | --- | --- | --- |
+| Framework conversion | PRD-005 | [TensorFlow](../../plugins/tensorflow/README.md), [PyTorch](../../plugins/pytorch/README.md), [conversion criteria](../specifications/conformance.md#pytorch-and-tensorflow-conversion-tests) | Python model comparisons and native SavedModel checks | [Conversion](conversion.md) |
+| Graph visualization | PRD-003, PRD-005 | [DOT and VeX](../specifications/cli.md#dot-and-vex-visualization), [binary layout](https://github.com/tragisch/vex-format/tree/v0.1.0) | Export tests and native layout fixture | [Exports](exports.md) |
+| Graph identity, topology, tensor types and ownership | PRD-001 | [IR design](../specifications/graph.md#data-model) and [validation](../specifications/graph.md#structural-validation) | Graph builder, validator and invalid fixtures | [Graph](graph.md) |
+| Recurrent state | PRD-001, PRD-002 | [State pairs and depth](../../crates/g0-ir/spec/g0-ir-json.md#recurrent-state) and [observable values](../specifications/graph.md#observable-values) | State tests, executor and compiled Rust | [State](state.md) |
+| Operations and numerical profiles | PRD-002 | [Opsets 1–5 and typing](../specifications/operations.md) and [conformance](../specifications/conformance.md#conformance-corpus) | Executor, emitter and corpus tests by dtype | [Operations](operations.md), [Reference](reference.md) |
+| Interchange, versioning and specialization | PRD-003 | [JSON specification](../../crates/g0-ir/spec/g0-ir-json.md), [schema](../../crates/g0-ir/spec/g0-ir-json.schema.json) and [format history](../specifications/graph.md#versioning--json-format-v4) | [Fixtures](../../crates/g0-ir/tests/fixtures/spec), reader, writer and symbolic dimensions tests | [Json](json.md) |
+| Rewrites and observable results | PRD-004 | [Optimization and handoff](../specifications/graph.md#optimization--backend-handoff) | Optimizer, layout and fusion tests | [Optimization](optimization.md) |
+| Backend preparation and profiles | PRD-005 | [Backend contracts](../specifications/plugin-protocol.md#backends), [capabilities schema](../../crates/g0-ir/spec/capabilities.schema.json) and [profiles](../specifications/operations.md#execution--backend-profiles) | Backend contract and optimization tests | [Capabilities](capabilities.md) |
+| Static allocation | PRD-006 | [Static memory planning](../specifications/graph.md#static-memory-planning) | Execution plan tests | [Memory](memory.md) |
+| Packages, checksums and quantization | PRD-003 | [Weight packages](../specifications/weights.md), [data records](../../crates/g0-ir/spec/g0-ir-json.md#document) and [typing](../specifications/operations.md) | Weight package, external weight and precision tests | [Weights](weights.md) |
+| Library, CLI and plugin interfaces | PRD-005 | [Extension protocols](../specifications/plugin-protocol.md), [plugins](../../plugins/README.md), [CLI](../specifications/cli.md) and public Rust API docs | External plugin, CLI and per-plugin contract tests | [Cli](cli.md), [Backends](backends.md), [Conformance](conformance.md), [Rust](rust.md) |
+| Distribution and build | PRD-009 | [Package manifest](../../Cargo.toml), [build instructions](../native-tests.md) and [native tests](../native-tests.md) | Cargo package contents, dependency graph and [CI](../../.github/workflows/ci.yml) | [Release](release.md) |
+
+For wire behavior use the JSON specification together with its stated
+document rules. JSON Schema expresses only part of those rules. For
+operation semantics use the appropriate opset. Record disagreements
+between prose, examples, schemas, fixtures and implementation as open
+issues on the affected claim. A passing fixture establishes that example.
+
+[Use cases](../guides/scope.md#application-domains), [examples](../../examples), the
+[changelog](../CHANGELOG.md) and [benchmarks](../../benchmarks/RESULTS.md)
+give context and regression candidates. Benchmark timing is informative, including absolute latency and normalized ratios. Functional and architectural claims use the linked acceptance tests.

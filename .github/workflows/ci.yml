@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  bazel-test:
+    name: Bazel and Mantra (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bazelisk
+        uses: bazelbuild/setup-bazelisk@v3
+
+      - name: Verify Bazel formatting
+        run: tools/testing/buildifier.sh check
+
+      - name: Set up Cargo for inventory comparison
+        uses: dtolnay/rust-toolchain@1.99.1
+
+      - name: Test result collection
+        run: bazel run --lockfile_mode=error //tools/testing:unit_tests
+
+      - name: Verify requirements and compare Cargo discovery
+        env:
+          G0_IR_BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          bazel run --lockfile_mode=error //tools/mantra:pilot -- --check-cargo
+          bazel run --lockfile_mode=error //tools/mantra:report -- --release target/mantra > target/mantra/release.md
+          diff -u docs/verification/traceability.md target/mantra/traceability.md
+
+      - name: Upload native test results and Mantra evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-tests-${{ matrix.os }}
+          path: |
+            target/native-tests.json
+            target/mantra/
+          if-no-files-found: error
+
+      - name: Install the minimum compiler alongside pinned Rust
+        run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
+
+      - name: Verify crate approvals and run the registry consumer with both compilers
+        run: bazel run --lockfile_mode=error //tools/release:verify -- --native-report target/native-tests.json
+
+      - name: Benchmark smoke test
+        run: bazel run --lockfile_mode=error //benchmarks:smoke
+
+  framework-conversions:
+    name: PyTorch and TensorFlow conversions
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.19"
+      - name: Install locked plugin environments
+        run: |
+          uv sync --locked --project plugins/pytorch --python 3.14
+          uv sync --locked --project plugins/tensorflow --python 3.12
+      - name: Compare both conversion directions with native models and Rust
+        env:
+          G0_IR_REQUIRE_BACKENDS: "1"
+        run: plugins/tensorflow/.venv/bin/python -m unittest discover -s tools/testing/conformance/cross_framework -v
+
+  cargo-test:
+    name: Cargo test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@1.99.1
+
+      - name: Run Cargo tests
+        run: cargo test --locked --workspace --all-targets
+
+  cargo-fmt:
+    name: Cargo fmt
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+  cargo-clippy:
+    name: Cargo clippy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: clippy
+
+      - name: Run Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings

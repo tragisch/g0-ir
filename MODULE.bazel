@@ -1,0 +1,51 @@
+module(
+    name = "g0-ir",
+    version = "0.5.0",
+)
+
+bazel_dep(name = "package_metadata", version = "0.0.16")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_rust", version = "0.75.0")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+
+bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
+bazel_dep(name = "rules_python", version = "1.7.0", dev_dependency = True)
+
+# Development tools use a pinned interpreter. ML plugins retain their uv environments.
+python = use_extension("@rules_python//python/extensions:python.bzl", "python", dev_dependency = True)
+python.defaults(python_version = "3.13")
+python.toolchain(python_version = "3.13")
+
+rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
+rust.toolchain(
+    edition = "2021",
+    versions = ["1.99.1"],
+)
+use_repo(rust, "rust_toolchains")
+
+register_toolchains("@rust_toolchains//:all")
+
+# The published writer is pinned to the same crate archive as Cargo.
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "vex_format",
+    build_file = "//tools/bazel:vex_format.BUILD.bazel",
+    sha256 = "22aace42bfccd4cca950c94d0fb3b485528dcb4c3fcfbd8856bd47ecd14f2a45",
+    strip_prefix = "vex-format-0.1.0",
+    type = "tar.gz",
+    urls = ["https://static.crates.io/crates/vex-format/vex-format-0.1.0.crate"],
+)
+
+# Development-only CLI, independent of the G0-IR Cargo workspace.
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate", dev_dependency = True)
+crate.from_cargo(
+    name = "mantra_crates",
+    cargo_lockfile = "//tools/third_party/mantra:Cargo.lock",
+    manifests = ["//tools/third_party/mantra:Cargo.toml"],
+)
+crate.annotation(
+    crate = "mantra",
+    gen_binaries = ["mantra"],
+)
+use_repo(crate, "mantra_crates")

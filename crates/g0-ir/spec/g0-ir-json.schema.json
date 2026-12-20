@@ -1,0 +1,596 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "G0-IR JSON, format_version 4",
+  "description": "Structural schema for G0-IR JSON documents with format_version 4 (docs/spec/g0-ir-json.md). It does not express ID contiguity, reference resolution, opset availability of operations, or structural validation; a conforming reader checks those as well. A template additionally declares `dimensions` and may write dimension expressions (strings) in tensor shapes, integer-array attributes and inline int64 values; it is read only after binding them. Members not listed here are ignored by readers and dropped by canonical writers.",
+  "type": "object",
+  "required": [
+    "format_version",
+    "opset_version",
+    "name",
+    "metadata",
+    "inputs",
+    "outputs",
+    "values",
+    "nodes"
+  ],
+  "properties": {
+    "format_version": {
+      "const": 4
+    },
+    "opset_version": {
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "dimensions": {
+      "description": "Template only: the symbolic dimension names that `dimension_expression` strings may use. A reader binds every one of them before reading the document.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+      },
+      "uniqueItems": true
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    },
+    "inputs": {
+      "$ref": "#/$defs/ids"
+    },
+    "outputs": {
+      "$ref": "#/$defs/ids"
+    },
+    "state": {
+      "description": "Recurrent state: output position `output` is the value of input position `input` `depth` steps later (default 1: the next step).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/state_pair"
+      }
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "dtype": {
+      "enum": [
+        "float16",
+        "bfloat16",
+        "float32",
+        "float64",
+        "int8",
+        "uint8",
+        "int32",
+        "int64",
+        "bool"
+      ]
+    },
+    "storage_dtype": {
+      "enum": [
+        "float16",
+        "bfloat16",
+        "float32",
+        "float64",
+        "int4",
+        "uint4",
+        "int8",
+        "uint8"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "Input",
+        "Constant",
+        "Add",
+        "Sub",
+        "Mul",
+        "Div",
+        "Neg",
+        "Exp",
+        "Sqrt",
+        "GELU",
+        "SiLU",
+        "MatMul",
+        "ReduceMean",
+        "ReduceSum",
+        "ReduceMax",
+        "Concat",
+        "Gather",
+        "Slice",
+        "Expand",
+        "Squeeze",
+        "Unsqueeze",
+        "Pad",
+        "Where",
+        "Conv2D",
+        "MaxPool2D",
+        "AveragePool2D",
+        "BatchNorm2D",
+        "LayerNorm",
+        "RMSNorm",
+        "ReLU",
+        "Sigmoid",
+        "Tanh",
+        "Softmax",
+        "MaskedSoftmax",
+        "Reshape",
+        "Transpose",
+        "Equal",
+        "Less",
+        "LessOrEqual",
+        "Greater",
+        "GreaterOrEqual",
+        "Not",
+        "And",
+        "Or",
+        "Cast",
+        "Range",
+        "Erf",
+        "Log",
+        "Abs",
+        "Sin",
+        "Cos",
+        "Pow",
+        "Min",
+        "Max",
+        "Clip",
+        "ReduceMin",
+        "ArgMax"
+      ]
+    },
+    "value": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "producer",
+        "tensor",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "producer": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tensor": {
+          "$ref": "#/$defs/tensor"
+        },
+        "data": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/inline_data"
+            },
+            {
+              "$ref": "#/$defs/external_data"
+            }
+          ]
+        }
+      }
+    },
+    "tensor": {
+      "type": "object",
+      "required": [
+        "dtype",
+        "shape",
+        "layout",
+        "quantization",
+        "name"
+      ],
+      "properties": {
+        "dtype": {
+          "$ref": "#/$defs/dtype"
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "$ref": "#/$defs/dimension_expression"
+              }
+            ]
+          }
+        },
+        "layout": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantization": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/linear_quantization"
+            },
+            {
+              "$ref": "#/$defs/legacy_quantization"
+            }
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "linear_quantization": {
+      "type": "object",
+      "required": [
+        "kind",
+        "storage_dtype",
+        "scheme",
+        "granularity",
+        "scales",
+        "zero_points"
+      ],
+      "properties": {
+        "kind": {
+          "const": "linear"
+        },
+        "storage_dtype": {
+          "enum": [
+            "int4",
+            "uint4",
+            "int8",
+            "uint8"
+          ]
+        },
+        "scheme": {
+          "enum": [
+            "symmetric",
+            "affine"
+          ]
+        },
+        "granularity": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "per_tensor"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "axis"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "per_channel"
+                },
+                "axis": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "axis",
+                "block_size"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "per_block"
+                },
+                "axis": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "block_size": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "scales": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "zero_points": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              }
+            }
+          ]
+        }
+      }
+    },
+    "legacy_quantization": {
+      "type": "object",
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "legacy"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "inline_data": {
+      "type": "object",
+      "required": [
+        "kind",
+        "storage_dtype",
+        "values"
+      ],
+      "properties": {
+        "kind": {
+          "const": "inline"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "storage_dtype": {
+              "const": "float32"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "storage_dtype": {
+              "const": "float64"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "storage_dtype": {
+              "const": "int64"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "$ref": "#/$defs/dimension_expression"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "storage_dtype": {
+              "const": "bool"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "external_data": {
+      "type": "object",
+      "required": [
+        "kind",
+        "package",
+        "offset",
+        "byte_length",
+        "element_count",
+        "storage_dtype"
+      ],
+      "properties": {
+        "kind": {
+          "const": "external"
+        },
+        "package": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "element_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "storage_dtype": {
+          "$ref": "#/$defs/storage_dtype"
+        }
+      }
+    },
+    "attribute": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/dimension_expression"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "operation",
+        "inputs",
+        "outputs",
+        "attributes",
+        "metadata"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation": {
+          "$ref": "#/$defs/operation"
+        },
+        "inputs": {
+          "$ref": "#/$defs/ids"
+        },
+        "outputs": {
+          "$ref": "#/$defs/ids"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/attribute"
+          }
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        }
+      }
+    },
+    "dimension_expression": {
+      "description": "Template only: names of `dimensions` and non-negative integers joined by `*`, `+` and `-`, without parentheses (`N`, `B*5`, `N+1`).",
+      "type": "string",
+      "pattern": "^\\s*[A-Za-z_0-9][A-Za-z0-9_\\s*+-]*$"
+    },
+    "state_pair": {
+      "type": "object",
+      "required": [
+        "input",
+        "output"
+      ],
+      "properties": {
+        "input": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "depth": {
+          "description": "Delay in steps: input `input` of step t is output `output` of step t - depth. Writers omit it when it is 1.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      }
+    }
+  }
+}
