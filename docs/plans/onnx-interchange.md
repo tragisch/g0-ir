@@ -88,6 +88,8 @@ Ein einmal geladenes importiertes Attention-Modell wird mit mindestens `(B,S)=(1
 
 ## ONNX-P3 – Kontrollfluss und weitere Profile
 
+Für 0.6.0 gilt REQ-ONNX-008 für das freigegebene Forward-Scan-RNN. Weitere Kontrollflussregionen und der ONNX-Runtime-Nachweis für leere Scan-Sequenzen sind in REQ-ONNX-009 und REQ-ONNX-010 geplant.
+
 **Priorität:** Bedarfsabhängig; Abhängigkeit Dynamik-P2 und ein benanntes ONNX-Zielmodell. `If`, `Loop` und `Scan` sind zunächst ausdrücklich nicht Teil von ONNX-P1/P2. ONNX-Subgraph-Captures müssen beim Import explizit auf die vereinbarten Regionsargumente abgebildet oder abgelehnt werden.
 
 Freigegebenes Zielmodell ist ein kleines Custom-RNN mit `Scan`. Der [Scan-Vertrag](../specifications/scan-program.md) definiert das erste Teilprofil mit vorwärts laufender Sequenz und explizitem Carry-State. `If`, `Loop` und verschachtelte Regionen bleiben weitere bedarfsabhängige Ausbauschritte.

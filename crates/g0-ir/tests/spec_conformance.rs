@@ -377,6 +377,7 @@ fn unknown_builder_input_leaves_graph_unchanged() {
 // verifies: REQ-VAL-001
 // verifies: REQ-VAL-002
 // verifies: REQ-VAL-003
+// verifies: REQ-DYN-001
 #[test]
 fn edited_graph_checks_references_ownership_and_cycles() {
     let mut g = Graph::new("edges");

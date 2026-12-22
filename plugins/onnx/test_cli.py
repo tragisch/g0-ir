@@ -392,6 +392,7 @@ class CliTest(unittest.TestCase):
         document = self.root / "rnn.json"
         document.write_text(self.cli_run("import", "onnx", source).stdout)
         self.assertEqual(json.loads(document.read_text())["runtime_version"], 2)
+        self.assertIn(2, json.loads(self.cli_run("capabilities", "rust").stdout)["g0_ir"]["runtime_versions"])
         self.cli_run("check", document)
         target = self.root / "rnn"
         self.cli_run("onnx", document, "--out", target)
@@ -420,6 +421,7 @@ class CliTest(unittest.TestCase):
                     self.assertIn("Invalid dim0_offset", str(error))
                     continue
                 for actual, answer in zip(actual_outputs, expected, strict=True):
+                    self.assertEqual((actual.dtype, actual.shape), (answer.dtype, answer.shape))
                     np.testing.assert_allclose(actual, answer, rtol=1e-5, atol=1e-5)
         code = self.cli_run("rust", document).stdout
         rust_file = self.root / "scan.rs"

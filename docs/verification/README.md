@@ -8,9 +8,9 @@ the [contract review](review.md) for evidence boundaries, and
 
 ## Release readiness and skipped requirements
 
-The checked-in [standard traceability matrix](traceability.md) records 172
-active requirements, of which 121 are verified, 27 skipped, eight partial
-and 16 explicitly planned and uncovered. These are
+The checked-in [standard traceability matrix](traceability.md) records 176
+active requirements, of which 121 are verified, 35 skipped
+and 20 explicitly planned and uncovered. These are
 standard-configuration results, not the release gate or a live test report.
 
 | Skipped requirements | Count | Required evidence before the 0.6.0 candidate is accepted |
@@ -22,10 +22,12 @@ standard-configuration results, not the release gate or a live test report.
 | REQ-TF-002, REQ-TF-004–007, REQ-TF-009–010 | 7 | Locked TensorFlow runtime, training, import and package tests |
 | REQ-TORCH-002, REQ-TORCH-004, REQ-TORCH-006 | 3 | Locked PyTorch runtime and frontend tests |
 | REQ-XFW-001 | 1 | Both directions of cross-framework conversion |
-| REQ-ONNX-001–004, REQ-ONNX-006–007 | 6 | Locked ONNX environment and model conversion tests |
+| REQ-DYN-001–004 | 4 | Static example, profile, allocation, generated-code and package compatibility checks |
+| REQ-DYN-009, REQ-DYN-011 | 2 | Forward Scan runtime, memory and capability conformance |
+| REQ-ONNX-001–008 | 8 | Locked ONNX environment and mandatory model conversion tests |
 | [REQ-REL-006](../requirements/release.md#req-rel-006-resolve-the-published-distribution) | 1 | Registry resolution after publication |
 
-The first 26 skips are expected in the standard configuration and require
+The first 34 skips are expected in the standard configuration and require
 fresh passing evidence in the combined native release candidate results.
 Only REQ-REL-006 may remain pending within the release scope at candidate acceptance.
 It must pass after publication. Explicitly planned requirements remain visible in

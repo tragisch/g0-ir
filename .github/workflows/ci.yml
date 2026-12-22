@@ -109,7 +109,7 @@ jobs:
       - name: Build G0-IR and test ONNX conversion
         run: |
           cargo build --locked -p g0-ir --bin g0-ir
-          G0_IR_CLI="$PWD/target/debug/g0-ir" plugins/onnx/.venv/bin/python -m unittest discover -s plugins/onnx -v
+          G0_IR_CLI="$PWD/target/debug/g0-ir" plugins/onnx/.venv/bin/python tools/mantra/python_tests.py --onnx
 
   cargo-fmt:
     name: Cargo fmt

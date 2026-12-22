@@ -3,6 +3,16 @@ use crate::{
     DType, Graph, JsonError, ReferenceExecutor, RuntimeDimension, RuntimeTensor, TensorValue,
 };
 
+#[cfg(test)]
+thread_local! {
+    static REGION_DISPATCHES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+pub(super) fn take_region_dispatches() -> usize {
+    REGION_DISPATCHES.with(|count| count.replace(0))
+}
+
 #[derive(Clone, Debug)]
 pub struct ScanModel {
     pub(crate) body: Graph,
@@ -159,6 +169,8 @@ impl ScanSession {
             .try_reserve_exact(length * output_width)
             .map_err(|e| e.to_string())?;
         for step in 0..length {
+            #[cfg(test)]
+            REGION_DISPATCHES.with(|count| count.set(count.get() + 1));
             let element = TensorValue::F32(data[1][step * width..(step + 1) * width].to_vec());
             let mut out = self
                 .body

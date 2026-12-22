@@ -175,6 +175,16 @@ g0_ir_test(
     compile_data = ["tests/fixtures/weights_v2.girw"],
 )
 
+g0_ir_test(
+    name = "static_allocations_test",
+    src = "tests/static_allocations.rs",
+    compile_data = [
+        "tests/fixtures/static-allocations-linux-x86_64.txt",
+        "tests/fixtures/static-allocations-macos-arm64.txt",
+    ],
+    data = glob(["tests/fixtures/conformance/*"]),
+)
+
 g0_ir_codegen_test(
     name = "conformance_corpus_test",
     src = "tests/conformance_corpus.rs",

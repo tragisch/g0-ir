@@ -68,3 +68,20 @@ The equally built comparison is reproducible with
 using the benchmark Python environment and the same Bazel flags for both
 executables. It uses the original workload generator and measurement
 protocol and retains all preparation and execution samples.
+
+## Release acceptance
+
+The static profile fixture `crates/g0-ir/tests/fixtures/static-profile-baseline.json`
+was captured from the pre-dynamic macOS source revision recorded above with
+Rust 1.99.1 and the full CLI workspace. It records five backend profiles,
+both optimization-mode case decisions for all 40 corpus cases, emitted Rust
+source hashes for accepted cases and original example file hashes.
+
+The native fixtures `static-allocations-macos-arm64.txt` and
+`static-allocations-linux-x86_64.txt` were generated from the respective P0
+source revisions above with the same warm-corpus allocation test, retaining
+three measurements per case and optimization mode. They compare the calling
+thread's allocation counts and bytes. The paired benchmark evidence covers
+process-wide allocation counts and generated Rust execution. The release
+checker validates the recorded measurement inventories, sample counts,
+allocation equality and Scan-stage standalone source hashes.

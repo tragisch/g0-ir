@@ -37,5 +37,8 @@ sequence with an internal slicer error. The ONNX 1.24.0 reference evaluator
 also rejects zero-length scans with collected outputs. G0-IR evaluates empty sequences
 according to the region contract, checked against an independent recurrence.
 ONNX Runtime differential evidence covers positive sequence lengths.
+REQ-ONNX-008 accepts the independent recurrence for an empty sequence in
+the approved profile, while ONNX Runtime empty-sequence parity remains
+planned under REQ-ONNX-010.
 
 See the [ONNX Scan specification](https://onnx.ai/onnx/operators/onnx__Scan.html#scan-16).

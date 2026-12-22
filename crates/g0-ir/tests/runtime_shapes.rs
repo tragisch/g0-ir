@@ -503,8 +503,9 @@ fn scan_document(body: &Graph, length: &str) -> String {
     )
 }
 
-// clarifies: REQ-DYN-009
-// clarifies: REQ-ONNX-008
+// verifies: REQ-DYN-009
+// verifies: REQ-DYN-011
+// verifies: REQ-ONNX-008
 #[test]
 fn scan_reuses_prepared_cell_with_explicit_carry_and_budget() {
     let mut body = Graph::new("rnn_cell");
@@ -523,6 +524,14 @@ fn scan_reuses_prepared_cell_with_explicit_carry_and_budget() {
     body.set_output(next).unwrap();
     body.set_output(sample).unwrap();
     let wire = scan_document(&body, r#""steps""#);
+    assert!(matches!(
+        json::from_json(&wire),
+        Err(json::JsonError::RuntimeModel)
+    ));
+    assert_eq!(
+        json::declared_dimensions(&wire),
+        Err(json::JsonError::RuntimeModel)
+    );
     let session = g0_ir::ScanSession::new(g0_ir::ScanModel::from_json(&wire).unwrap()).unwrap();
     for steps in [0, 1, 13, 1000, 1] {
         let carry = tensor(&[1, 2], TensorValue::F32(vec![0.2, -0.3]));
@@ -551,7 +560,7 @@ fn scan_reuses_prepared_cell_with_explicit_carry_and_budget() {
     assert!(fixed.check_shapes(&[vec![1, 2], vec![2, 1, 2]], 9).is_err());
 }
 
-// clarifies: REQ-DYN-009
+// verifies: REQ-DYN-009
 #[test]
 fn failed_scan_iteration_does_not_commit_carry_and_can_retry() {
     let mut body = Graph::new("gather_cell");
@@ -582,8 +591,8 @@ fn failed_scan_iteration_does_not_commit_carry_and_can_retry() {
     assert_eq!(result[1].value, TensorValue::F32(vec![20., 11.]));
 }
 
-// clarifies: REQ-DYN-009
-// clarifies: REQ-ONNX-008
+// verifies: REQ-DYN-009
+// verifies: REQ-ONNX-008
 #[test]
 fn scan_rejects_mismatched_carry_signature() {
     let mut body = Graph::new("bad");

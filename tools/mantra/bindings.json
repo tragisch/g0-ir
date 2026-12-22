@@ -3,7 +3,8 @@
     "def generate(": ["REQ-ONNX-001"]
   },
   "plugins/onnx/test_corpus.py": {
-    "    def test_p0_profile_corpus(": ["REQ-ONNX-001"]
+    "    def test_p0_profile_corpus(": ["REQ-ONNX-001"],
+    "    def test_mandatory_ci_guard(": ["REQ-ONNX-005"]
   },
   "plugins/onnx/model_files.py": {
     "def load_checked_model(": ["REQ-ONNX-002"],
@@ -27,18 +28,18 @@
     "    def test_invalid_external_data_is_rejected_before_loading(": ["REQ-ONNX-002"]
   },
   "plugins/onnx/test_cli.py": {
-    "    def test_import_export_roundtrip(": {"clarifies": ["REQ-ONNX-003", "REQ-ONNX-004", "REQ-ONNX-005"]},
-    "    def test_static_inline_roundtrip(": ["REQ-ONNX-003", "REQ-ONNX-004"],
-    "    def test_capability_and_failures(": ["REQ-ONNX-002", "REQ-ONNX-004"],
-    "    def test_external_weights_both_formats(": ["REQ-ONNX-002", "REQ-ONNX-003", "REQ-ONNX-004"],
-    "    def test_import_rejections(": ["REQ-ONNX-004"],
-    "    def test_static_conformance_split(": ["REQ-ONNX-003", "REQ-ONNX-004"],
+    "    def test_import_export_roundtrip(": ["REQ-ONNX-003", "REQ-ONNX-004", "REQ-ONNX-005"],
+    "    def test_static_inline_roundtrip(": ["REQ-ONNX-003", "REQ-ONNX-004", "REQ-ONNX-005"],
+    "    def test_capability_and_failures(": ["REQ-ONNX-002", "REQ-ONNX-004", "REQ-ONNX-005"],
+    "    def test_external_weights_both_formats(": ["REQ-ONNX-002", "REQ-ONNX-003", "REQ-ONNX-004", "REQ-ONNX-005"],
+    "    def test_import_rejections(": ["REQ-ONNX-004", "REQ-ONNX-005"],
+    "    def test_static_conformance_split(": ["REQ-ONNX-003", "REQ-ONNX-004", "REQ-ONNX-005"],
     "    def test_dynamic_roundtrip(": ["REQ-ONNX-006", "REQ-ONNX-007"],
     "    def test_dynamic_dimension_contracts(": ["REQ-ONNX-006"],
     "    def test_export_native_shape_expression(": ["REQ-ONNX-007"],
     "    def test_literal_zero_runtime_reshape(": ["REQ-ONNX-007"],
     "    def test_nonfinite_relu_semantics(": ["REQ-ONNX-003", "REQ-ONNX-004"],
-    "    def test_scan_custom_rnn(": {"clarifies": ["REQ-ONNX-008", "REQ-DYN-009", "REQ-DYN-011"]}
+    "    def test_scan_custom_rnn(": ["REQ-ONNX-008", "REQ-DYN-009", "REQ-DYN-011"]
   },
   "crates/g0-ir/src/emitters/dot.rs": {
     "pub fn to_dot(": ["REQ-DOT-001","REQ-DOT-002","REQ-DOT-003"],
@@ -167,7 +168,10 @@
     "CRATES": ["REQ-REL-003","REQ-REL-005"],
     "def toolchains(": ["REQ-BLD-001"],
     "def inventory(": ["REQ-BLD-003","REQ-REL-005"],
-    "def packaged_consumer(": ["REQ-REL-001","REQ-REL-002","REQ-REL-003","REQ-REL-005","REQ-REL-006"],
+    "def static_examples_contract(": ["REQ-DYN-001"],
+    "def static_profile_contract(": ["REQ-DYN-002","REQ-DYN-004"],
+    "def static_allocation_evidence(": ["REQ-DYN-003"],
+    "def packaged_consumer(": ["REQ-REL-001","REQ-REL-002","REQ-REL-003","REQ-REL-005","REQ-REL-006","REQ-DYN-004"],
     "def published_consumer(": ["REQ-REL-006"]
   }
 }

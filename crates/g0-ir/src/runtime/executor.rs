@@ -393,7 +393,7 @@ mod tests {
     use super::*;
     use crate::{RuntimeGraph, TensorType};
 
-    // clarifies: REQ-DYN-002
+    // verifies: REQ-DYN-002
     // libtest-module: runtime::executor::tests
     #[test]
     fn static_invocations_reuse_schedule_without_dynamic_shape_events() {
@@ -417,6 +417,45 @@ mod tests {
         runtime.specialize(&[vec![2], vec![2]]).unwrap();
         assert_eq!(super::super::dynamic::take_shape_events(), (1, 1));
 
+        // A separate prepared Scan really dispatches a region.
+        let mut cell = Graph::new("scan_probe");
+        let h = cell
+            .input("h", TensorType::new(DType::Float32, [2]))
+            .unwrap();
+        let x = cell
+            .input("x", TensorType::new(DType::Float32, [2]))
+            .unwrap();
+        let next = cell.add("next", h, x).unwrap();
+        let sample = cell.relu("sample", next).unwrap();
+        cell.set_output(next).unwrap();
+        cell.set_output(sample).unwrap();
+        let model = crate::ScanModel::new(
+            cell,
+            ["h0".into(), "x".into()],
+            ["h1".into(), "y".into()],
+            crate::RuntimeDimension::Unknown,
+        )
+        .unwrap();
+        let scan = crate::ScanSession::new(model).unwrap();
+        scan.execute(
+            &[
+                crate::RuntimeTensor {
+                    dtype: DType::Float32,
+                    shape: vec![2],
+                    value: TensorValue::F32(vec![0., 0.]),
+                },
+                crate::RuntimeTensor {
+                    dtype: DType::Float32,
+                    shape: vec![1, 2],
+                    value: TensorValue::F32(vec![1., 2.]),
+                },
+            ],
+            1,
+        )
+        .unwrap();
+        assert_eq!(super::super::scan::take_region_dispatches(), 1);
+        assert_eq!(super::super::dynamic::take_shape_events(), (0, 0));
+
         let executor = ReferenceExecutor::new(graph).unwrap();
         let order = executor.topological_order.as_ptr();
         let lifetimes = executor.lifetimes.as_ptr();
@@ -433,5 +472,6 @@ mod tests {
             assert_eq!(executor.lifetimes.as_ptr(), lifetimes);
         }
         assert_eq!(super::super::dynamic::take_shape_events(), (0, 0));
+        assert_eq!(super::super::scan::take_region_dispatches(), 0);
     }
 }

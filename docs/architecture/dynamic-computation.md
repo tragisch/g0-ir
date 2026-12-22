@@ -4,7 +4,7 @@ product_id: "G0-IR",
 
 # Dynamic computation design
 
-The [roadmap](../plans/dynamic-computation.md) specifies stage gates and the corresponding [requirements](../requirements/dynamic-computation.md) specify acceptance evidence. Runtime shapes (P1) and the first Scan region (P2) have versioned contracts. Additional program and training contracts remain subject to design review.
+The [roadmap](../plans/dynamic-computation.md) specifies stage gates and the corresponding [requirements](../requirements/dynamic-computation.md) specify acceptance evidence. Runtime shapes (P1) and the first Scan region (P2) have versioned contracts. Additional program and training contracts remain subject to design review. The approved Scan contracts are REQ-DYN-009 and REQ-DYN-011; general While and nested control flow and broader program capabilities/visualization are planned as REQ-DYN-017 and REQ-DYN-018.
 
 # `DES-DYN-001`: Preserve the direct static path
 

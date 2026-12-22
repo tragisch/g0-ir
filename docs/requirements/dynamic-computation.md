@@ -20,9 +20,7 @@ Existing static graph clients and serialized documents retain their contracts.
 
 **Acceptance.** Compile the existing Rust examples without modification. Read all previously supported JSON versions and compare canonical v4 output bytes for the static corpus. Compare ordered ports, tensor descriptors, state pairs and results against the starting revision. Reject both self-edges and multi-node cycles.
 
-The static baseline snapshot and existing JSON, cycle and conformance tests pass.
-
-**Open.** Mantra records supplementary evidence for the snapshot; the complete static build and corpus checks are documented in the stage report.
+The static baseline snapshot, historical JSON layout, cycle rejection and existing example source/build checks form the acceptance suite.
 
 # `REQ-DYN-002`: Retain the prepared static execution path
 
@@ -38,9 +36,7 @@ Static execution continues to reuse its prepared dependency schedule and lifetim
 
 **Acceptance.** Inspect the cached schedule and lifetimes across repeated execute and execute_step calls and compare their order and storage with preparation. Instrument the static path and require zero shape-binding, graph-rebuilding, region-dispatch and tape events. Repeat with standalone generated Rust.
 
-The prepared schedule and lifetimes are reused across repeated static calls; the instrumented test observes zero runtime-shape binding or graph specialization events. Standalone generated Rust passes the corpus and benchmark probes.
-
-**Open.** Mantra records these as supplementary evidence; region dispatch and gradient tapes remain future capabilities.
+The prepared schedule and lifetimes are checked across repeated execution and state steps. Positive controls exercise shape binding, specialization and Scan dispatch; static calls record zero events. Standalone Rust is compiled and repeatedly executed with identical source to the P0 fixture. Gradient tapes are absent from this profile.
 
 # `REQ-DYN-003`: Preserve static allocation and resource estimates
 
@@ -56,9 +52,7 @@ The statically determined memory plan and warm execution allocation behavior rem
 
 **Acceptance.** For the existing static conformance corpus compare slot IDs, capacities, inclusive lifetimes and constant, state and temporary payload budgets with the starting revision. With identical inputs and backend configurations compare per-call heap allocation counts of warm Reference and generated Rust execution. Require no additional allocations.
 
-The [paired platform measurements](../../benchmarks/results/dynamic-p0/README.md) show equal allocation counts and bytes in all rounds. Static memory plans match the snapshot.
-
-**Open.** The benchmark reports are manual evidence; Mantra does not yet collect them as acceptance tests.
+The acceptance suite compares the static plan snapshot and warm calling-thread allocation counts and bytes for all 40 corpus cases in both optimization modes against separately captured native P0 baselines. The release checker also validates every paired [P0](../../benchmarks/results/dynamic-p0/README.md) and [Scan-stage](../../benchmarks/results/scan-p3/README.md) measurement, including process-wide allocation counters and unchanged standalone source hashes.
 
 # `REQ-DYN-004`: Preserve static backend and optimization contracts
 
@@ -74,9 +68,7 @@ The existing static capability, optimization, runtime and dependency contracts r
 
 **Acceptance.** Compare each existing profile acceptance and rejection result. Run optimized and unoptimized corpus graphs and compiled standalone Rust against their existing numerical oracles and tolerances. Exercise existing plugin protocols without new mandatory fields. Inspect the core Cargo dependency graph and require zero third-party Rust dependencies.
 
-Static optimized/unoptimized execution, plugin contracts and backend tests pass, and Cargo dependencies are unchanged.
-
-**Open.** The full compatibility suite and dependency inspection are manual evidence in addition to the snapshot linked to this requirement.
+Acceptance compares all five existing CLI backend profiles and their optimized/unoptimized corpus decisions with the P0 fixture. Runtime envelope advertisements are additive and excluded from the static profile comparison. The tests also compare emitted Rust source, numerical conformance, legacy plugin profiles, plugin execution and the package dependency contract.
 
 # `REQ-DYN-005`: Bind symbolic tensor dimensions at execution time
 
@@ -143,7 +135,7 @@ An If region chooses a branch using a computed scalar boolean and exposes explic
 
 **Open.** Planned implementation and named acceptance evidence are pending. The related design and public contract must be finalized before implementation.
 
-# `REQ-DYN-009`: Execute While and Scan with typed carry state
+# `REQ-DYN-009`: Execute forward Scan with typed carry state
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-DYN-003"
@@ -153,13 +145,11 @@ An If region chooses a branch using a computed scalar boolean and exposes explic
 
 **Priority.** P2.
 
-Structured loops carry explicitly typed values and expose their final carry and declared scan outputs. The invocation supports a resource or iteration budget.
+The approved forward axis-0 Scan carries one explicitly typed float32 value and exposes its final carry and stacked outputs. The invocation supports an iteration budget.
 
-**Acceptance.** Compare zero, one and several While iterations, empty and variable-length Scan inputs and nested If/While with independent loops. Check results, final carry and shape invariants. Require a controlled budget-exhaustion error. Fail a step and verify externally committed state remains unchanged; retry and compare results. With constant-size carry, increasing loop counts must not retain an iteration-sized history; scan output storage follows the declared output contract.
+**Acceptance.** Compare empty, one and variable-length Scan inputs with an independent recurrence. Check results, final carry and shape invariants. Require a controlled budget-exhaustion error. Fail a step and verify externally supplied carry remains unchanged; retry and compare results. With constant-size carry, the measured temporary peak excluding the declared scan output bytes must stay bounded across increasing iteration counts.
 
-The forward Scan profile executes a prepared region, validates invariant carry and element shapes and checks an invocation budget. Native tests cover empty, one and several iterations, failed-step retry and bounded retention.
-
-**Open.** While, nested regions and broader loop profiles remain planned.
+The acceptance tests cover empty, one and several iterations, invalid signatures, budget, failed-step retry and measured peak retention. General While and nested regions remain governed by REQ-DYN-017.
 
 # `REQ-DYN-010`: Represent reproducible random and recurrent state
 
@@ -188,13 +178,11 @@ Select a versioned PRNG algorithm, explicit state representation and uniform, ca
 
 **Priority.** P2.
 
-Program interchange, import, backend capability validation, execution and export expose supported region, shape and state features.
+Runtime version 2 declares the approved forward Scan region profile and its backend capabilities.
 
-**Acceptance.** Execute the same supported If/While/Scan subset in the Reference executor, compiled emitted Rust and at least one framework backend; compare values and states with declared tolerances. Check recursive capability diagnostics for nested unsupported regions, shape expressions and RNG/state requirements. Verify old readers and backends reject unsupported new program features. Import a real framework model with data-dependent branching and looping, diagnose unsupported graph breaks, and inspect DOT and VeX output for region boundaries and control-flow edges.
+**Acceptance.** Import the custom ONNX Scan RNN, execute it in the Reference executor and compiled emitted Rust, and compare the results and final carry with the independent recurrence and ONNX Runtime for positive lengths. Check advertised runtime version 2, rejection by a legacy backend and static reader, invariant carry signatures, and diagnostics for unsupported axis direction, implicit captures and nested regions.
 
-Runtime version 2 defines the Scan region program and explicit capability negotiation. Reference, compiled standalone Rust and ONNX Runtime are exercised for the approved custom-RNN profile.
-
-**Open.** Broader framework program execution, control flow and region visualization remain planned.
+Reference, compiled standalone Rust and ONNX Runtime are exercised for the approved custom-RNN profile. Broader framework programs and region visualization remain governed by REQ-DYN-018.
 
 # `REQ-DYN-012`: Represent trainable parameter identities and roles
 
@@ -280,3 +268,38 @@ If a concrete approved use case exceeds structured regions and dynamic dimension
 **Acceptance.** Demonstrate the approved use case with at least two distinct runtime-created structures and compare numerical results with an independent oracle. Validate generated graph integrity and test reproducible serialization where supported, bounded resource retention and clear diagnostics. Scope variable rank, ragged tensors and arbitrary graph breaks explicitly before implementation.
 
 **Open.** Planned implementation and named acceptance evidence are pending. The related design and public contract must be finalized before implementation.
+
+
+# `REQ-DYN-017`: Execute While and nested control-flow regions
+
+- **Parents:** ["PRD-002"]
+- **Design:** "DES-DYN-003"
+- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-009 (deferred scope)"
+- **Method:** "Reference"
+- **Backend:** "Reference"
+- **Planned:** true
+
+**Priority.** P2.
+
+General structured loops carry explicitly typed values with a controlled invocation budget.
+
+**Acceptance.** Compare zero, one and several While iterations and nested If/While with independent loops. Check results, final carry, shape invariants and controlled budget exhaustion. Verify failed-step retry and transactional external state. Require constant carry memory across increasing iteration counts; declared outputs may grow accordingly.
+
+**Open.** General While and nested control-flow implementation and acceptance evidence remain planned.
+
+# `REQ-DYN-018`: Advertise broader program capabilities and region visualization
+
+- **Parents:** ["PRD-005"]
+- **Design:** "DES-DYN-003"
+- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-011 (deferred scope)"
+- **Method:** "Conformance"
+- **Backend:** "Reference, Rust and capable framework backends"
+- **Planned:** true
+
+**Priority.** P2.
+
+Programs expose supported nested region, shape, state and RNG features through versioned capabilities, import, execution, export and visualization.
+
+**Acceptance.** Execute the same supported If/While/Scan subset in Reference, compiled emitted Rust and at least one native framework backend; compare values and states within declared tolerances. Check recursive diagnostics for unsupported nested regions, shape expressions and RNG/state requirements, including rejection by older readers and backends. Import a real framework model with data-dependent branching and looping, diagnose graph breaks, and inspect DOT and VeX output for region boundaries and control-flow edges.
+
+**Open.** Broader framework program execution, graph-break diagnostics and program-region visualization remain planned.

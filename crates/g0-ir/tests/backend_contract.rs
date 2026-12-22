@@ -112,6 +112,7 @@ fn capabilities_round_trip_through_their_profile_json() {
 
 // verifies: REQ-CAP-002
 // verifies: REQ-CAP-003
+// verifies: REQ-DYN-004
 #[test]
 fn profiles_without_the_newer_keys_keep_their_old_meaning() {
     let old = r#"{"profile_version": 1, "backend": "old", "dtypes": ["float32"],

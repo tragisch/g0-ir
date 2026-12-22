@@ -284,6 +284,7 @@ fn an_external_frontend_is_canonicalized_and_validated() {
 /// The example backend served over the protocol. Cargo builds examples for
 /// `cargo test`; Bazel passes the binary in `G0_IR_EXAMPLE_BACKEND`.
 // verifies: REQ-PLG-005
+// verifies: REQ-DYN-004
 #[test]
 fn the_example_backend_runs_as_a_plugin() {
     let example = std::env::var_os("G0_IR_EXAMPLE_BACKEND")

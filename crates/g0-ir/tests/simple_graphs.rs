@@ -67,6 +67,7 @@ fn validates_serializes_and_visualizes_mlp_graph() {
 }
 
 // verifies: REQ-JSON-005
+// verifies: REQ-DYN-001
 #[test]
 fn json_upgrades_each_historical_layout_to_v4() {
     let (mlp, _) = mlp_graph();

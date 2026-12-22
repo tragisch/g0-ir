@@ -13,6 +13,19 @@ from corpus import generate, verify, verify_external_data
 
 
 class CorpusTest(unittest.TestCase):
+    def test_mandatory_ci_guard(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        self.addCleanup(sys.path.pop, 0)
+        from tools.mantra.python_tests import require_all
+        expected = {"required"}
+        require_all({"required": {"status": "passed"}}, expected)
+        for cases in ({}, {"required": {"status": "skipped"}},
+                      {"required": {"status": "failed"}},
+                      {"required": {"status": "passed"}, "unexpected": {"status": "passed"}}):
+            with self.subTest(cases=cases):
+                with self.assertRaisesRegex(ValueError, "mandatory ONNX tests"):
+                    require_all(cases, expected)
+
     def test_p0_profile_corpus(self):
         self.assertEqual((sys.version_info[:3], onnx.__version__, ort.__version__,
                           np.__version__, version("torch")),

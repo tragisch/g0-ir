@@ -84,7 +84,7 @@ Roundtrips preserve the public contract and behavior of the supported subset; in
 
 **Acceptance.** Test ONNX → G0-IR → ONNX and G0-IR → ONNX → G0-IR for the declared subset. Compare original ONNX against imported G0-IR and original G0-IR against exported ONNX independently, not protobuf bytes or internal graph identity. Exercise CLI discovery, capabilities, streams, output files, weights and failures. CI installs optional packages and fails if required Runtime execution or conformance cases are skipped.
 
-**Open.** CLI and both static roundtrip directions are exercised locally. The dedicated CI job is configured; its hosted results remain pending.
+The acceptance suite exercises both static roundtrip directions, independent execution, capability discovery, output files, external weights and failure paths. The ONNX CI runner requires the complete declared test inventory and fails on missing, unexpected, failed or skipped cases.
 
 # `REQ-ONNX-006`: Preserve dynamic dimension contracts
 
@@ -128,8 +128,37 @@ Shape-vector and attention cases are covered by runtime and independent ONNX Run
 
 **Priority.** P3; depends on dynamic P2 and an identified model. If, Loop and Scan are rejected before this stage.
 
-**Acceptance.** Specify region signatures, captures, carry, termination and shape invariants for each approved operator. Compare both If branches and prove the inactive branch is not executed. Compare zero, one and several Loop/Scan iterations, final carry and scan outputs with ONNX Runtime. Test both conversion directions, nesting and invalid signatures; map captures explicitly or reject them. Never silently equate StatePair with an ONNX loop.
+**Acceptance.** For the approved custom forward Scan RNN, specify region signatures, explicit carry, termination budget and shape invariants. Compare one and several iterations, final carry and outputs with ONNX Runtime in both conversion directions. Compare zero iterations with an independent recurrence in both G0-IR conversion paths and compiled Rust. The pinned ONNX Runtime may either return the identical empty output or report the known empty-input slicing failure. Reject invalid signatures, implicit captures, unsupported direction and nested regions. StatePair must remain distinct from Scan.
 
-The approved first profile is a small custom RNN with forward Scan and explicit carry. The [Scan program contract](../specifications/scan-program.md) defines the region boundary. Import and export are compared with ONNX Runtime for positive sequence lengths and with an independent recurrence for zero length.
+The [Scan program contract](../specifications/scan-program.md) defines the accepted boundary. General If/Loop/nested region interchange and empty-sequence ONNX Runtime parity remain governed by REQ-ONNX-009 and REQ-ONNX-010.
 
-**Open.** ONNX Runtime 1.32.0 reports an internal slicing error for zero-length Scan. Nested regions, If and Loop remain outside the approved profile.
+
+# `REQ-ONNX-009`: Exchange additional structured control-flow regions
+
+- **Parents:** ["PRD-005"]
+- **Design:** "DES-ONNX-004"
+- **Source:** "docs/plans/onnx-interchange.md / ONNX-P3 (deferred scope)"
+- **Method:** "Differential"
+- **Backend:** "ONNX plugin, ONNX Runtime and Reference"
+- **Planned:** true
+
+**Priority.** P3, after a concrete target model is approved.
+
+**Acceptance.** Specify region signatures, captures, carry, termination and shape invariants for each approved additional operator. Compare both If branches and prove the inactive branch is not executed. Compare zero, one and several Loop/Scan iterations and final carry and outputs with ONNX Runtime. Test both conversion directions, nesting and invalid signatures; map captures explicitly or reject them. Never silently equate StatePair with an ONNX loop.
+
+**Open.** General If, Loop and nested region interchange remain planned.
+
+# `REQ-ONNX-010`: Verify empty Scan sequences with ONNX Runtime
+
+- **Parents:** ["PRD-005"]
+- **Design:** "DES-ONNX-004"
+- **Source:** "docs/plans/onnx-interchange.md / ONNX-P3 (empty sequence runtime parity)"
+- **Method:** "Differential"
+- **Backend:** "ONNX Runtime and Reference"
+- **Planned:** true
+
+**Priority.** P3, dependent on a suitable ONNX Runtime version.
+
+**Acceptance.** Execute the source and exported ONNX custom RNN with a zero-length scan sequence, compare final carry, empty output shape, dtype and values with independent recurrence and G0-IR execution, and require success on both native platforms.
+
+**Open.** ONNX Runtime 1.32.0 fails on empty Scan input; the ONNX 1.24.0 reference evaluator also fails. Runtime version 2 independently verifies the empty-sequence contract.

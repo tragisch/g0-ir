@@ -34,6 +34,8 @@ The [runtime-shape contract](../specifications/runtime-shapes.md) defines versio
 - **Manual Verification:** true
 - **Source:** "docs/plans/onnx-interchange.md / ONNX-P3"
 
+The approved forward Scan RNN is covered by REQ-ONNX-008. Additional structured regions and zero-length ONNX Runtime parity retain their separate planned contracts REQ-ONNX-009 and REQ-ONNX-010.
+
 After dynamic P2 and for an identified model, map supported ONNX subgraphs, captures, branches, loop state and scan outputs to explicit typed regions. Reject unsupported captures or region contracts. StatePair alone does not represent an ONNX loop.
 
 The approved first target is a custom RNN encoded as one forward Scan. Its [runtime version 2 contract](../specifications/scan-program.md) defines explicit carry, one sequence input, one sequence output and a prepared concrete body.

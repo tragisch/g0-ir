@@ -272,7 +272,10 @@ class PilotTests(unittest.TestCase):
 
     def test_release_checks_require_explicit_execution_and_complete_inventory(self):
         native = dict(cargo_cases=1, counts={"passed": 1})
-        with patch.object(pilot.release, "toolchains", lambda: None), \
+        with patch.object(pilot.release, "static_examples_contract", autospec=True, return_value=None), \
+                patch.object(pilot.release, "static_profile_contract", autospec=True, return_value=None), \
+                patch.object(pilot.release, "static_allocation_evidence", autospec=True, return_value=None), \
+                patch.object(pilot.release, "toolchains", lambda: None), \
                 patch.object(pilot.release, "packaged_consumer", lambda _: None):
             cases = pilot.release_results(native, False)["cases"]
             self.assertEqual({case["status"] for case in cases.values()}, {"skipped"})
@@ -291,7 +294,10 @@ class PilotTests(unittest.TestCase):
             calls.append("public")
             raise ValueError("unpublished")
 
-        with patch.object(pilot.release, "toolchains", lambda: None), \
+        with patch.object(pilot.release, "static_examples_contract", autospec=True, return_value=None), \
+                patch.object(pilot.release, "static_profile_contract", autospec=True, return_value=None), \
+                patch.object(pilot.release, "static_allocation_evidence", autospec=True, return_value=None), \
+                patch.object(pilot.release, "toolchains", lambda: None), \
                 patch.object(pilot.release, "inventory", lambda _: None), \
                 patch.object(pilot.release, "packaged_consumer", packaged_consumer), \
                 patch.object(pilot.release, "published_consumer", published_consumer):

@@ -585,6 +585,8 @@ def release_results(native, enabled, published=False):
     results = {}
     start = datetime.now(timezone.utc).isoformat()
     for check, args in ((release.toolchains, ()), (release.inventory, (native,)),
+                        (release.static_examples_contract, ()), (release.static_profile_contract, ()),
+                        (release.static_allocation_evidence, ()),
                         (release.packaged_consumer, (OUTPUT / "candidate",)),
                         (release.published_consumer, (OUTPUT / "candidate",))):
         public = check is release.published_consumer
