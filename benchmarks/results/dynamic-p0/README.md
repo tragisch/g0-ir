@@ -80,8 +80,11 @@ source hashes for accepted cases and original example file hashes.
 The native fixtures `static-allocations-macos-arm64.txt` and
 `static-allocations-linux-x86_64.txt` were generated from the respective P0
 source revisions above with the same warm-corpus allocation test, retaining
-three measurements per case and optimization mode. They compare the calling
-thread's allocation counts and bytes. The paired benchmark evidence covers
+three measurements per case and optimization mode. External weight packages
+are staged under isolated paths of exactly 512 bytes so pathname allocation
+costs are identical across the baseline checkout, candidate, Cargo package
+and Bazel runfiles. They compare the calling thread's allocation counts and
+bytes. The paired benchmark evidence covers
 process-wide allocation counts and generated Rust execution. The release
 checker validates the recorded measurement inventories, sample counts,
 allocation equality and Scan-stage standalone source hashes.

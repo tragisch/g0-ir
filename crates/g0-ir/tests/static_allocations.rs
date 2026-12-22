@@ -81,10 +81,33 @@ fn corpus_directory() -> PathBuf {
     }
 }
 
+// External weight resolution allocates a joined path per read. Use the same
+// path length in Cargo, Bazel and the baseline checkout, regardless of their
+// absolute locations.
+fn staged_weights(corpus: &std::path::Path) -> (PathBuf, PathBuf) {
+    let temporary =
+        std::env::temp_dir().join(format!("g0-ir-p0-weights-{:010}", std::process::id()));
+    let mut weights = temporary.clone();
+    let remaining = 512usize.checked_sub(weights.as_os_str().len() + 2).unwrap();
+    let first = remaining / 2;
+    weights.push("a".repeat(first));
+    weights.push("b".repeat(remaining - first));
+    assert_eq!(weights.as_os_str().len(), 512);
+    std::fs::create_dir_all(&weights).unwrap();
+    for file in std::fs::read_dir(corpus).unwrap() {
+        let file = file.unwrap();
+        if file.path().extension().is_some_and(|ext| ext == "girw") {
+            std::fs::copy(file.path(), weights.join(file.file_name())).unwrap();
+        }
+    }
+    (temporary, weights)
+}
+
 // verifies: REQ-DYN-003
 #[test]
 fn warm_static_corpus_allocations_match_p0() {
     let corpus = Corpus::load(corpus_directory()).unwrap();
+    let (temporary, weights) = staged_weights(corpus.directory());
     let caps = Capabilities::new("static-baseline")
         .with_opset_versions(1..=5)
         .with_operations(Operation::ALL.iter().cloned())
@@ -102,7 +125,7 @@ fn warm_static_corpus_allocations_match_p0() {
             let plan = plan.unwrap();
             let executor = ReferenceExecutor::new_with_resolver(
                 plan.graph().clone(),
-                FileWeightResolver::new(corpus.directory()),
+                FileWeightResolver::new(&weights),
             )
             .unwrap();
             drop(executor.execute_typed_outputs(&inputs).unwrap());
@@ -117,6 +140,7 @@ fn warm_static_corpus_allocations_match_p0() {
             }
         }
     }
+    std::fs::remove_dir_all(temporary).unwrap();
     if let Some(path) = std::env::var_os("G0_IR_CAPTURE_STATIC_ALLOCATIONS") {
         std::fs::write(path, snapshot).unwrap();
         return;
