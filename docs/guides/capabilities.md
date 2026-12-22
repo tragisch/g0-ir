@@ -1,7 +1,8 @@
 # Backend capabilities
 
-This matrix inventories the advertised capability profiles of the 0.5.0
-candidate. Use it to select prospective targets before converting a model.
+This matrix inventories the advertised capability profiles of the 0.6.0
+candidate for static graphs. See the [ONNX conversion profile](../../plugins/onnx/README.md),
+[runtime shapes](../specifications/runtime-shapes.md) and [Scan](../specifications/scan-program.md) for additional coverage. Use it to select prospective targets before converting a model.
 
 - **Listed:** the feature appears in the advertised profile.
 - **Limited:** the operation appears with additional profile rules or attribute limits.

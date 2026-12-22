@@ -17,7 +17,7 @@ const BACKEND: &str = "rust";
 /// checks per-operation dtype roles, which a profile cannot express, and
 /// accepts quantization on `float32` constants only.
 pub fn capabilities() -> Capabilities {
-    Capabilities::new(BACKEND)
+    let mut profile = Capabilities::new(BACKEND)
         .with_opset_versions(KNOWN_OPSET_VERSIONS)
         .with_operations(Operation::ALL.iter().cloned())
         .with_dtypes([
@@ -36,7 +36,58 @@ pub fn capabilities() -> Capabilities {
             WeightStorageDType::Int8,
             WeightStorageDType::UInt8,
         ])
-        .with_multiple_outputs(true)
+        .with_multiple_outputs(true);
+    profile.runtime_versions = vec![2];
+    profile
+}
+
+/// Emit one prepared Scan cell and a standalone, bounded sequence driver.
+// links: DES-DYN-003
+// satisfies: REQ-DYN-011
+pub(crate) fn emit_scan(model: crate::ScanModel, options: &EmitOptions) -> Result<String, String> {
+    reject_args(BACKEND, options).map_err(|e| e.to_string())?;
+    let mut body = model.body;
+    body.name = "scan_cell".into();
+    let size = |id: crate::ValueId| {
+        crate::graph::checked_element_count(&body.values[id.0].tensor.shape)
+            .ok_or("Scan element size overflow")
+    };
+    let carry = size(body.inputs[0])?;
+    let element = size(body.inputs[1])?;
+    let output = size(body.outputs[1])?;
+    let mut source = if options.no_optimize {
+        emit_unoptimized(&body)
+    } else {
+        emit(&body)
+    }
+    .map_err(|e| e.to_string())?;
+    let fixed = match model.length {
+        crate::RuntimeDimension::Fixed(length) => {
+            format!("if steps != {length} {{ return Err(\"Scan length mismatch\".into()); }}")
+        }
+        _ => String::new(),
+    };
+    source.push_str(&format!(r#"
+/// Execute the Scan with an explicit initial carry and iteration budget.
+pub fn run_scan(initial: &[f32], sequence: &[f32], steps: usize, budget: usize) -> Result<(Vec<f32>, Vec<f32>), String> {{
+    if steps > budget {{ return Err("Scan iteration budget exceeded".into()); }}
+    {fixed}
+    if initial.len() != {carry} || steps.checked_mul({element}) != Some(sequence.len()) {{
+        return Err("Scan input length mismatch".into());
+    }}
+    let count = steps.checked_mul({output}).ok_or("Scan output size overflow")?;
+    let mut collected = Vec::new();
+    collected.try_reserve_exact(count).map_err(|e| e.to_string())?;
+    let mut carry = initial.to_vec();
+    for step in 0..steps {{
+        let (next, sample) = run_scan_cell(&carry, &sequence[step * {element}..(step + 1) * {element}]);
+        carry = next;
+        collected.extend(sample);
+    }}
+    Ok((carry, collected))
+}}
+"#));
+    Ok(source)
 }
 
 /// `g0-ir rust`: dependency-free Rust source.

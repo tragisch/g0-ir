@@ -21,6 +21,9 @@ the result for each claim.
 | Packages, checksums and quantization | PRD-003 | [Weight packages](../specifications/weights.md), [data records](../../crates/g0-ir/spec/g0-ir-json.md#document) and [typing](../specifications/operations.md) | Weight package, external weight and precision tests | [Weights](weights.md) |
 | Library, CLI and plugin interfaces | PRD-005 | [Extension protocols](../specifications/plugin-protocol.md), [plugins](../../plugins/README.md), [CLI](../specifications/cli.md) and public Rust API docs | External plugin, CLI and per-plugin contract tests | [Cli](cli.md), [Backends](backends.md), [Conformance](conformance.md), [Rust](rust.md) |
 | Distribution and build | PRD-009 | [Package manifest](../../Cargo.toml), [build instructions](../native-tests.md) and [native tests](../native-tests.md) | Cargo package contents, dependency graph and [CI](../../.github/workflows/ci.yml) | [Release](release.md) |
+| Planned dynamic computation | PRD-001, PRD-002, PRD-005, PRD-006 | [Expansion plan](../plans/dynamic-computation.md), [design records](../architecture/dynamic-computation.md) | Pending implementation and acceptance tests, including static regression baselines | [Dynamic computation](dynamic-computation.md) |
+| Planned complementary roadmap | PRD-001, PRD-002, PRD-005, PRD-006 | [Scope and roadmap](../guides/scope.md#current-limits-and-roadmap), [roadmap designs](../architecture/roadmap.md) | Pending implementation and acceptance tests | [Roadmap](roadmap.md) |
+| Planned ONNX interchange | PRD-002, PRD-003, PRD-005 | [ONNX plan](../plans/onnx-interchange.md), [design records](../architecture/onnx-interchange.md) | Pending implementation and acceptance tests | [ONNX](onnx-interchange.md) |
 
 For wire behavior use the JSON specification together with its stated
 document rules. JSON Schema expresses only part of those rules. For

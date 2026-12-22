@@ -555,7 +555,10 @@ def python_results(tests, enabled, directory):
         if enabled:
             path = label.split(":", 1)[1]
             output = directory / (Path(path).name + ".json")
-            plugin = "pytorch" if path.startswith("plugins/pytorch/") else "tensorflow"
+            if path.startswith("plugins/onnx/"):
+                plugin = "onnx"
+            else:
+                plugin = "pytorch" if path.startswith("plugins/pytorch/") else "tensorflow"
             env = dict(os.environ, G0_IR_BIN=str(ROOT / "bazel-bin/crates/g0-ir/g0-ir"),
                        G0_IR_PLUGIN_BIN_DIRS=os.pathsep.join(
                            str(ROOT / "bazel-bin/plugins" / name) for name in ("pytorch", "tensorflow")

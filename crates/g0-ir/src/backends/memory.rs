@@ -15,6 +15,8 @@ pub struct TensorLifetime {
 
 // links: DES-MEM-001
 // satisfies: REQ-MEM-001
+// links: DES-DYN-001
+// satisfies: REQ-DYN-003
 pub(crate) fn lifetimes(
     graph: &Graph,
     order: impl IntoIterator<Item = NodeId>,

@@ -1078,6 +1078,82 @@ fn corpus_directory() -> PathBuf {
     }
 }
 
+/// Compare the complete static graph and resource plan with the pre-dynamic
+/// baseline, independently of ONNX or any new program execution path.
+// clarifies: REQ-DYN-001
+// clarifies: REQ-DYN-002
+// clarifies: REQ-DYN-003
+// clarifies: REQ-DYN-004
+#[test]
+fn static_graph_and_plan_match_dynamic_p0_baseline() {
+    use g0_ir::{prepare, prepare_unoptimized, Capabilities};
+
+    let corpus = Corpus::load(corpus_directory()).unwrap();
+    let caps = Capabilities::new("static-baseline")
+        .with_opset_versions(1..=5)
+        .with_operations(Operation::ALL.iter().cloned())
+        .with_dtypes(DType::ALL.iter().cloned())
+        .with_external_weights(WeightStorageDType::ALL.iter().cloned())
+        .with_quantization(true)
+        .with_multiple_outputs(true);
+    let mut snapshot = String::new();
+    for case in corpus.cases() {
+        for (mode, plan) in [
+            ("unoptimized", prepare_unoptimized(&case.graph, &caps)),
+            ("optimized", prepare(&case.graph, &caps)),
+        ] {
+            let plan = plan.unwrap();
+            writeln!(snapshot, "{} {mode}", case.name).unwrap();
+            writeln!(snapshot, "{}", json::to_json(plan.graph())).unwrap();
+            writeln!(snapshot, "{:?}", plan.execution_order()).unwrap();
+            writeln!(snapshot, "{:?}", plan.memory_plan()).unwrap();
+            let executor = ReferenceExecutor::new_with_resolver(
+                plan.graph().clone(),
+                FileWeightResolver::new(corpus.directory()),
+            )
+            .unwrap();
+            let order = executor.topological_order();
+            for _ in 0..3 {
+                let outputs = executor
+                    .execute_typed_outputs(&case.named_inputs())
+                    .unwrap();
+                let shaped: Vec<_> = executor
+                    .output_shapes()
+                    .into_iter()
+                    .zip(outputs)
+                    .map(|(shape, value)| (shape.to_vec(), value))
+                    .collect();
+                case.compare_typed("static-baseline", &shaped, case.tolerance)
+                    .unwrap();
+                assert!(std::ptr::eq(order, executor.topological_order()));
+                assert_eq!(order, plan.execution_order());
+            }
+            if !plan.graph().state.is_empty() {
+                let inputs: Vec<_> = case
+                    .named_inputs()
+                    .into_iter()
+                    .enumerate()
+                    .filter(|(index, _)| {
+                        !plan.graph().state.iter().any(|pair| pair.input == *index)
+                    })
+                    .map(|(_, (_, value))| value)
+                    .collect();
+                let mut state = executor.initial_state().unwrap();
+                for _ in 0..5 {
+                    let outputs = executor.execute_step(&mut state, &inputs).unwrap();
+                    writeln!(snapshot, "step {outputs:?} {state:?}").unwrap();
+                    assert!(std::ptr::eq(order, executor.topological_order()));
+                }
+            }
+        }
+    }
+    if let Some(path) = std::env::var_os("G0_IR_CAPTURE_STATIC_BASELINE") {
+        fs::write(path, snapshot).unwrap();
+    } else {
+        assert_eq!(snapshot, include_str!("fixtures/static-baseline.txt"));
+    }
+}
+
 // verifies: REQ-CONF-001
 // verifies: REQ-VAL-010
 #[test]

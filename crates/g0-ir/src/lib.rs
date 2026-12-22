@@ -99,7 +99,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! g0-ir = "0.5"
+//! g0-ir = "0.6"
 //! ```
 //!
 //! Build, validate and execute a simple ReLU graph:
@@ -236,7 +236,11 @@ pub use optimizer::{
     optimize, optimize_with_options, OptimizationOptions, OptimizationReport, OptimizationResult,
     OptimizeError,
 };
-pub use runtime::{ExecutorError, ExecutorState, ReferenceExecutor, TensorValue};
+pub use runtime::{
+    DimensionBounds, ExecutorError, ExecutorState, ReferenceExecutor, RuntimeDimension,
+    RuntimeGraph, RuntimeSession, RuntimeShapeError, RuntimeTensor, ScanModel, ScanSession,
+    TensorValue,
+};
 pub use serialization::json::JsonError;
 pub use types::{
     DType, LinearQuantization, Quantization, QuantizationGranularity, QuantizationScheme,

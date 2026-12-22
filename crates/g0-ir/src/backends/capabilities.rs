@@ -63,6 +63,8 @@ pub struct Capabilities {
     /// Accepted `opset_version`s. A graph with another opset is rejected even
     /// if it only uses operations of an accepted one.
     pub opset_versions: Vec<u32>,
+    /// Accepted runtime-envelope versions. Empty for static-only backends.
+    pub runtime_versions: Vec<u32>,
     pub operations: Vec<Operation>,
     pub dtypes: Vec<DType>,
     /// Accepted dtypes that run in a wider type: results follow `float32`
@@ -198,6 +200,7 @@ impl Capabilities {
             backend: backend.into(),
             format_versions: READABLE_FORMAT_VERSIONS.to_vec(),
             opset_versions: Vec::new(),
+            runtime_versions: Vec::new(),
             operations: Vec::new(),
             dtypes: Vec::new(),
             promoted_dtypes: Vec::new(),
@@ -311,6 +314,8 @@ impl Capabilities {
     // satisfies: REQ-CAP-006
     // satisfies: REQ-CAP-007
     // satisfies: REQ-CAP-008
+    // links: DES-DYN-001
+    // satisfies: REQ-DYN-004
     pub fn check_validated(&self, graph: &Graph) -> Result<(), BackendError> {
         let backend = || Cow::Owned(self.backend.clone());
         if !self.supports_opset_version(graph.opset_version) {
@@ -414,6 +419,7 @@ impl Capabilities {
             "opset_version",
             &PROFILE_DEFAULT_OPSET_VERSIONS,
         )?;
+        let runtime_versions = versions(document.runtime_versions, "runtime_version", &[])?;
 
         let mut operations = Vec::new();
         let mut limits = BTreeMap::new();
@@ -467,6 +473,7 @@ impl Capabilities {
             backend: document.backend,
             format_versions,
             opset_versions,
+            runtime_versions,
             operations,
             dtypes,
             promoted_dtypes,
@@ -506,6 +513,12 @@ impl Capabilities {
             backend: self.backend.clone(),
             format_versions: Some(self.format_versions.iter().map(|v| i64::from(*v)).collect()),
             opset_versions: Some(self.opset_versions.iter().map(|v| i64::from(*v)).collect()),
+            runtime_versions: (!self.runtime_versions.is_empty()).then(|| {
+                self.runtime_versions
+                    .iter()
+                    .map(|v| i64::from(*v))
+                    .collect()
+            }),
             dtypes: names(&self.dtypes),
             promoted_dtypes: names(&self.promoted_dtypes),
             supports_quantization: self.supports_quantization,

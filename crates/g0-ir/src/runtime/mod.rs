@@ -24,7 +24,6 @@
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 
-use std::collections::VecDeque;
 use std::fmt;
 use std::sync::Arc;
 
@@ -238,16 +237,23 @@ impl From<ValidationError> for ExecutorError {
     }
 }
 
+pub(crate) mod dynamic;
 mod evaluation;
 mod executor;
 mod memory;
 mod plan;
+mod scan;
 mod state;
 mod value;
 
+pub use dynamic::{
+    DimensionBounds, RuntimeDimension, RuntimeGraph, RuntimeSession, RuntimeShapeError,
+    RuntimeTensor,
+};
 pub(crate) use evaluation::evaluate_node;
 pub(crate) use memory::{
     quant_granularity, quantization_zero_points, quantized_bits, quantized_signed,
 };
+pub use scan::{ScanModel, ScanSession};
 pub use state::ExecutorState;
 pub use value::TensorValue;

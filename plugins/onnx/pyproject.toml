@@ -1,0 +1,17 @@
+[project]
+name = "g0-ir-onnx-tools"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["onnx==1.24.0", "numpy==2.5.5"]
+
+[project.scripts]
+g0-ir-onnx = "cli:export_main"
+g0-ir-import-onnx = "cli:import_main"
+
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["cli", "export_model", "import_model", "model_files"]

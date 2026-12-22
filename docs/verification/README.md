@@ -8,26 +8,33 @@ the [contract review](review.md) for evidence boundaries, and
 
 ## Release readiness and skipped requirements
 
-The checked-in [standard traceability matrix](traceability.md) records 257
-active requirements, of which 226 are verified and 31 skipped. These are
+The checked-in [standard traceability matrix](traceability.md) records 172
+active requirements, of which 121 are verified, 27 skipped, eight partial
+and 16 uncovered. These are
 standard-configuration results, not the release gate or a live test report.
 
-| Skipped requirements | Count | Required evidence before the 0.5.0 candidate is accepted |
+| Skipped requirements | Count | Required evidence before the 0.6.0 candidate is accepted |
 | --- | ---: | --- |
 | REQ-BLD-001, REQ-BLD-003 | 2 | Pinned host tools and independent native test discovery |
 | REQ-REL-001–003, REQ-REL-005 | 4 | Independent consumers, package contents, dependency checks and approved distribution |
 | REQ-COREAI-004 | 1 | Core AI runtime on native macOS |
-| REQ-NMLIB-003–006 | 4 | Real nm_lib FFI and model load, inference and export |
-| REQ-TF-002–010 | 9 | Locked TensorFlow runtime, training, import and package tests |
-| REQ-TORCH-002–008 | 7 | Locked PyTorch runtime and frontend tests |
-| REQ-XFW-001–003 | 3 | Both directions of cross-framework conversion |
+| REQ-NMLIB-003, REQ-NMLIB-006 | 2 | Real nm_lib FFI and model load, inference and export |
+| REQ-TF-002, REQ-TF-004–007, REQ-TF-009–010 | 7 | Locked TensorFlow runtime, training, import and package tests |
+| REQ-TORCH-002, REQ-TORCH-004, REQ-TORCH-006 | 3 | Locked PyTorch runtime and frontend tests |
+| REQ-XFW-001 | 1 | Both directions of cross-framework conversion |
+| REQ-ONNX-001–004, REQ-ONNX-006–007 | 6 | Locked ONNX environment and model conversion tests |
 | [REQ-REL-006](../requirements/release.md#req-rel-006-resolve-the-published-distribution) | 1 | Registry resolution after publication |
 
-The first 30 skips are expected in the standard configuration and require
+The first 26 skips are expected in the standard configuration and require
 fresh passing evidence in the combined native release candidate results.
 Only REQ-REL-006 may remain pending at candidate acceptance. It must pass after
 publication. Any additional failed, uncovered or skipped acceptance requirement
 blocks the corresponding gate. Follow the [candidate procedure](release-candidate.md).
+The ONNX/runtime-shape stage has additional independent
+[static compatibility and platform evidence](../../benchmarks/results/dynamic-p0/README.md).
+The forward Scan stage has its own [paired platform evidence](../../benchmarks/results/scan-p3/README.md).
+The [local ONNX and dynamic computation matrix](onnx-dynamic-local.md)
+records the results with the optional backends enabled.
 The [corpus evidence](backend-conformance.md) describes the expected acceptance
 splits separately from actual test outcomes.
 

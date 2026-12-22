@@ -9,7 +9,10 @@
 mod state;
 use state::*;
 mod structure;
-pub(crate) use structure::{is_packed_quantized_constant, validate_executable_f32_graph_with};
+pub(crate) use structure::{
+    is_packed_quantized_constant, validate_executable_f32_graph_with, validate_graph_and_order,
+    validate_graph_in_order,
+};
 pub use structure::{
     topological_order, validate_executable_f32_graph, validate_graph, validate_graph_with_resolver,
 };

@@ -9,8 +9,8 @@ For example, from a new Cargo project use this dependency in `Cargo.toml`:
 g0-ir = { path = "/path/to/G0-IR/crates/g0-ir" }
 ```
 
-After 0.5.0 is published (see [release status](../../README.md#release-status)),
-use `g0-ir = "0.5.0"`. Copy the following into
+For the published release use `g0-ir = "0.5.0"` (see [release status](../../README.md#release-status)).
+Use the source checkout for 0.6.0 runtime shapes and Scan programs. Copy the following into
 `src/main.rs` and run `cargo run`.
 
 ```rust

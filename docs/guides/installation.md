@@ -13,7 +13,7 @@ cargo install --locked --path crates/g0-ir
 g0-ir --help
 ```
 
-Once 0.5.0 is published, install it from crates.io with:
+Install the published 0.5.0 release from crates.io with:
 
 ```sh
 cargo install --locked g0-ir --version 0.5.0
@@ -43,6 +43,7 @@ uv sync --locked --project plugins/tensorflow --python 3.12
 export PATH="$PWD/plugins/pytorch:$PWD/plugins/tensorflow:$PATH"
 ```
 
+For ONNX import and export, follow the [ONNX plugin setup](../../plugins/onnx/README.md).
 Install only the framework you need. Run Python frontend plugins through
 `uv run --project plugins/pytorch --locked` (or `plugins/tensorflow` for
 TensorFlow) so the resolved Python environment is used. See [frontend workflows](frontends.md)

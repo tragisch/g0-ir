@@ -29,6 +29,9 @@ htmlcov/
 *.profraw
 *.profdata
 
+# Local plans
+/docs/plans/
+
 # Local analysis and release artifacts
 /.grail-db/
 /artifacts/

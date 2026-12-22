@@ -25,6 +25,17 @@ commands that support it. Duplicate singleton flags and misplaced options
 are errors. Backend argument forwarding follows `--`. See the
 [plugin protocol](plugin-protocol.md) for backend options and streams.
 
+For a [runtime-shape document](runtime-shapes.md), pass each concrete input
+shape using `--shape name=extent,...` with `run` and provide its typed
+payload through `--input`. Use `check` without shapes to check the loaded
+contract, or with shapes to validate a concrete invocation.
+`json model.json --shape X=2,4` explicitly produces concrete graph JSON.
+Runtime-aware export plugins accept the unspecialized envelope.
+
+[Scan programs](scan-program.md) use the same `run` and `check --shape`
+interface with explicit initial carry and sequence input. The `json`
+command preserves the region. The ONNX and built-in Rust backends accept
+the Scan program and emit the corresponding model or standalone driver.
 
 ## DOT and VeX visualization
 

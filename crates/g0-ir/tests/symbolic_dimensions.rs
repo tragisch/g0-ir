@@ -41,6 +41,7 @@ fn declared_dimensions_lists_the_template_symbols() {
 }
 
 // verifies: REQ-JSON-006
+// verifies: REQ-DYN-005
 #[test]
 fn specialization_binds_shapes_and_attributes() {
     for size in [1, 3] {

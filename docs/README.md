@@ -20,6 +20,7 @@ and conformance. Use it when implementing a G0-IR producer or consumer.
 
 - [Product goals](requirements/product.md), [requirements](requirements/inventory.md) and [source map](requirements/sources.md)
 - [Architecture records](architecture/) and [requirements authoring](requirements/README.md)
+- Plans for [dynamic computation](plans/dynamic-computation.md) and [ONNX interchange](plans/onnx-interchange.md)
 - [Verification](verification/README.md), [traceability matrix](verification/traceability.md), [backend conformance evidence](verification/backend-conformance.md) and [release candidate procedure](verification/release-candidate.md)
 - [Native tests](native-tests.md), [benchmarks](../benchmarks/RESULTS.md), [contributing](../.github/CONTRIBUTING.md) and [security policy](../.github/SECURITY.md)
 

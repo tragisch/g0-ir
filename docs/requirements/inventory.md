@@ -10,7 +10,7 @@ implementation and test evidence.
 - Normative contracts define supported behavior in the specifications and API.
 - Derived requirements turn those contracts into observable acceptance criteria.
 - Informative material includes examples, benchmark results and test reports.
-- Planned features are listed in the [scope and roadmap](../guides/scope.md#current-limits-and-roadmap).
+- Planned features are tracked as [dynamic computation](dynamic-computation.md), [complementary roadmap](roadmap.md) and [ONNX interchange](onnx-interchange.md) requirements. These records have `Planned: true` and no implementation or acceptance evidence.
 
 ## Domains and public behavior
 
@@ -42,6 +42,9 @@ The goal column lists suffixes of [product goals](product.md).
 | [XFW](conversion.md) | 005 | PyTorch and TensorFlow conversion through G0-IR |
 | [BLD](release.md) | 009 | Bazel pin, registered Rust, generated Rust compiler, native tests, Cargo inventory, isolated optional SDKs and tools |
 | [REL](release.md) | 009 | Stable API surface, package contents, minimum compiler and approved first-party crates |
+| [DYN](dynamic-computation.md) | 001, 002, 005, 006 | Planned P0–P4 static compatibility, runtime shapes, structured control flow, state, RNG, training and optional graph dynamics |
+| [ROAD](roadmap.md) | 001, 002, 005, 006 | Planned complementary profiles, numerical operations, quantized kernels, streaming and GPU compute |
+| [ONNX](onnx-interchange.md) | 002, 003, 005 | Planned ONNX import/export, profiles, dynamic shapes and structured control flow |
 | [DOT](exports.md) | 005 | Directed graph, typed edges and output markers |
 | [VEX](exports.md) | 003, 005 | Editable VeX v2 document, layer placement and metadata |
 

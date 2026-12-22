@@ -1,0 +1,315 @@
+{
+  "mlp": {
+    "operators": [
+      {
+        "op": "Gemm",
+        "attributes": [
+          "name: \"alpha\"\nf: 1\ntype: FLOAT\n",
+          "name: \"beta\"\nf: 1\ntype: FLOAT\n",
+          "name: \"transB\"\ni: 1\ntype: INT\n"
+        ]
+      },
+      {
+        "op": "Relu",
+        "attributes": []
+      },
+      {
+        "op": "Gemm",
+        "attributes": [
+          "name: \"alpha\"\nf: 1\ntype: FLOAT\n",
+          "name: \"beta\"\nf: 1\ntype: FLOAT\n",
+          "name: \"transB\"\ni: 1\ntype: INT\n"
+        ]
+      }
+    ],
+    "ports": [
+      "name: \"X\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 3\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [
+      {
+        "name": "0.weight",
+        "dtype": "FLOAT",
+        "shape": [
+          8,
+          4
+        ],
+        "external": false
+      },
+      {
+        "name": "0.bias",
+        "dtype": "FLOAT",
+        "shape": [
+          8
+        ],
+        "external": false
+      },
+      {
+        "name": "2.weight",
+        "dtype": "FLOAT",
+        "shape": [
+          3,
+          8
+        ],
+        "external": false
+      },
+      {
+        "name": "2.bias",
+        "dtype": "FLOAT",
+        "shape": [
+          3
+        ],
+        "external": false
+      }
+    ],
+    "inferred": [
+      "name: \"/0/Gemm_output_0\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 8\n      }\n    }\n  }\n}\n",
+      "name: \"/1/Relu_output_0\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 8\n      }\n    }\n  }\n}\n"
+    ],
+    "cases": 1
+  },
+  "cnn": {
+    "operators": [
+      {
+        "op": "Conv",
+        "attributes": [
+          "name: \"dilations\"\nints: 1\nints: 1\ntype: INTS\n",
+          "name: \"group\"\ni: 1\ntype: INT\n",
+          "name: \"kernel_shape\"\nints: 3\nints: 3\ntype: INTS\n",
+          "name: \"pads\"\nints: 1\nints: 1\nints: 1\nints: 1\ntype: INTS\n",
+          "name: \"strides\"\nints: 1\nints: 1\ntype: INTS\n"
+        ]
+      },
+      {
+        "op": "Relu",
+        "attributes": []
+      }
+    ],
+    "ports": [
+      "name: \"X\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 1\n      }\n      dim {\n        dim_value: 4\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 4\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [
+      {
+        "name": "0.weight",
+        "dtype": "FLOAT",
+        "shape": [
+          2,
+          1,
+          3,
+          3
+        ],
+        "external": false
+      },
+      {
+        "name": "0.bias",
+        "dtype": "FLOAT",
+        "shape": [
+          2
+        ],
+        "external": false
+      }
+    ],
+    "inferred": [
+      "name: \"/0/Conv_output_0\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 2\n      }\n      dim {\n        dim_value: 4\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n"
+    ],
+    "cases": 1
+  },
+  "attention": {
+    "operators": [
+      {
+        "op": "Transpose",
+        "attributes": [
+          "name: \"perm\"\nints: 0\nints: 2\nints: 1\ntype: INTS\n"
+        ]
+      },
+      {
+        "op": "MatMul",
+        "attributes": []
+      },
+      {
+        "op": "Constant",
+        "attributes": [
+          "name: \"value\"\nt {\n  data_type: 1\n  raw_data: \"\\000\\000\\000?\"\n}\ntype: TENSOR\n"
+        ]
+      },
+      {
+        "op": "Mul",
+        "attributes": []
+      },
+      {
+        "op": "Softmax",
+        "attributes": [
+          "name: \"axis\"\ni: -1\ntype: INT\n"
+        ]
+      },
+      {
+        "op": "MatMul",
+        "attributes": []
+      }
+    ],
+    "ports": [
+      "name: \"X\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n",
+      "name: \"V\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [],
+    "inferred": [
+      "name: \"/Transpose_output_0\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_value: 4\n      }\n      dim {\n        dim_param: \"S\"\n      }\n    }\n  }\n}\n",
+      "name: \"/MatMul_output_0\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n    }\n  }\n}\n",
+      "name: \"/Constant_output_0\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n    }\n  }\n}\n",
+      "name: \"/Mul_output_0\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n    }\n  }\n}\n",
+      "name: \"/Softmax_output_0\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n    }\n  }\n}\n"
+    ],
+    "cases": 4
+  },
+  "external": {
+    "operators": [
+      {
+        "op": "MatMul",
+        "attributes": []
+      }
+    ],
+    "ports": [
+      "name: \"X\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_value: 3\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [
+      {
+        "name": "W",
+        "dtype": "FLOAT",
+        "shape": [
+          4,
+          3
+        ],
+        "external": true
+      }
+    ],
+    "inferred": [],
+    "cases": 2
+  },
+  "shape": {
+    "operators": [
+      {
+        "op": "Shape",
+        "attributes": []
+      },
+      {
+        "op": "Gather",
+        "attributes": [
+          "name: \"axis\"\ni: 0\ntype: INT\n"
+        ]
+      },
+      {
+        "op": "Concat",
+        "attributes": [
+          "name: \"axis\"\ni: 0\ntype: INT\n"
+        ]
+      },
+      {
+        "op": "Reshape",
+        "attributes": [
+          "name: \"allowzero\"\ni: 0\ntype: INT\n"
+        ]
+      }
+    ],
+    "ports": [
+      "name: \"X\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n        dim_param: \"S\"\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_param: \"B\"\n      }\n      dim {\n      }\n    }\n  }\n}\n",
+      "name: \"s\"\ntype {\n  tensor_type {\n    elem_type: 7\n    shape {\n      dim {\n        dim_value: 3\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [
+      {
+        "name": "idx",
+        "dtype": "INT64",
+        "shape": [
+          1
+        ],
+        "external": false
+      },
+      {
+        "name": "tail",
+        "dtype": "INT64",
+        "shape": [
+          1
+        ],
+        "external": false
+      }
+    ],
+    "inferred": [
+      "name: \"b\"\ntype {\n  tensor_type {\n    elem_type: 7\n    shape {\n      dim {\n        dim_value: 1\n      }\n    }\n  }\n}\n",
+      "name: \"target\"\ntype {\n  tensor_type {\n    elem_type: 7\n    shape {\n      dim {\n        dim_value: 2\n      }\n    }\n  }\n}\n"
+    ],
+    "cases": 2
+  },
+  "zero": {
+    "operators": [
+      {
+        "op": "Identity",
+        "attributes": []
+      }
+    ],
+    "ports": [
+      "name: \"X\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 0\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 0\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [],
+    "inferred": [],
+    "cases": 1
+  },
+  "unknown": {
+    "operators": [
+      {
+        "op": "Identity",
+        "attributes": []
+      }
+    ],
+    "ports": [
+      "name: \"X\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n      }\n      dim {\n        dim_value: 4\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [],
+    "inferred": [],
+    "cases": 2
+  },
+  "typed": {
+    "operators": [
+      {
+        "op": "Equal",
+        "attributes": []
+      },
+      {
+        "op": "Add",
+        "attributes": []
+      }
+    ],
+    "ports": [
+      "name: \"A\"\ntype {\n  tensor_type {\n    elem_type: 7\n    shape {\n      dim {\n        dim_value: 2\n      }\n    }\n  }\n}\n",
+      "name: \"B\"\ntype {\n  tensor_type {\n    elem_type: 7\n    shape {\n      dim {\n        dim_value: 2\n      }\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 9\n    shape {\n      dim {\n        dim_value: 2\n      }\n    }\n  }\n}\n",
+      "name: \"Z\"\ntype {\n  tensor_type {\n    elem_type: 7\n    shape {\n      dim {\n        dim_value: 2\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [],
+    "inferred": [],
+    "cases": 1
+  },
+  "conditional": {
+    "operators": [
+      {
+        "op": "If",
+        "attributes": [
+          "name: \"else_branch\"\ng {\n  node {\n    input: \"X\"\n    output: \"b\"\n    op_type: \"Neg\"\n  }\n  name: \"else\"\n  output {\n    name: \"b\"\n    type {\n      tensor_type {\n        elem_type: 1\n        shape {\n          dim {\n            dim_value: 2\n          }\n        }\n      }\n    }\n  }\n}\ntype: GRAPH\n",
+          "name: \"then_branch\"\ng {\n  node {\n    input: \"X\"\n    output: \"a\"\n    op_type: \"Identity\"\n  }\n  name: \"then\"\n  output {\n    name: \"a\"\n    type {\n      tensor_type {\n        elem_type: 1\n        shape {\n          dim {\n            dim_value: 2\n          }\n        }\n      }\n    }\n  }\n}\ntype: GRAPH\n"
+        ]
+      }
+    ],
+    "ports": [
+      "name: \"X\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n    }\n  }\n}\n",
+      "name: \"cond\"\ntype {\n  tensor_type {\n    elem_type: 9\n    shape {\n    }\n  }\n}\n",
+      "name: \"Y\"\ntype {\n  tensor_type {\n    elem_type: 1\n    shape {\n      dim {\n        dim_value: 2\n      }\n    }\n  }\n}\n"
+    ],
+    "initializers": [],
+    "inferred": [],
+    "cases": 2
+  }
+}

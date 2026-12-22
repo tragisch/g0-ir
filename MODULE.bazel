@@ -1,6 +1,6 @@
 module(
     name = "g0-ir",
-    version = "0.5.0",
+    version = "0.6.0",
 )
 
 bazel_dep(name = "package_metadata", version = "0.0.16")

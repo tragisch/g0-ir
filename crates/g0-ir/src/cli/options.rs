@@ -8,6 +8,8 @@ pub(crate) struct Options {
     pub(crate) inputs: Vec<(String, String)>,
     /// `--dim <name>=<size>` bindings for symbolic dimensions.
     pub(crate) dims: std::collections::BTreeMap<String, usize>,
+    /// Concrete per-input shapes of runtime models. Empty string denotes rank zero.
+    pub(crate) shapes: std::collections::BTreeMap<String, Vec<usize>>,
 }
 
 impl Options {
@@ -75,6 +77,32 @@ pub(crate) fn parse_options(args: &[String]) -> Result<Options, String> {
                 };
                 if options.dims.insert(name.to_string(), size).is_some() {
                     return Err(format!("--dim `{name}` is given twice"));
+                }
+                index += 2;
+            }
+            "--shape" => {
+                let raw = args
+                    .get(index + 1)
+                    .ok_or_else(|| "--shape needs <name>=<d1,d2,...>".to_string())?;
+                let (name, sizes) = raw
+                    .split_once('=')
+                    .filter(|(name, _)| !name.is_empty())
+                    .ok_or_else(|| {
+                        format!("--shape `{raw}` must have the form <name>=<d1,d2,...>")
+                    })?;
+                let shape = if sizes.is_empty() {
+                    Vec::new()
+                } else {
+                    sizes
+                        .split(',')
+                        .map(|size| {
+                            size.parse::<usize>()
+                                .map_err(|_| format!("invalid extent in --shape `{raw}`"))
+                        })
+                        .collect::<Result<Vec<_>, _>>()?
+                };
+                if options.shapes.insert(name.to_string(), shape).is_some() {
+                    return Err(format!("--shape `{name}` is given twice"));
                 }
                 index += 2;
             }

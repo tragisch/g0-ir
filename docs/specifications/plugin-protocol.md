@@ -4,7 +4,7 @@ Protocol version 1. Plugins run as child processes discovered next to the CLI or
 
 ## CLI Frontend Plugin (`g0-ir-import-<name>`)
 
-`g0-ir import <name> <args>...` executes `g0-ir-import-<name> <args>...` (found next to `g0-ir` or on `PATH` with `G0_IR_PLUGIN_PROTOCOL=1`), parses its `stdout` as G0-IR JSON, validates concrete graphs, and writes canonical JSON v4 to `stdout`. Symbolic templates are checked and preserved for later specialization.
+`g0-ir import <name> <args>...` executes `g0-ir-import-<name> <args>...` (found next to `g0-ir` or on `PATH` with `G0_IR_PLUGIN_PROTOCOL=1`), parses its `stdout` as G0-IR JSON, validates concrete graphs, and writes canonical JSON v4 to `stdout`. Symbolic templates and [runtime version 1](runtime-shapes.md) documents are checked and preserved for later specialization or invocation.
 
 Stdin and stderr are inherited; stdout carries exactly one JSON document.
 
@@ -35,6 +35,7 @@ pub trait Backend {
 | `backend` | Backend identifier |
 | `format_versions` | Accepted JSON format versions (default: all known) |
 | `opset_versions` | Accepted `opset_version`s |
+| `runtime_versions` | Accepted runtime envelope versions (default: empty, optional) |
 | `operations` | Accepted `Operation` variants |
 | `dtypes` | Accepted value `DType`s |
 | `promoted_dtypes` | DTypes computed in `float32` (default: empty) |
@@ -54,7 +55,8 @@ Check order in `capabilities.check(graph)`:
 Serialize profiles with `to_profile_json()` and read them with
 `Capabilities::from_profile_json(...)`. The
 [profile schema](../../crates/g0-ir/spec/capabilities.schema.json) defines the interchange format. The JSON profile groups the two version lists
-under `g0_ir.format_versions` and `g0_ir.opset_versions`.
+under `g0_ir.format_versions` and `g0_ir.opset_versions`; optional runtime
+versions appear under `g0_ir.runtime_versions`.
 
 A dual-mode Rust backend uses `plugin::is_plugin_invocation()` to select
 `plugin::serve(&backend)` or `cli::run_with(&[&backend])` and returns the
@@ -85,5 +87,16 @@ CLI commands such as `check`, `dot`, `json`, `optimize`, `vex`, `run`,
 A failed capability query, invalid profile, missing plugin or failed emission
 fails the CLI. The profile must accept format 4 and the prepared graph before
 emission starts. Child diagnostics are inherited on stderr.
+
+Runtime version 1 is passed as a validated, unspecialized envelope only to
+plugins advertising that runtime version. The plugin checks dynamic shape
+rules and unsupported relationships; static generic optimization is not
+applied to the envelope. Legacy plugins require an explicit concrete
+specialization. Binary-file exporters describe their output bundle contract
+and report success only after publishing and validating it.
+
+[Scan programs](scan-program.md) use runtime version 2. A capable external
+plugin receives the validated region envelope; the core checks the concrete
+body against its operation profile before invoking it.
 
 For installation and examples see the [frontend guide](../guides/frontends.md) and [backend guide](../guides/backends.md).

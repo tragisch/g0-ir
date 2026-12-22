@@ -35,6 +35,10 @@
             "type": "integer",
             "minimum": 1
           }
+        },
+        "runtime_versions": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1}
         }
       }
     },
