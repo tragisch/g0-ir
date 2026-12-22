@@ -1,7 +1,11 @@
 # G0-IR 0.6 implementation plan
 
-**Status.** Planning baseline for the ONNX candidate. Backend P0 is proposed
-for a separate follow-up. No P0 implementation or acceptance run is claimed.
+**Status.** Backend P0 is implemented and verified on main on macOS ARM64
+and Linux x86-64. The
+[verification record](verification/backend-preparation.md) contains baseline,
+characterization, regression and benchmark evidence. Release approval still
+requires the accepted ONNX revision and cross-platform candidate checks. The
+Linux ONNX version assertion is an open environment-dependent test failure.
 
 ## Release decision
 

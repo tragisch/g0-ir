@@ -641,10 +641,26 @@ impl RuntimeSession {
         self.preparations
     }
 
+    // links: DES-PREP-001
+    // satisfies: REQ-PREP-001
+    fn prepare(&self, shapes: &[Vec<usize>]) -> Result<ReferenceExecutor, RuntimeShapeError> {
+        let graph = self.model.specialize(shapes)?;
+        ReferenceExecutor::from_runtime_graph(
+            graph,
+            &self.model.order,
+            &self.model.lifetimes,
+            self.resolver.clone(),
+        )
+        .map_err(|e| error(e.to_string()))
+    }
+
     /// Execute a typed invocation, returning concrete output shapes and payloads.
     // links: DES-DYN-002
     // satisfies: REQ-DYN-006
     // satisfies: REQ-DYN-007
+    // links: DES-PREP-001
+    // satisfies: REQ-PREP-002
+    // satisfies: REQ-PREP-003
     pub fn execute(
         &mut self,
         inputs: &[RuntimeTensor],
@@ -693,14 +709,7 @@ impl RuntimeSession {
         let (key, plan) = match position {
             Some(position) => self.plans.remove(position).expect("located plan"),
             None => {
-                let graph = self.model.specialize(&shapes)?;
-                let executor = ReferenceExecutor::from_runtime_graph(
-                    graph,
-                    &self.model.order,
-                    &self.model.lifetimes,
-                    self.resolver.clone(),
-                )
-                .map_err(|e| error(e.to_string()))?;
+                let executor = self.prepare(&shapes)?;
                 self.preparations = self.preparations.saturating_add(1);
                 (shapes, executor)
             }

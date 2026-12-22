@@ -1,0 +1,52 @@
+/home/uwe/g0-prep-linux-ed157b1/checkout/plugins/onnx/corpus.py:60: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(module, tuple(torch.from_numpy(a) for a in feeds[0].values()),
+/home/uwe/g0-prep-linux-ed157b1/checkout/plugins/onnx/.venv/lib/python3.14/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:218: DeprecationWarning: The feature will be removed. Please remove usage of this function
+  setup_onnx_logging(verbose) as log_ctx,
+test_capability_and_failures (test_cli.CliTest.test_capability_and_failures) ... ok
+test_dynamic_dimension_contracts (test_cli.CliTest.test_dynamic_dimension_contracts) ... ok
+test_dynamic_roundtrip (test_cli.CliTest.test_dynamic_roundtrip) ... ok
+test_export_native_shape_expression (test_cli.CliTest.test_export_native_shape_expression) ... ok
+test_external_weights_both_formats (test_cli.CliTest.test_external_weights_both_formats) ... ok
+test_import_export_roundtrip (test_cli.CliTest.test_import_export_roundtrip) ... ok
+test_import_rejections (test_cli.CliTest.test_import_rejections) ... ok
+test_literal_zero_runtime_reshape (test_cli.CliTest.test_literal_zero_runtime_reshape) ... ok
+test_nonfinite_relu_semantics (test_cli.CliTest.test_nonfinite_relu_semantics) ... ok
+test_scan_custom_rnn (test_cli.CliTest.test_scan_custom_rnn) ... [1;31m2026-12-22 15:13:24.114799093 [E:onnxruntime:, sequential_executor.cc:677 ExecuteKernel] Non-zero status code returned while running Scan node. Name:'' Status Message: /onnxruntime_src/onnxruntime/core/framework/ort_value_tensor_slicer.cc:28 static onnxruntime::OrtValueTensorSlicer<T> onnxruntime::OrtValueTensorSlicer<T>::Create(T&, int64_t, int64_t) [with T = OrtValue; int64_t = long int] dim0_offset < dim0_size was false. Invalid dim0_offset of 0. Dimension 0 is 0
+[m
+[1;31m2026-12-22 15:13:24.116584292 [E:onnxruntime:, sequential_executor.cc:677 ExecuteKernel] Non-zero status code returned while running Scan node. Name:'' Status Message: /onnxruntime_src/onnxruntime/core/framework/ort_value_tensor_slicer.cc:28 static onnxruntime::OrtValueTensorSlicer<T> onnxruntime::OrtValueTensorSlicer<T>::Create(T&, int64_t, int64_t) [with T = OrtValue; int64_t = long int] dim0_offset < dim0_size was false. Invalid dim0_offset of 0. Dimension 0 is 0
+[m
+ok
+test_static_conformance_split (test_cli.CliTest.test_static_conformance_split) ... ok
+test_static_inline_roundtrip (test_cli.CliTest.test_static_inline_roundtrip) ... ok
+test_p0_profile_corpus (test_corpus.CorpusTest.test_p0_profile_corpus) ... FAIL
+test_invalid_export_does_not_publish (test_model_files.ModelFilesTest.test_invalid_export_does_not_publish) ... ok
+test_invalid_external_data_is_rejected_before_loading (test_model_files.ModelFilesTest.test_invalid_external_data_is_rejected_before_loading) ... ok
+test_roundtrip_inline_and_external (test_model_files.ModelFilesTest.test_roundtrip_inline_and_external) ... ok
+
+======================================================================
+FAIL: test_p0_profile_corpus (test_corpus.CorpusTest.test_p0_profile_corpus)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/uwe/g0-prep-linux-ed157b1/checkout/plugins/onnx/test_corpus.py", line 17, in test_p0_profile_corpus
+    self.assertEqual((sys.version_info[:3], onnx.__version__, ort.__version__,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      np.__version__, torch.__version__),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     ((3, 14, 7), "1.24.0", "1.32.0", "2.5.5", "2.14.1"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ((3, 14, 7), '1.24.0', '1.32.0', '2.5.5', '2.14.1+cu130') != ((3, 14, 7), '1.24.0', '1.32.0', '2.5.5', '2.14.1')
+
+First differing element 4:
+'2.14.1+cu130'
+'2.14.1'
+
+- ((3, 14, 7), '1.24.0', '1.32.0', '2.5.5', '2.14.1+cu130')
+?                                                  ------
+
++ ((3, 14, 7), '1.24.0', '1.32.0', '2.5.5', '2.14.1')
+
+----------------------------------------------------------------------
+Ran 16 tests in 93.873s
+
+FAILED (failures=1)
+Verified 9 models, 16 input cases and 2 invalid inputs
