@@ -1,3 +1,11 @@
+//! Graph structure, tensor contracts and executable profile validation.
+//!
+//! [`validate_graph`] checks the graph's references, operations, types, shapes,
+//! opset and state contracts. [`topological_order`] determines dependency order
+//! and detects cycles. [`validate_graph_with_resolver`] also checks external
+//! weight data. Use [`format_validation_error`] for diagnostics with graph context.
+//! A valid IR graph may still exceed a backend's [`crate::Capabilities`].
+
 mod state;
 use state::*;
 mod structure;

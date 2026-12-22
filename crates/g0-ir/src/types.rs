@@ -1,3 +1,12 @@
+//! Tensor types, shapes, layouts and quantization metadata.
+//!
+//! [`TensorType`] describes a tensor's logical [`DType`] and concrete shape.
+//! Its optional layout and [`Quantization`] describe additional tensor contracts.
+//! [`WeightStorageDType`] describes the physical encoding of external weights;
+//! [`LinearQuantization`] specifies how quantized values map to logical values.
+//! Runtime payloads use [`crate::TensorValue`], while graph constants use
+//! [`crate::TensorData`].
+
 use std::fmt;
 
 /// A logical tensor element type. New types are added in minor releases, so

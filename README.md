@@ -1,9 +1,12 @@
 # G0-IR
 
-G0-IR (Graph Zero – Intermediate Representation) is a small intermediate representation for static computational
-graphs with explicit tensor types, shapes and operation versions. It validates
-and optimizes graphs, executes them in Rust and lowers them to backend-specific
-representations. The Rust core has no third-party Rust dependencies.
+G0-IR (Graph Zero – Intermediate Representation) is a shared computational
+graph IR for model exchange across frameworks and deployment targets.
+
+**One IR, many frontends and backends.** Import a model from PyTorch or TensorFlow,
+build it in Rust or exchange it as JSON, then execute it or generate code for a
+compatible target. The core validates and optimizes static, typed tensor graphs
+and has no third-party Rust dependencies.
 
 The API is experimental, the JSON format and opsets are versioned, and
 breaking changes are recorded in the [CHANGELOG](docs/CHANGELOG.md).

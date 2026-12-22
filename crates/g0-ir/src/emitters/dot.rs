@@ -1,3 +1,8 @@
+//! Graphviz DOT export for inspecting a graph's nodes and typed edges.
+//!
+//! Validate the graph before calling [`to_dot`]. The output can be rendered by
+//! Graphviz; constant tensor payloads are omitted.
+
 use crate::graph::{Graph, ValueId};
 
 pub fn to_dot(graph: &Graph) -> String {

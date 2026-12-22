@@ -1,3 +1,29 @@
+//! Construction and inspection of static, typed computation graphs.
+//!
+//! A [`Graph`] contains [`Node`]s (operations) and [`Value`]s (tensor edges).
+//! [`ValueId`] and [`NodeId`] identify entries within that graph. Start with
+//! [`Graph::new`] and [`Graph::input`]; operation builders infer output types
+//! and update the required opset. [`Graph::validate`]
+//! checks the complete graph, including direct edits to its public tables.
+//! Use [`TensorData`] for constants and [`StatePair`] for recurrence across steps.
+//!
+//! # Example
+//!
+//! ```rust
+//! use g0_ir::{DType, Graph, TensorType};
+//!
+//! let mut graph = Graph::new("bias");
+//! let x = graph.input("x", TensorType::new(DType::Float32, [2]))?;
+//! let bias = graph.constant_f32("bias", TensorType::new(DType::Float32, [2]), [1.0, 2.0])?;
+//! let y = graph.add("y", x, bias)?;
+//! graph.set_output(y)?;
+//! graph.validate()?;
+//! assert_eq!(graph.values[y.0].tensor.shape, [2]);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+//!
+//! See [`crate::runtime`] to execute a graph and [`crate::serialization`] to exchange it.
+
 use std::collections::BTreeMap;
 use std::fmt;
 

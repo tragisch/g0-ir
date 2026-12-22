@@ -1,14 +1,27 @@
-//! Backends and the contract between them and G0-IR.
+//! Backend integration, capability checks and execution planning.
 //!
-//! A backend implements [`Backend`]: a name, its [`Capabilities`], and `emit`,
-//! which turns a graph into text or files. The CLI picks a backend once per
-//! call through `&dyn Backend`; emitting itself is static code, so the trait
-//! costs one indirect call per invocation, never one per node.
+//! A [`Backend`] declares its [`Capabilities`] and turns a graph into
+//! [`BackendOutput`]. [`prepare`] validates and optimizes the graph, checks
+//! the target's profile and builds an [`ExecutionPlan`] with topological order
+//! and a [`MemoryPlan`]. [`prepare_unoptimized`] skips optimization. A backend
+//! may also impose rules beyond its capability profile during emission.
+//! The built-in [`rust`] backend emits standalone Rust source. External backends
+//! can use [`crate::plugin::serve`].
 //!
-//! The built-in reference backend ([`builtin`]) implements the trait; its module
-//! also keeps the free functions (`rust::emit`, `rust::emit_with_resolver`, ...)
-//! for direct use. External backends (`coreai`, `pytorch`, `nm_lib`, ...) live in
-//! separate plugin crates; see `docs/specifications/plugin-protocol.md`.
+//! # Example
+//!
+//! ```rust
+//! use g0_ir::{DType, Graph, TensorType};
+//! use g0_ir::backends::{prepare, rust};
+//!
+//! let mut graph = Graph::new("relu");
+//! let x = graph.input("x", TensorType::new(DType::Float32, [2]))?;
+//! let y = graph.relu("y", x)?;
+//! graph.set_output(y)?;
+//! let plan = prepare(&graph, &rust::capabilities())?;
+//! assert_eq!(plan.execution_order().len(), plan.graph().nodes.len());
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
 
 use std::borrow::Cow;
 use std::fmt;
