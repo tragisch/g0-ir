@@ -1,3 +1,29 @@
+//! Reference execution of static graphs with typed tensors and explicit recurrent state.
+//!
+//! [`ReferenceExecutor::new`] validates and prepares a graph for repeated execution.
+//! Use [`ReferenceExecutor::execute`] for named `f32` inputs, or
+//! [`ReferenceExecutor::execute_typed_outputs`] for multiple typed outputs.
+//! [`TensorValue`] stores flattened row-major data; shapes come from the graph.
+//! External constants require [`ReferenceExecutor::new_with_resolver`].
+//! For recurrent graphs create an [`ExecutorState`] with
+//! [`ReferenceExecutor::initial_state`] and advance it with
+//! [`ReferenceExecutor::execute_step`].
+//!
+//! # Example
+//!
+//! ```rust
+//! use g0_ir::{DType, Graph, ReferenceExecutor, TensorType, TensorValue};
+//!
+//! let mut graph = Graph::new("double");
+//! let x = graph.input("x", TensorType::new(DType::Int64, [2]))?;
+//! let y = graph.add("y", x, x)?;
+//! graph.set_output(y)?;
+//! let executor = ReferenceExecutor::new(graph)?;
+//! let output = executor.execute_typed(&[("x", TensorValue::I64(vec![3, -2]))])?;
+//! assert_eq!(output, TensorValue::I64(vec![6, -4]));
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+
 use std::collections::VecDeque;
 use std::fmt;
 use std::sync::Arc;
@@ -11,16 +37,12 @@ use crate::types::{DType, WeightStorageDType};
 use crate::validation::ValidationError;
 use crate::weights::WeightResolver;
 
-/// Single-threaded, stateless reference executor for G0-IR graphs.
+/// Reference executor for validated G0-IR graphs.
 ///
-/// The executor validates a graph when it is constructed, computes and caches a
-/// topological order, and keeps intermediate tensors in typed flat row-major
-/// buffers ([`TensorValue`]). It supports every Opset 1 and Opset 2 operation:
-/// arithmetic and neural-network operations on `float32` (`Add`, `Sub`, and
-/// `Mul` also on integers), and data-movement operations (`Reshape`,
-/// `Transpose`, `Concat`, `Gather`, `Slice`, `Expand`, `Squeeze`, `Unsqueeze`,
-/// `Pad`, `Where`) on `float32`, `int32`, `int64`, and `bool`. External FP32
-/// constants are resolved through an explicit [`WeightResolver`].
+/// It caches a topological execution order and tensor lifetimes. Runtime tensors
+/// use [`TensorValue`] with floating-point, integer and boolean storage.
+/// External constants require a [`WeightResolver`]; recurrent state is passed
+/// separately through [`ExecutorState`].
 #[derive(Clone)]
 pub struct ReferenceExecutor {
     graph: Graph,

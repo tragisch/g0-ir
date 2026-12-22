@@ -1,3 +1,27 @@
+//! Backend-neutral graph optimization and transformation reporting.
+//!
+//! [`optimize`] returns a rebuilt graph using conservative passes: unused-node
+//! elimination, constant folding, identity removal and data-movement rewrites.
+//! Use [`optimize_with_options`] with [`OptimizationOptions`] to select passes
+//! and obtain an [`OptimizationReport`]. Optional fusions may introduce newer
+//! operations, so check the target's [`crate::Capabilities`] afterwards.
+//!
+//! # Example
+//!
+//! ```rust
+//! use g0_ir::{DType, Graph, TensorType};
+//! use g0_ir::optimizer::{optimize_with_options, OptimizationOptions};
+//!
+//! let mut graph = Graph::new("identity");
+//! let x = graph.input("x", TensorType::new(DType::Float32, [2]))?;
+//! let y = graph.reshape("y", x, [2])?;
+//! graph.set_output(y)?;
+//! let result = optimize_with_options(&graph, OptimizationOptions::all())?;
+//! assert_eq!(result.report.identities_eliminated, 1);
+//! assert!(result.report.nodes_after < result.report.nodes_before);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+
 mod rewrites;
 use rewrites::{
     expanded_matmul_operands, is_identity_node, masked_softmax_pattern, merged_transpose,

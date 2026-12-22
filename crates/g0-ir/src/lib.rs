@@ -209,25 +209,17 @@
 pub mod backends;
 pub mod cli;
 pub mod conformance;
-/// Low-level DOT, VeX and Rust generation.
 pub mod emitters;
-/// Graph construction, values, operations and state pairs.
 pub mod graph;
 pub mod halfprec;
 pub mod kernels;
 mod layout;
-/// Graph rewrites and reports of the transformations applied.
 pub mod optimizer;
 pub mod plugin;
-/// Reference execution with typed inputs and explicit recurrent state.
 pub mod runtime;
-/// Versioned graph and capability documents.
 pub mod serialization;
-/// Tensor shapes, element types and quantization metadata.
 pub mod types;
-/// Structural, type and execution checks for graphs.
 pub mod validation;
-/// External tensor packages and resolution of stored constants.
 pub mod weights;
 mod xxh64;
 

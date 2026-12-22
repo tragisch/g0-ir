@@ -1,3 +1,26 @@
+//! Read and write versioned G0-IR JSON documents.
+//!
+//! Graph layout version [`FORMAT_VERSION`] is written; [`READABLE_FORMAT_VERSIONS`]
+//! lists accepted layouts. A graph's opset independently versions its operations.
+//! [`declared_dimensions`] lists a template's symbols and [`from_json_with_dimensions`]
+//! binds them before graph construction. Use [`crate::Graph::validate`] after reading.
+//! [`parse_profile`] and [`write_profile`] handle capability profile documents.
+//!
+//! # Example
+//!
+//! ```rust
+//! use g0_ir::{DType, Graph, TensorType};
+//! use g0_ir::serialization::json::{from_json, to_json};
+//!
+//! let mut graph = Graph::new("identity");
+//! let x = graph.input("x", TensorType::new(DType::Float32, [2]))?;
+//! graph.set_output(x)?;
+//! let restored = from_json(&to_json(&graph))?;
+//! restored.validate()?;
+//! assert_eq!(restored, graph);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 

@@ -1,3 +1,31 @@
+//! External constant storage in G0-IR `.girw` weight packages.
+//!
+//! [`WeightPackageBuilder`] creates deterministic version 2 packages with checksums
+//! and aligned payloads. [`WeightPackageBuilder::write_to`] returns references
+//! suitable for [`crate::Graph::constant_external`]. Inspect a package with
+//! [`inspect_package`] or [`inspect_package_bytes`]. Version 1 remains readable.
+//! [`FileWeightResolver`] resolves package references for execution or code generation;
+//! implement [`WeightResolver`] to supply bytes from another source.
+//!
+//! # Example
+//!
+//! ```rust
+//! use g0_ir::{inspect_package, WeightPackageBuilder, WeightStorageDType};
+//!
+//! let directory = std::env::temp_dir().join(format!("g0-ir-weights-{}", std::process::id()));
+//! std::fs::create_dir(&directory)?;
+//! let path = directory.join("weights.girw");
+//! let mut builder = WeightPackageBuilder::new();
+//! builder.add("bias", WeightStorageDType::Float32, 1, 2.0_f32.to_le_bytes())?;
+//! let references = builder.write_to(&path)?;
+//! let info = inspect_package(&path)?;
+//! assert_eq!(info.entries[0].name, "bias");
+//! assert_eq!(references[0].element_count, 1);
+//! std::fs::remove_file(path)?;
+//! std::fs::remove_dir(directory)?;
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
