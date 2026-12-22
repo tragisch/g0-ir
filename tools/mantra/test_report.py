@@ -78,6 +78,24 @@ class ReportTests(unittest.TestCase):
         self.assertIn("## Identical candidate files", report.candidate(runs))
         with self.assertRaisesRegex(ValueError, "missing candidate platform"):
             report.candidate(runs[:1])
+        planned = dict(row, title="Future feature", planned=True, gap="Planned implementation",
+                       implementations=[], tests=[], state="uncovered")
+        for host in (linux, mac):
+            host["requirements"] = {**host["requirements"], "REQ-ROAD-001": planned}
+            host["counts"] = {"verified": 1, "uncovered": 1}
+        self.assertIn("The release scope contains 1 requirements. The report retains 1 explicitly planned requirements outside that scope.",
+                      report.candidate(runs))
+        # A partial in-scope requirement remains a blocker.
+        partial = dict(row, title="Current feature", gap="Missing acceptance test",
+                       tests=[dict(test, kind="clarifies")], state="partial")
+        for host in (linux, mac):
+            host["requirements"] = {**host["requirements"], "REQ-REL-002": partial}
+            host["counts"] = {"verified": 1, "uncovered": 1, "partial": 1}
+        with self.assertRaisesRegex(ValueError, "REQ-REL-002"):
+            report.candidate(runs)
+        for host in (linux, mac):
+            del host["requirements"]["REQ-REL-002"]
+            del host["counts"]["partial"]
         mac["candidate"] = {**files, "g0-ir.crate": "changed"}
         with self.assertRaisesRegex(ValueError, "different candidate"):
             report.candidate(runs)

@@ -226,6 +226,18 @@ class PilotTests(unittest.TestCase):
                 pilot.python_results({(label, "test_run"): None}, True, self.root)
             run.assert_called_once()
 
+    def test_onnx_checks_can_run_without_other_local_backends(self):
+        onnx = "python:plugins/onnx/test_corpus.py"
+        other = "python:plugins/pytorch/test_models.py"
+        tests = {(onnx, "test_run"): None, (other, "test_run"): None}
+        (self.root / "test_corpus.py.json").write_text('{"test_run":{"status":"passed"}}')
+        with patch.object(pilot.subprocess, "run") as run:
+            results = pilot.python_results(tests, False, self.root, onnx_enabled=True)
+        run.assert_called_once()
+        self.assertIn("plugins/onnx/.venv/bin/python", str(run.call_args.args[0][0]))
+        self.assertEqual(results[onnx]["cases"]["test_run"]["status"], "passed")
+        self.assertEqual(results[other]["cases"]["test_run"]["status"], "skipped")
+
     def test_external_unit_test_shares_a_file_with_inline_traces(self):
         manifest = self.root / "tools/mantra/bindings.json"
         manifest.parent.mkdir(parents=True)

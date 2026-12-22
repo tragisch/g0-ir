@@ -10,7 +10,7 @@ the [contract review](review.md) for evidence boundaries, and
 
 The checked-in [standard traceability matrix](traceability.md) records 172
 active requirements, of which 121 are verified, 27 skipped, eight partial
-and 16 uncovered. These are
+and 16 explicitly planned and uncovered. These are
 standard-configuration results, not the release gate or a live test report.
 
 | Skipped requirements | Count | Required evidence before the 0.6.0 candidate is accepted |
@@ -27,9 +27,10 @@ standard-configuration results, not the release gate or a live test report.
 
 The first 26 skips are expected in the standard configuration and require
 fresh passing evidence in the combined native release candidate results.
-Only REQ-REL-006 may remain pending at candidate acceptance. It must pass after
-publication. Any additional failed, uncovered or skipped acceptance requirement
-blocks the corresponding gate. Follow the [candidate procedure](release-candidate.md).
+Only REQ-REL-006 may remain pending within the release scope at candidate acceptance.
+It must pass after publication. Explicitly planned requirements remain visible in
+the matrix outside the release scope. Any other failed, partial, uncovered or
+skipped acceptance requirement blocks the corresponding gate. Follow the [candidate procedure](release-candidate.md).
 The ONNX/runtime-shape stage has additional independent
 [static compatibility and platform evidence](../../benchmarks/results/dynamic-p0/README.md).
 The forward Scan stage has its own [paired platform evidence](../../benchmarks/results/scan-p3/README.md).
