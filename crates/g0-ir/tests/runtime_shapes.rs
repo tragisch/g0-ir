@@ -408,6 +408,18 @@ fn runtime_cli_checks_specializes_runs_and_rejects_static_backend() {
         r#"{"B":{}}"#,
         &[("x", r#"["B",4]"#), ("y", r#"["B",4]"#)],
     );
+    assert!(matches!(
+        json::from_json(&wire),
+        Err(json::JsonError::RuntimeModel)
+    ));
+    assert_eq!(
+        json::declared_dimensions(&wire),
+        Err(json::JsonError::RuntimeModel)
+    );
+    assert!(matches!(
+        json::from_json_with_dimensions(&wire, &std::collections::BTreeMap::new()),
+        Err(json::JsonError::RuntimeModel)
+    ));
     let cli = |args: &[&str]| {
         g0_ir::cli::run_with_loader(
             &args.iter().map(|arg| arg.to_string()).collect::<Vec<_>>(),

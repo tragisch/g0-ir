@@ -1,5 +1,6 @@
 """Generate and verify the ONNX P0 corpus (project-authored, MIT)."""
 import argparse
+from importlib.metadata import version
 import json
 from pathlib import Path
 import sys
@@ -175,7 +176,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     versions = (sys.version_info[:3], onnx.__version__, ort.__version__,
-                np.__version__, torch.__version__)
+                np.__version__, version("torch"))
     assert versions == ((3, 14, 7), "1.24.0", "1.32.0", "2.5.5", "2.14.1"), versions
     verify(args.output, generate(args.output))
     verify_external_data(args.output)

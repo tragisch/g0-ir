@@ -4,7 +4,9 @@ The conversion plugin implements the following conversion contract.
 The version boundary is ONNX IR 10,
 standard domain (empty domain), opset 18, G0-IR JSON v4 and G0-IR opsets 1–5
 subject to operation availability. Python 3.14.7 and the exact package versions
-are recorded in `requirements-p0.txt`. No dependency is added to the Rust core.
+are recorded in `requirements-p0.txt`. The pinned PyTorch distribution version
+may have a platform-specific runtime build suffix. The corpus uses CPU execution.
+No dependency is added to the Rust core.
 
 ## Reproduce the corpus
 
