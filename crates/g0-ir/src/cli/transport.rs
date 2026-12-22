@@ -64,8 +64,22 @@ pub(super) fn run_frontend(program: &Path, args: &[String]) -> Result<String, St
     let stdout = run_program(program, &args, None)?;
     let input = String::from_utf8(stdout)
         .map_err(|_| format!("{}: output is not UTF-8", program.display()))?;
-    let dimensions = json::declared_dimensions(&input)
-        .map_err(|error| format!("{}: {error}", program.display()))?;
+    let dimensions = match json::declared_dimensions(&input) {
+        Ok(dimensions) => dimensions,
+        Err(json::JsonError::RuntimeModel) => {
+            if json::runtime_version(&input).map_err(|e| format!("{}: {e}", program.display()))?
+                == 2
+            {
+                crate::ScanModel::from_json(&input)
+                    .map_err(|e| format!("{}: {e}", program.display()))?;
+            } else {
+                crate::RuntimeGraph::from_json(&input)
+                    .map_err(|e| format!("{}: {e}", program.display()))?;
+            }
+            return Ok(input.trim_end().to_string());
+        }
+        Err(error) => return Err(format!("{}: {error}", program.display())),
+    };
     if !dimensions.is_empty() {
         return Ok(input.trim_end().to_string());
     }

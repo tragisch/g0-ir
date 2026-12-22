@@ -5,6 +5,7 @@
 | Surface | Version | Changes when |
 | --- | --- | --- |
 | G0-IR JSON layout | `format_version` (4) | Document structure changes |
+| Runtime envelope | `runtime_version` (1–2) | Runtime document or program contract changes |
 | Operations & semantics | `opset_version` (1–5) | Operations are added or extended |
 | Capability profile | `profile_version` (1) | Existing field meaning changes |
 | Plugin protocol | `G0_IR_PLUGIN_PROTOCOL` (1) | CLI flags or stream contract changes |

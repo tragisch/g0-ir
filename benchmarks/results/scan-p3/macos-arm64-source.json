@@ -1,0 +1,957 @@
+{
+  "repeats": 1,
+  "warmup": 1,
+  "samples": 1,
+  "source_only": true,
+  "cases": {
+    "conv_relu_pool_dense": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 1446541,
+            "validate": 172833,
+            "resolve": 12416,
+            "optimize": 109750,
+            "emit": 291458,
+            "prepare": 7542
+          },
+          "first_ns": 119959,
+          "max_abs": 4.972915634837705e-09,
+          "samples_ns": [
+            84209
+          ],
+          "batch_size": 16,
+          "allocations": 25,
+          "allocated_bytes": 4660,
+          "p50_ns": 5263.0625,
+          "p90_ns": 5263.0625,
+          "p95_ns": 5263.0625,
+          "p99_ns": 5263.0625,
+          "source_sha256": "5b1c0d17c34ed0659fff9dd4006693ea3259eefaa23dd566b13cd70e9bf08bc6"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 968250,
+            "validate": 126000,
+            "resolve": 9042,
+            "optimize": 171541,
+            "emit": 306500,
+            "prepare": 5166
+          },
+          "first_ns": 125875,
+          "max_abs": 4.972915634837705e-09,
+          "samples_ns": [
+            78792
+          ],
+          "batch_size": 16,
+          "allocations": 25,
+          "allocated_bytes": 4660,
+          "p50_ns": 4924.5,
+          "p90_ns": 4924.5,
+          "p95_ns": 4924.5,
+          "p99_ns": 4924.5,
+          "source_sha256": "5b1c0d17c34ed0659fff9dd4006693ea3259eefaa23dd566b13cd70e9bf08bc6"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 1174042,
+            "validate": 232750,
+            "resolve": 9625,
+            "optimize": 122792,
+            "emit": 244291,
+            "prepare": 6917
+          },
+          "first_ns": 147000,
+          "max_abs": 4.972915634837705e-09,
+          "samples_ns": [
+            76542
+          ],
+          "batch_size": 16,
+          "allocations": 25,
+          "allocated_bytes": 4660,
+          "p50_ns": 4783.875,
+          "p90_ns": 4783.875,
+          "p95_ns": 4783.875,
+          "p99_ns": 4783.875,
+          "source_sha256": "5b1c0d17c34ed0659fff9dd4006693ea3259eefaa23dd566b13cd70e9bf08bc6"
+        }
+      }
+    ],
+    "delay_three": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 73000,
+            "validate": 12000,
+            "resolve": 6042,
+            "optimize": 32208,
+            "emit": 67125,
+            "prepare": 7208
+          },
+          "first_ns": 10750,
+          "max_abs": 0.0,
+          "samples_ns": [
+            37667
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 524,
+          "p50_ns": 588.546875,
+          "p90_ns": 588.546875,
+          "p95_ns": 588.546875,
+          "p99_ns": 588.546875,
+          "source_sha256": "90fb68a6f2ccd8351e0a08caec89aa7315f9fedd9da1e572bc482f179d5393b3"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 72167,
+            "validate": 9500,
+            "resolve": 5750,
+            "optimize": 33250,
+            "emit": 77917,
+            "prepare": 7500
+          },
+          "first_ns": 12708,
+          "max_abs": 0.0,
+          "samples_ns": [
+            43959
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 524,
+          "p50_ns": 686.859375,
+          "p90_ns": 686.859375,
+          "p95_ns": 686.859375,
+          "p99_ns": 686.859375,
+          "source_sha256": "90fb68a6f2ccd8351e0a08caec89aa7315f9fedd9da1e572bc482f179d5393b3"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 80583,
+            "validate": 12583,
+            "resolve": 5708,
+            "optimize": 34792,
+            "emit": 81167,
+            "prepare": 5000
+          },
+          "first_ns": 11792,
+          "max_abs": 0.0,
+          "samples_ns": [
+            46458
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 524,
+          "p50_ns": 725.90625,
+          "p90_ns": 725.90625,
+          "p95_ns": 725.90625,
+          "p99_ns": 725.90625,
+          "source_sha256": "90fb68a6f2ccd8351e0a08caec89aa7315f9fedd9da1e572bc482f179d5393b3"
+        }
+      }
+    ],
+    "delay_three_1": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 75292,
+            "validate": 12250,
+            "resolve": 5334,
+            "optimize": 34709,
+            "emit": 76166,
+            "prepare": 6208
+          },
+          "first_ns": 13375,
+          "max_abs": 0.0,
+          "samples_ns": [
+            42583
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 494,
+          "p50_ns": 665.359375,
+          "p90_ns": 665.359375,
+          "p95_ns": 665.359375,
+          "p99_ns": 665.359375,
+          "source_sha256": "915fb463714acfebe23d73ba9bde12fe09c7ea8dc56f69a5e2a51d75953080fb"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 78542,
+            "validate": 9959,
+            "resolve": 5334,
+            "optimize": 37125,
+            "emit": 88625,
+            "prepare": 7084
+          },
+          "first_ns": 11959,
+          "max_abs": 0.0,
+          "samples_ns": [
+            46625
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 494,
+          "p50_ns": 728.515625,
+          "p90_ns": 728.515625,
+          "p95_ns": 728.515625,
+          "p99_ns": 728.515625,
+          "source_sha256": "915fb463714acfebe23d73ba9bde12fe09c7ea8dc56f69a5e2a51d75953080fb"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 84167,
+            "validate": 13291,
+            "resolve": 5750,
+            "optimize": 36541,
+            "emit": 86625,
+            "prepare": 6042
+          },
+          "first_ns": 11542,
+          "max_abs": 0.0,
+          "samples_ns": [
+            54625
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 494,
+          "p50_ns": 853.515625,
+          "p90_ns": 853.515625,
+          "p95_ns": 853.515625,
+          "p99_ns": 853.515625,
+          "source_sha256": "915fb463714acfebe23d73ba9bde12fe09c7ea8dc56f69a5e2a51d75953080fb"
+        }
+      }
+    ],
+    "delay_three_16": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 80917,
+            "validate": 13125,
+            "resolve": 5708,
+            "optimize": 35250,
+            "emit": 77625,
+            "prepare": 9292
+          },
+          "first_ns": 11667,
+          "max_abs": 0.0,
+          "samples_ns": [
+            49791
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 944,
+          "p50_ns": 777.984375,
+          "p90_ns": 777.984375,
+          "p95_ns": 777.984375,
+          "p99_ns": 777.984375,
+          "source_sha256": "34103cf27749b1e2c5d4467ff58b53776f7d7c8010adb448a7def5cdfde88a47"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 68125,
+            "validate": 9042,
+            "resolve": 6709,
+            "optimize": 33292,
+            "emit": 76625,
+            "prepare": 5333
+          },
+          "first_ns": 11375,
+          "max_abs": 0.0,
+          "samples_ns": [
+            47417
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 944,
+          "p50_ns": 740.890625,
+          "p90_ns": 740.890625,
+          "p95_ns": 740.890625,
+          "p99_ns": 740.890625,
+          "source_sha256": "34103cf27749b1e2c5d4467ff58b53776f7d7c8010adb448a7def5cdfde88a47"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 75750,
+            "validate": 11416,
+            "resolve": 5167,
+            "optimize": 33208,
+            "emit": 72292,
+            "prepare": 5791
+          },
+          "first_ns": 10667,
+          "max_abs": 0.0,
+          "samples_ns": [
+            50959
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 944,
+          "p50_ns": 796.234375,
+          "p90_ns": 796.234375,
+          "p95_ns": 796.234375,
+          "p99_ns": 796.234375,
+          "source_sha256": "34103cf27749b1e2c5d4467ff58b53776f7d7c8010adb448a7def5cdfde88a47"
+        }
+      }
+    ],
+    "delay_three_256": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 71291,
+            "validate": 11583,
+            "resolve": 4625,
+            "optimize": 29334,
+            "emit": 71959,
+            "prepare": 9000
+          },
+          "first_ns": 14167,
+          "max_abs": 0.0,
+          "samples_ns": [
+            76042
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 8144,
+          "p50_ns": 1188.15625,
+          "p90_ns": 1188.15625,
+          "p95_ns": 1188.15625,
+          "p99_ns": 1188.15625,
+          "source_sha256": "6279f0b3f4ea89ab76eca564761d56e0a80b2cdce1e945636bd07f995c58fbea"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 67709,
+            "validate": 8459,
+            "resolve": 4959,
+            "optimize": 32000,
+            "emit": 76292,
+            "prepare": 5875
+          },
+          "first_ns": 12333,
+          "max_abs": 0.0,
+          "samples_ns": [
+            74791
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 8144,
+          "p50_ns": 1168.609375,
+          "p90_ns": 1168.609375,
+          "p95_ns": 1168.609375,
+          "p99_ns": 1168.609375,
+          "source_sha256": "6279f0b3f4ea89ab76eca564761d56e0a80b2cdce1e945636bd07f995c58fbea"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 76959,
+            "validate": 12375,
+            "resolve": 4916,
+            "optimize": 33250,
+            "emit": 71708,
+            "prepare": 5084
+          },
+          "first_ns": 13333,
+          "max_abs": 0.0,
+          "samples_ns": [
+            90791
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 8144,
+          "p50_ns": 1418.609375,
+          "p90_ns": 1418.609375,
+          "p95_ns": 1418.609375,
+          "p99_ns": 1418.609375,
+          "source_sha256": "6279f0b3f4ea89ab76eca564761d56e0a80b2cdce1e945636bd07f995c58fbea"
+        }
+      }
+    ],
+    "delay_three_4096": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 73375,
+            "validate": 13167,
+            "resolve": 5167,
+            "optimize": 32292,
+            "emit": 67125,
+            "prepare": 12083
+          },
+          "first_ns": 28791,
+          "max_abs": 0.0,
+          "samples_ns": [
+            609958
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 123344,
+          "p50_ns": 9530.59375,
+          "p90_ns": 9530.59375,
+          "p95_ns": 9530.59375,
+          "p99_ns": 9530.59375,
+          "source_sha256": "09a0c608eb87fe55a206cf761dcb3e09d98b11d2de2d403afa44ac314db53ac7"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 71625,
+            "validate": 8958,
+            "resolve": 5792,
+            "optimize": 33084,
+            "emit": 77541,
+            "prepare": 9167
+          },
+          "first_ns": 30584,
+          "max_abs": 0.0,
+          "samples_ns": [
+            608541
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 123344,
+          "p50_ns": 9508.453125,
+          "p90_ns": 9508.453125,
+          "p95_ns": 9508.453125,
+          "p99_ns": 9508.453125,
+          "source_sha256": "09a0c608eb87fe55a206cf761dcb3e09d98b11d2de2d403afa44ac314db53ac7"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 80958,
+            "validate": 13125,
+            "resolve": 7125,
+            "optimize": 36666,
+            "emit": 72542,
+            "prepare": 10916
+          },
+          "first_ns": 30125,
+          "max_abs": 0.0,
+          "samples_ns": [
+            699167
+          ],
+          "batch_size": 64,
+          "allocations": 11,
+          "allocated_bytes": 123344,
+          "p50_ns": 10924.484375,
+          "p90_ns": 10924.484375,
+          "p95_ns": 10924.484375,
+          "p99_ns": 10924.484375,
+          "source_sha256": "09a0c608eb87fe55a206cf761dcb3e09d98b11d2de2d403afa44ac314db53ac7"
+        }
+      }
+    ],
+    "tinymodel": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 472709,
+            "validate": 16833,
+            "resolve": 131792,
+            "optimize": 344708,
+            "emit": 7453291,
+            "prepare": 14208
+          },
+          "first_ns": 20292,
+          "max_abs": 1.6747779843506727e-08,
+          "samples_ns": [
+            138916
+          ],
+          "batch_size": 16,
+          "allocations": 19,
+          "allocated_bytes": 91544,
+          "p50_ns": 8682.25,
+          "p90_ns": 8682.25,
+          "p95_ns": 8682.25,
+          "p99_ns": 8682.25,
+          "source_sha256": "5e1f9b30eff6f56cd42a49849dbe4cfa127c66a1ead9883fc84bffbe35c8c3d2"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 483500,
+            "validate": 13917,
+            "resolve": 90875,
+            "optimize": 127917,
+            "emit": 7192833,
+            "prepare": 17916
+          },
+          "first_ns": 21250,
+          "max_abs": 1.6747779843506727e-08,
+          "samples_ns": [
+            132042
+          ],
+          "batch_size": 16,
+          "allocations": 19,
+          "allocated_bytes": 91544,
+          "p50_ns": 8252.625,
+          "p90_ns": 8252.625,
+          "p95_ns": 8252.625,
+          "p99_ns": 8252.625,
+          "source_sha256": "5e1f9b30eff6f56cd42a49849dbe4cfa127c66a1ead9883fc84bffbe35c8c3d2"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 455000,
+            "validate": 14292,
+            "resolve": 93291,
+            "optimize": 120583,
+            "emit": 7489834,
+            "prepare": 13625
+          },
+          "first_ns": 21292,
+          "max_abs": 1.6747779843506727e-08,
+          "samples_ns": [
+            141292
+          ],
+          "batch_size": 16,
+          "allocations": 19,
+          "allocated_bytes": 91544,
+          "p50_ns": 8830.75,
+          "p90_ns": 8830.75,
+          "p95_ns": 8830.75,
+          "p99_ns": 8830.75,
+          "source_sha256": "5e1f9b30eff6f56cd42a49849dbe4cfa127c66a1ead9883fc84bffbe35c8c3d2"
+        }
+      }
+    ],
+    "deep_mlp": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 796958,
+            "validate": 18708,
+            "resolve": 15270875,
+            "optimize": 8594709,
+            "emit": 135980125,
+            "prepare": 810000
+          },
+          "first_ns": 1414125,
+          "max_abs": 9.414386742401248e-09,
+          "samples_ns": [
+            851166
+          ],
+          "batch_size": 1,
+          "allocations": 47,
+          "allocated_bytes": 9019304,
+          "p50_ns": 851166.0,
+          "p90_ns": 851166.0,
+          "p95_ns": 851166.0,
+          "p99_ns": 851166.0,
+          "source_sha256": "f6ee663d7a2ff2c727834f738d3639013e5638170d311077d503666ca5542b60"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 749833,
+            "validate": 17417,
+            "resolve": 15189500,
+            "optimize": 8048416,
+            "emit": 131229083,
+            "prepare": 908917
+          },
+          "first_ns": 1427583,
+          "max_abs": 9.414386742401248e-09,
+          "samples_ns": [
+            619208
+          ],
+          "batch_size": 1,
+          "allocations": 47,
+          "allocated_bytes": 9019304,
+          "p50_ns": 619208.0,
+          "p90_ns": 619208.0,
+          "p95_ns": 619208.0,
+          "p99_ns": 619208.0,
+          "source_sha256": "f6ee663d7a2ff2c727834f738d3639013e5638170d311077d503666ca5542b60"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 764875,
+            "validate": 19250,
+            "resolve": 15051708,
+            "optimize": 8074958,
+            "emit": 133835917,
+            "prepare": 929417
+          },
+          "first_ns": 1468375,
+          "max_abs": 9.414386742401248e-09,
+          "samples_ns": [
+            625292
+          ],
+          "batch_size": 1,
+          "allocations": 47,
+          "allocated_bytes": 9019304,
+          "p50_ns": 625292.0,
+          "p90_ns": 625292.0,
+          "p95_ns": 625292.0,
+          "p99_ns": 625292.0,
+          "source_sha256": "f6ee663d7a2ff2c727834f738d3639013e5638170d311077d503666ca5542b60"
+        }
+      }
+    ],
+    "text_encoder": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 1755084,
+            "validate": 57167,
+            "resolve": 873583,
+            "optimize": 1603916,
+            "emit": 42817083,
+            "prepare": 85958
+          },
+          "first_ns": 483833,
+          "max_abs": 3.0113296511924403e-07,
+          "samples_ns": [
+            420958
+          ],
+          "batch_size": 1,
+          "allocations": 261,
+          "allocated_bytes": 1076284,
+          "p50_ns": 420958.0,
+          "p90_ns": 420958.0,
+          "p95_ns": 420958.0,
+          "p99_ns": 420958.0,
+          "source_sha256": "ea6519d803f86f7cab062e64483be9c9af1a353c0d7ae04e9e4e24aa2c1f2e23"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 1737583,
+            "validate": 55125,
+            "resolve": 863125,
+            "optimize": 1578292,
+            "emit": 42765583,
+            "prepare": 78958
+          },
+          "first_ns": 484083,
+          "max_abs": 3.0113296511924403e-07,
+          "samples_ns": [
+            422375
+          ],
+          "batch_size": 1,
+          "allocations": 261,
+          "allocated_bytes": 1076284,
+          "p50_ns": 422375.0,
+          "p90_ns": 422375.0,
+          "p95_ns": 422375.0,
+          "p99_ns": 422375.0,
+          "source_sha256": "ea6519d803f86f7cab062e64483be9c9af1a353c0d7ae04e9e4e24aa2c1f2e23"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 1640292,
+            "validate": 50250,
+            "resolve": 826042,
+            "optimize": 1528959,
+            "emit": 42532375,
+            "prepare": 78416
+          },
+          "first_ns": 504833,
+          "max_abs": 3.0113296511924403e-07,
+          "samples_ns": [
+            443792
+          ],
+          "batch_size": 1,
+          "allocations": 261,
+          "allocated_bytes": 1076284,
+          "p50_ns": 443792.0,
+          "p90_ns": 443792.0,
+          "p95_ns": 443792.0,
+          "p99_ns": 443792.0,
+          "source_sha256": "ea6519d803f86f7cab062e64483be9c9af1a353c0d7ae04e9e4e24aa2c1f2e23"
+        }
+      }
+    ],
+    "mv_63_17": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 226250,
+            "validate": 9791,
+            "resolve": 4625,
+            "optimize": 30334,
+            "emit": 266584,
+            "prepare": 5417
+          },
+          "first_ns": 7125,
+          "max_abs": 1.0195312505345555e-07,
+          "samples_ns": [
+            40250
+          ],
+          "batch_size": 64,
+          "allocations": 6,
+          "allocated_bytes": 4772,
+          "p50_ns": 628.90625,
+          "p90_ns": 628.90625,
+          "p95_ns": 628.90625,
+          "p99_ns": 628.90625,
+          "source_sha256": "5e338f4fd026a0a4c6aaa0541aa1ba0452c86d11905651754bbb7532b4d603e5"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 225791,
+            "validate": 9500,
+            "resolve": 5125,
+            "optimize": 39250,
+            "emit": 260500,
+            "prepare": 4417
+          },
+          "first_ns": 8708,
+          "max_abs": 1.0195312505345555e-07,
+          "samples_ns": [
+            41167
+          ],
+          "batch_size": 64,
+          "allocations": 6,
+          "allocated_bytes": 4772,
+          "p50_ns": 643.234375,
+          "p90_ns": 643.234375,
+          "p95_ns": 643.234375,
+          "p99_ns": 643.234375,
+          "source_sha256": "5e338f4fd026a0a4c6aaa0541aa1ba0452c86d11905651754bbb7532b4d603e5"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 227084,
+            "validate": 9666,
+            "resolve": 4750,
+            "optimize": 34583,
+            "emit": 264042,
+            "prepare": 7000
+          },
+          "first_ns": 7167,
+          "max_abs": 1.0195312505345555e-07,
+          "samples_ns": [
+            38250
+          ],
+          "batch_size": 64,
+          "allocations": 6,
+          "allocated_bytes": 4772,
+          "p50_ns": 597.65625,
+          "p90_ns": 597.65625,
+          "p95_ns": 597.65625,
+          "p99_ns": 597.65625,
+          "source_sha256": "5e338f4fd026a0a4c6aaa0541aa1ba0452c86d11905651754bbb7532b4d603e5"
+        }
+      }
+    ],
+    "mv_512_1024": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 59417,
+            "validate": 9959,
+            "resolve": 1218250,
+            "optimize": 1596625,
+            "emit": 30494667,
+            "prepare": 184875
+          },
+          "first_ns": 331500,
+          "max_abs": 2.673004151354519e-07,
+          "samples_ns": [
+            116709
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 2103464,
+          "p50_ns": 116709.0,
+          "p90_ns": 116709.0,
+          "p95_ns": 116709.0,
+          "p99_ns": 116709.0,
+          "source_sha256": "f876c4c6c75fc02a73f55d69f4417395646e654b38254d33bb43f0c3a3eea43c"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 60084,
+            "validate": 8709,
+            "resolve": 1198542,
+            "optimize": 1496792,
+            "emit": 30723291,
+            "prepare": 290083
+          },
+          "first_ns": 342166,
+          "max_abs": 2.673004151354519e-07,
+          "samples_ns": [
+            111958
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 2103464,
+          "p50_ns": 111958.0,
+          "p90_ns": 111958.0,
+          "p95_ns": 111958.0,
+          "p99_ns": 111958.0,
+          "source_sha256": "f876c4c6c75fc02a73f55d69f4417395646e654b38254d33bb43f0c3a3eea43c"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 63333,
+            "validate": 9625,
+            "resolve": 1213500,
+            "optimize": 1484458,
+            "emit": 31723625,
+            "prepare": 200375
+          },
+          "first_ns": 259250,
+          "max_abs": 2.673004151354519e-07,
+          "samples_ns": [
+            118250
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 2103464,
+          "p50_ns": 118250.0,
+          "p90_ns": 118250.0,
+          "p95_ns": 118250.0,
+          "p99_ns": 118250.0,
+          "source_sha256": "f876c4c6c75fc02a73f55d69f4417395646e654b38254d33bb43f0c3a3eea43c"
+        }
+      }
+    ],
+    "mv_1024_1024": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 64375,
+            "validate": 9666,
+            "resolve": 2448167,
+            "optimize": 3518083,
+            "emit": 64441084,
+            "prepare": 373292
+          },
+          "first_ns": 624958,
+          "max_abs": 2.120632171531689e-07,
+          "samples_ns": [
+            254375
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 4202664,
+          "p50_ns": 254375.0,
+          "p90_ns": 254375.0,
+          "p95_ns": 254375.0,
+          "p99_ns": 254375.0,
+          "source_sha256": "3867e4e11b5c37d08bcf42efc6754f0066729dd83a206c0a854b50a951a8763b"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 58833,
+            "validate": 8292,
+            "resolve": 2315250,
+            "optimize": 3410333,
+            "emit": 61295209,
+            "prepare": 505084
+          },
+          "first_ns": 701375,
+          "max_abs": 2.120632171531689e-07,
+          "samples_ns": [
+            238167
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 4202664,
+          "p50_ns": 238167.0,
+          "p90_ns": 238167.0,
+          "p95_ns": 238167.0,
+          "p99_ns": 238167.0,
+          "source_sha256": "3867e4e11b5c37d08bcf42efc6754f0066729dd83a206c0a854b50a951a8763b"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 64416,
+            "validate": 9500,
+            "resolve": 2372333,
+            "optimize": 3420250,
+            "emit": 60955000,
+            "prepare": 521250
+          },
+          "first_ns": 699542,
+          "max_abs": 2.120632171531689e-07,
+          "samples_ns": [
+            251375
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 4202664,
+          "p50_ns": 251375.0,
+          "p90_ns": 251375.0,
+          "p95_ns": 251375.0,
+          "p99_ns": 251375.0,
+          "source_sha256": "3867e4e11b5c37d08bcf42efc6754f0066729dd83a206c0a854b50a951a8763b"
+        }
+      }
+    ],
+    "mv_1024_512": [
+      {
+        "baseline": {
+          "phases_ns": {
+            "parse": 61959,
+            "validate": 10417,
+            "resolve": 1218750,
+            "optimize": 1785958,
+            "emit": 30482084,
+            "prepare": 185417
+          },
+          "first_ns": 346916,
+          "max_abs": 2.252960205062493e-07,
+          "samples_ns": [
+            110166
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 2103464,
+          "p50_ns": 110166.0,
+          "p90_ns": 110166.0,
+          "p95_ns": 110166.0,
+          "p99_ns": 110166.0,
+          "source_sha256": "a31b70d356b7c036ee205819acc5c466b37fe5a40dfc3b1a54e7c96da8f59b08"
+        },
+        "candidate": {
+          "phases_ns": {
+            "parse": 56125,
+            "validate": 8209,
+            "resolve": 1224041,
+            "optimize": 1570750,
+            "emit": 29397000,
+            "prepare": 179417
+          },
+          "first_ns": 265083,
+          "max_abs": 2.252960205062493e-07,
+          "samples_ns": [
+            111959
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 2103464,
+          "p50_ns": 111959.0,
+          "p90_ns": 111959.0,
+          "p95_ns": 111959.0,
+          "p99_ns": 111959.0,
+          "source_sha256": "a31b70d356b7c036ee205819acc5c466b37fe5a40dfc3b1a54e7c96da8f59b08"
+        },
+        "previous": {
+          "phases_ns": {
+            "parse": 58042,
+            "validate": 8792,
+            "resolve": 1216958,
+            "optimize": 1640208,
+            "emit": 30422083,
+            "prepare": 180833
+          },
+          "first_ns": 214458,
+          "max_abs": 2.252960205062493e-07,
+          "samples_ns": [
+            109500
+          ],
+          "batch_size": 1,
+          "allocations": 6,
+          "allocated_bytes": 2103464,
+          "p50_ns": 109500.0,
+          "p90_ns": 109500.0,
+          "p95_ns": 109500.0,
+          "p99_ns": 109500.0,
+          "source_sha256": "a31b70d356b7c036ee205819acc5c466b37fe5a40dfc3b1a54e7c96da8f59b08"
+        }
+      }
+    ]
+  }
+}

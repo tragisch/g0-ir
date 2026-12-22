@@ -1,0 +1,5 @@
+# Python 3.14.7; corpus generator and independent runtime only.
+onnx==1.24.0
+onnxruntime==1.32.0
+numpy==2.5.5
+torch==2.14.1

@@ -19,6 +19,7 @@ Backend Plugin (g0-ir-<name>)
 | [`plugins/coreai/`](coreai/README.md) | `g0-ir-coreai` | Backend: emits Core AI Python authoring code (`AIProgram` / `.aimodel`) |
 | [`plugins/pytorch/`](pytorch/README.md) | `g0-ir-import-pytorch`, `g0-ir-pytorch` | Frontend (`torch.export` $\rightarrow$ G0-IR) & Backend (G0-IR $\rightarrow$ `torch.nn.Module`) |
 | [`plugins/tensorflow/`](tensorflow/README.md) | `g0-ir-import-tensorflow`, `g0-ir-tensorflow` | Frontend (SavedModel or Python → G0-IR) and backend (G0-IR → `tf.Module`) |
+| [`plugins/onnx/`](onnx/README.md) | `g0-ir-import-onnx`, `g0-ir-onnx` | ONNX import/export using the official ONNX package, with static, runtime-shape and bounded Scan profiles |
 | [`plugins/nm_lib/`](nm_lib/README.md) | `g0-ir-nm_lib`, `g0_ir_nm_lib::session` | Backend & C-API FFI session adapter for `nm_lib` |
 
 ---

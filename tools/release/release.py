@@ -45,6 +45,94 @@ def inventory(native):
             raise ValueError(f"missing passing crate tests: {label}")
 
 
+STATIC_BASELINE = ROOT / "crates/g0-ir/tests/fixtures/static-profile-baseline.json"
+STATIC_BACKENDS = ("rust", "coreai", "nm_lib", "pytorch", "tensorflow")
+P0_WORKLOADS = {
+    "conv_relu_pool_dense", "delay_three", "delay_three_1", "delay_three_16",
+    "delay_three_256", "delay_three_4096", "tinymodel", "deep_mlp", "text_encoder",
+    "mv_63_17", "mv_512_1024", "mv_1024_1024", "mv_1024_512",
+}
+
+
+def static_profile_snapshot(bin_dir, corpus):
+    """Compare the same static cases through the real CLI entry points."""
+    env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"])
+    cli = bin_dir / "g0-ir"
+    cases = json.loads((corpus / "manifest.json").read_text())["cases"]
+    profiles = {}
+    for backend in STATIC_BACKENDS:
+        profile = json.loads(subprocess.check_output([cli, "capabilities", backend], env=env))
+        # Runtime envelopes are an additive extension to the static contract.
+        profile["g0_ir"].pop("runtime_versions", None)
+        verdicts = {}
+        for case in cases:
+            modes = {}
+            for mode, flags in (("optimized", []), ("unoptimized", ["--no-optimize"])):
+                weights = [] if backend == "nm_lib" else ["--weights", corpus]
+                result = subprocess.run(
+                    [cli, backend, corpus / case["graph"], *weights, *flags],
+                    env=env, capture_output=True, check=False)
+                if result.returncode not in (0, 1):
+                    raise ValueError(f"{backend}/{case['name']}: unexpected CLI status {result.returncode}")
+                record = {"accepted": result.returncode == 0}
+                if record["accepted"] and backend == "rust":
+                    record["source_sha256"] = hashlib.sha256(result.stdout).hexdigest()
+                modes[mode] = record
+            verdicts[case["name"]] = modes
+        if not any(row["optimized"]["accepted"] for row in verdicts.values()):
+            raise ValueError(f"{backend}: no accepted static cases")
+        profiles[backend] = {"profile": profile, "cases": verdicts}
+    return profiles
+
+
+def static_profile_contract():
+    baseline = json.loads(STATIC_BASELINE.read_text())
+    subprocess.run(["cargo", "build", "--locked", "--workspace", "--bins"], cwd=ROOT, check=True)
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--offline", "--format-version=1"], cwd=ROOT))
+    actual = static_profile_snapshot(Path(metadata["target_directory"]) / "debug",
+                                     ROOT / "crates/g0-ir/tests/fixtures/conformance")
+    for backend in STATIC_BACKENDS:
+        if actual[backend] != baseline["backends"][backend]:
+            raise ValueError(f"{backend}: static profile, case verdict or Rust source differs from P0")
+
+
+def static_examples_contract():
+    baseline = json.loads(STATIC_BASELINE.read_text())
+    for name, digest in baseline["examples"].items():
+        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"existing example changed from P0: {name}")
+    subprocess.run(["cargo", "check", "--locked", "-p", "g0-ir", "--examples"], cwd=ROOT, check=True)
+
+
+def static_allocation_evidence():
+    """Revalidate the paired, warm-allocation measurements committed with P0/P3."""
+    for host in ("macos-arm64", "linux-x86-64"):
+        p0 = json.loads((ROOT / "benchmarks/results/dynamic-p0" /
+                         f"{host}-paired-runtime.json").read_text())
+        scan = json.loads((ROOT / "benchmarks/results/scan-p3" /
+                           f"{host}-prepared-paired.json").read_text())
+        for data, rounds in ((p0, 5), (scan, 6)):
+            if (set(data["cases"]) != P0_WORKLOADS or data["repeats"] != rounds
+                    or data["warmup"] != 50 or data["samples"] != 500):
+                raise ValueError(f"{host}: incomplete paired allocation evidence")
+            for name, case in data["cases"].items():
+                runs = case["runs"] if "runs" in case else case
+                if len(runs) != rounds:
+                    raise ValueError(f"{host}/{name}: incomplete paired rounds")
+                for run in runs:
+                    pairs = (("reference", "previous_reference"), ("rust", "previous_rust")) if data is p0 else (
+                        ("candidate", "baseline"), ("candidate", "previous"))
+                    for current, previous in pairs:
+                        for field in ("allocations", "allocated_bytes", "batch_size"):
+                            if run[current][field] != run[previous][field]:
+                                raise ValueError(f"{host}/{name}: unequal paired {field}")
+                        if len(run[current]["samples_ns"]) != 500 or len(run[previous]["samples_ns"]) != 500:
+                            raise ValueError(f"{host}/{name}: incomplete samples")
+                        if data is scan and run[current]["source_sha256"] != run[previous]["source_sha256"]:
+                            raise ValueError(f"{host}/{name}: generated source differs")
+
+
 def check_dependencies(packages):
     manifests = {p["name"]: p for p in packages}
     g0_ir = manifests.get("g0-ir")

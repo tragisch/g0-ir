@@ -222,13 +222,18 @@ OPTIONAL_RUNTIME = {
 PUBLIC = "REQ-REL-006"
 
 
+def release_requirements(rows):
+    return {key for key, row in rows.items() if row.get("planned") is not True}
+
+
 def check_platform_scope(runs, required):
+    scope = release_requirements(runs[0][0]["requirements"])
     for platform in sorted(required):
         verified = {key for host, _ in runs
                     if (host["platform"], host["arch"]) == platform
                     for key, row in host["requirements"].items() if row["state"] == "verified"}
-        missing = runs[0][0]["requirements"].keys() - OPTIONAL_RUNTIME - {PUBLIC} - verified
-        if platform == ("Darwin", "arm64") and "REQ-COREAI-004" in runs[0][0]["requirements"]:
+        missing = scope - OPTIONAL_RUNTIME - {PUBLIC} - verified
+        if platform == ("Darwin", "arm64") and "REQ-COREAI-004" in scope:
             missing |= {"REQ-COREAI-004"} - verified
         if missing:
             raise ValueError(f"{platform}: missing mandatory acceptance evidence: {sorted(missing)}")
@@ -255,11 +260,16 @@ def candidate(runs):
     if required:
         raise ValueError(f"missing candidate platform: {required}")
     check_platform_scope(runs, platforms_required)
-    missing = runs[0][0]["requirements"].keys() - covered - {PUBLIC}
+    rows = runs[0][0]["requirements"]
+    scope = release_requirements(rows)
+    missing = scope - covered - {PUBLIC}
     if missing:
         raise ValueError(f"missing acceptance evidence: {sorted(missing)}")
-    lines[2:2] = ["## Identical candidate files", "", "SHA-256 checksums", "", "```text",
-                  *(f"{digest}  {path}" for path, digest in sorted(files.items())), "```", ""]
+    lines[2:2] = [
+        f"The release scope contains {len(scope)} requirements. "
+        f"The report retains {len(rows) - len(scope)} explicitly planned requirements outside that scope.",
+        "", "## Identical candidate files", "", "SHA-256 checksums", "", "```text",
+        *(f"{digest}  {path}" for path, digest in sorted(files.items())), "```", ""]
     return lines
 
 

@@ -120,6 +120,11 @@ where
     let mut options =
         parse_options(&args[2..]).map_err(|error| format!("{error}\n\n{}", registry.usage()))?;
     let context = |message: &str| format!("{command} {path}: {message}");
+    if !options.shapes.is_empty() && !matches!(command.as_str(), "run" | "check" | "json") {
+        return Err(context(
+            "--shape is only supported with runtime run, check or json",
+        ));
+    }
 
     if command == "vex" {
         let out = options
@@ -129,8 +134,11 @@ where
         if !options.is_empty() {
             return Err(registry.usage());
         }
-        let graph = json::from_json_with_dimensions(&load(path)?, &options.dims)
-            .map_err(|error| context(&error.to_string()))?;
+        let document = load(path)?;
+        let graph = match json::from_json_with_dimensions(&document, &options.dims) {
+            Ok(graph) => graph,
+            Err(error) => return Err(context(&error.to_string())),
+        };
         let bytes = vex::to_vex(&graph).map_err(|error| context(&error))?;
         fs::write(&out, bytes).map_err(|error| format!("{}: {error}", out.display()))?;
         return Ok(String::new());
@@ -140,8 +148,52 @@ where
         if !options.is_empty() {
             return Err(registry.usage());
         }
-        let graph = json::from_json_with_dimensions(&load(path)?, &options.dims)
-            .map_err(|error| context(&error.to_string()))?;
+        let document = load(path)?;
+        let graph = match json::from_json_with_dimensions(&document, &options.dims) {
+            Ok(graph) if options.shapes.is_empty() => graph,
+            Ok(_) => return Err(context("--shape requires a runtime model")),
+            Err(json::JsonError::RuntimeModel) if matches!(command.as_str(), "check" | "json") => {
+                if json::runtime_version(&document).map_err(|e| context(&e.to_string()))? == 2 {
+                    let model = crate::ScanModel::from_json(&document)
+                        .map_err(|e| context(&e.to_string()))?;
+                    if !options.dims.is_empty() || command == "json" && !options.shapes.is_empty() {
+                        return Err(context(
+                            "Scan programs retain their regions; use check --shape or run",
+                        ));
+                    }
+                    if !options.shapes.is_empty() {
+                        let shapes = reference::scan_input_shapes(&model, &options)
+                            .map_err(|e| context(&e))?;
+                        model
+                            .check_shapes(&shapes, reference::SCAN_BUDGET)
+                            .map_err(|e| context(&e))?;
+                    }
+                    return Ok(if command == "check" {
+                        "ok\n".into()
+                    } else {
+                        document
+                    });
+                }
+                let model = crate::RuntimeGraph::from_json(&document)
+                    .map_err(|e| context(&e.to_string()))?;
+                if options.shapes.is_empty() {
+                    if !options.dims.is_empty() {
+                        return Err(context("runtime models use --shape instead of --dim"));
+                    }
+                    return Ok(if command == "check" {
+                        "ok\n".to_string()
+                    } else {
+                        document
+                    });
+                }
+                let shapes =
+                    reference::runtime_input_shapes(&model, &options).map_err(|e| context(&e))?;
+                model
+                    .specialize(&shapes)
+                    .map_err(|e| context(&e.to_string()))?
+            }
+            Err(error) => return Err(context(&error.to_string())),
+        };
         let validate = |graph: &crate::graph::Graph| {
             graph
                 .validate()
@@ -161,8 +213,23 @@ where
         if options.out.is_some() || !options.emit.args.is_empty() {
             return Err(registry.usage());
         }
-        let graph = json::from_json_with_dimensions(&load(path)?, &options.dims)
-            .map_err(|error| context(&error.to_string()))?;
+        let document = load(path)?;
+        let graph = match json::from_json_with_dimensions(&document, &options.dims) {
+            Ok(graph) if options.shapes.is_empty() => graph,
+            Ok(_) => return Err(context("--shape requires a runtime model")),
+            Err(json::JsonError::RuntimeModel) => {
+                if json::runtime_version(&document).map_err(|e| context(&e.to_string()))? == 2 {
+                    let model = crate::ScanModel::from_json(&document)
+                        .map_err(|e| context(&e.to_string()))?;
+                    return reference::run_scan_executor(model, &options).map_err(|e| context(&e));
+                }
+                let model = crate::RuntimeGraph::from_json(&document)
+                    .map_err(|e| context(&e.to_string()))?;
+                return reference::run_runtime_executor(path, model, &options)
+                    .map_err(|e| context(&e));
+            }
+            Err(error) => return Err(context(&error.to_string())),
+        };
         return run_reference_executor(path, graph, &options).map_err(|error| context(&error));
     }
 
@@ -174,8 +241,28 @@ where
     }
 
     if let Some(backend) = registry.backend(command) {
-        let graph = json::from_json_with_dimensions(&load(path)?, &options.dims)
-            .map_err(|error| context(&error.to_string()))?;
+        let document = load(path)?;
+        let graph = match json::from_json_with_dimensions(&document, &options.dims) {
+            Ok(graph) => graph,
+            Err(json::JsonError::RuntimeModel)
+                if command == "rust"
+                    && !backends.iter().any(|backend| backend.name() == "rust")
+                    && backend.capabilities().runtime_versions.contains(&2)
+                    && json::runtime_version(&document).map_err(|e| context(&e.to_string()))?
+                        == 2 =>
+            {
+                if !options.dims.is_empty() {
+                    return Err(context("Scan programs use invocation shapes"));
+                }
+                let model =
+                    crate::ScanModel::from_json(&document).map_err(|e| context(&e.to_string()))?;
+                let source = crate::backends::rust::emit_scan(model, &options.emit)
+                    .map_err(|e| context(&e))?;
+                return deliver(BackendOutput::Text(source), options.out.as_deref())
+                    .map_err(|e| context(&e));
+            }
+            Err(error) => return Err(context(&error.to_string())),
+        };
         let output = backend
             .emit(&graph, &options.emit)
             .map_err(|error| context(&error.to_string()))?;
@@ -191,8 +278,45 @@ where
             capabilities.format_versions
         ));
     }
-    let graph = json::from_json_with_dimensions(&load(path)?, &options.dims)
-        .map_err(|error| context(&error.to_string()))?;
+    let document = load(path)?;
+    let graph = match json::from_json_with_dimensions(&document, &options.dims) {
+        Ok(graph) => graph,
+        Err(json::JsonError::RuntimeModel) => {
+            if json::runtime_version(&document).map_err(|e| context(&e.to_string()))? == 2 {
+                if !capabilities.runtime_versions.contains(&2) {
+                    return Err(context("backend does not support Scan runtime_version 2"));
+                }
+                if !options.dims.is_empty() {
+                    return Err(context("Scan programs use invocation shapes"));
+                }
+                let model =
+                    crate::ScanModel::from_json(&document).map_err(|e| context(&e.to_string()))?;
+                capabilities
+                    .check(&model.body)
+                    .map_err(|e| context(&e.to_string()))?;
+                return invoke_backend(&program, &options, document);
+            }
+            if !capabilities.runtime_versions.contains(&1) {
+                return Err(context("backend does not support runtime_version 1; explicitly specialize with g0-ir json --shape"));
+            }
+            if !options.dims.is_empty() {
+                return Err(context(
+                    "runtime models use --shape for explicit specialization",
+                ));
+            }
+            let model =
+                crate::RuntimeGraph::from_json(&document).map_err(|e| context(&e.to_string()))?;
+            // Static shape rules cannot be applied to unresolved placeholders.
+            // Runtime-aware plugins remain authoritative for their dynamic rules.
+            let mut profile = capabilities.clone();
+            profile.limits.clear();
+            profile
+                .check_validated(&model.graph)
+                .map_err(|e| context(&e.to_string()))?;
+            return invoke_backend(&program, &options, document);
+        }
+        Err(error) => return Err(context(&error.to_string())),
+    };
     graph
         .validate()
         .map_err(|error| context(&format_validation_error(&graph, &error)))?;
@@ -225,6 +349,10 @@ where
         .check_validated(&graph)
         .map_err(|error| context(&error.to_string()))?;
 
+    invoke_backend(&program, &options, json::to_json(&graph))
+}
+
+fn invoke_backend(program: &Path, options: &Options, document: String) -> Result<String, String> {
     let mut plugin_args = Vec::<OsString>::new();
     if let Some(directory) = &options.emit.weights_dir {
         plugin_args.extend(["--weights".into(), directory.into()]);
@@ -239,7 +367,7 @@ where
         plugin_args.push("--".into());
         plugin_args.extend(options.emit.args.iter().map(OsString::from));
     }
-    let stdout = run_program(&program, &plugin_args, Some(json::to_json(&graph)))?;
+    let stdout = run_program(program, &plugin_args, Some(document))?;
     String::from_utf8(stdout).map_err(|_| format!("{}: output is not UTF-8", program.display()))
 }
 
@@ -330,6 +458,7 @@ impl<'a> Registry<'a> {
              \x20 --weights <dir>          resolve external .girw weights from <dir>\n\
              \x20 --input <name>=<v1,...>  override graph input values for `g0-ir run`\n\
              \x20 --dim <name>=<size>      bind a symbolic dimension of a graph template\n\
+             \x20 --shape <name>=<d1,...>  bind a runtime input shape for run/check/json\n\
              \x20 --out <path>             VeX output file or backend output directory\n\
              \x20 --no-optimize            skip G0-IR's optimization passes\n\
              \x20 -- <args>...             pass the remaining arguments to the backend\n",

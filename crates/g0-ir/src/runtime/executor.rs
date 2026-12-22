@@ -1,5 +1,5 @@
 use super::evaluation::round_to;
-use super::plan::{topological_order, validate_reference_profile};
+use super::plan::validate_reference_profile;
 use super::state::DelayLine;
 use super::*;
 
@@ -12,9 +12,9 @@ impl ReferenceExecutor {
     /// execution profile cannot run the graph. External weights require
     /// [`Self::new_with_resolver`].
     pub fn new(graph: Graph) -> Result<Self, ExecutorError> {
-        graph.validate()?;
+        let order = crate::validation::validate_graph_and_order(&graph)?;
         validate_reference_profile(&graph, false)?;
-        Self::from_validated_graph(graph, None)
+        Ok(Self::from_validated_graph(graph, order, None))
     }
 
     /// Constructs an executor that may resolve external FP32 constants.
@@ -34,25 +34,44 @@ impl ReferenceExecutor {
         graph: Graph,
         resolver: Arc<dyn WeightResolver>,
     ) -> Result<Self, ExecutorError> {
-        graph.validate()?;
+        let order = crate::validation::validate_graph_and_order(&graph)?;
         validate_reference_profile(&graph, true)?;
-        Self::from_validated_graph(graph, Some(resolver))
+        Ok(Self::from_validated_graph(graph, order, Some(resolver)))
     }
 
     // links: DES-EXE-002
     // satisfies: REQ-EXE-005
     // satisfies: REQ-EXE-008
+    // links: DES-DYN-001
+    // satisfies: REQ-DYN-002
     fn from_validated_graph(
         graph: Graph,
+        topological_order: Vec<NodeId>,
         resolver: Option<Arc<dyn WeightResolver>>,
-    ) -> Result<Self, ExecutorError> {
-        let topological_order = topological_order(&graph)?;
+    ) -> Self {
         let lifetimes =
             crate::backends::memory::lifetimes(&graph, topological_order.iter().copied());
-        Ok(Self {
+        Self {
             lifetimes,
             graph,
             topological_order,
+            resolver,
+        }
+    }
+
+    /// Runtime models have already validated the concrete graph and retain
+    /// a topology and value-lifetime schedule independent of its dimensions.
+    pub(super) fn from_runtime_graph(
+        graph: Graph,
+        order: &[NodeId],
+        lifetimes: &[crate::TensorLifetime],
+        resolver: Option<Arc<dyn WeightResolver>>,
+    ) -> Result<Self, ExecutorError> {
+        validate_reference_profile(&graph, resolver.is_some())?;
+        Ok(Self {
+            graph,
+            topological_order: order.to_vec(),
+            lifetimes: lifetimes.to_vec(),
             resolver,
         })
     }
@@ -366,5 +385,93 @@ impl ReferenceExecutor {
             )),
             _ => Ok(TensorValue::F32(round_to(dtype, data.to_vec()))),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{RuntimeGraph, TensorType};
+
+    // verifies: REQ-DYN-002
+    // libtest-module: runtime::executor::tests
+    #[test]
+    fn static_invocations_reuse_schedule_without_dynamic_shape_events() {
+        let mut graph = Graph::new("accumulator");
+        let x = graph
+            .input("x", TensorType::new(DType::Float32, [2]))
+            .unwrap();
+        let h = graph
+            .input("h", TensorType::new(DType::Float32, [2]))
+            .unwrap();
+        let next = graph.add("next", x, h).unwrap();
+        graph.set_output(next).unwrap();
+        graph.add_state(h, next).unwrap();
+
+        // Positive control: runtime specialization records both events.
+        let wire = format!(
+            r#"{{"runtime_version":1,"dimensions":{{}},"graph":{}}}"#,
+            crate::serialization::json::to_json(&graph)
+        );
+        let runtime = RuntimeGraph::from_json(&wire).unwrap();
+        runtime.specialize(&[vec![2], vec![2]]).unwrap();
+        assert_eq!(super::super::dynamic::take_shape_events(), (1, 1));
+
+        // A separate prepared Scan really dispatches a region.
+        let mut cell = Graph::new("scan_probe");
+        let h = cell
+            .input("h", TensorType::new(DType::Float32, [2]))
+            .unwrap();
+        let x = cell
+            .input("x", TensorType::new(DType::Float32, [2]))
+            .unwrap();
+        let next = cell.add("next", h, x).unwrap();
+        let sample = cell.relu("sample", next).unwrap();
+        cell.set_output(next).unwrap();
+        cell.set_output(sample).unwrap();
+        let model = crate::ScanModel::new(
+            cell,
+            ["h0".into(), "x".into()],
+            ["h1".into(), "y".into()],
+            crate::RuntimeDimension::Unknown,
+        )
+        .unwrap();
+        let scan = crate::ScanSession::new(model).unwrap();
+        scan.execute(
+            &[
+                crate::RuntimeTensor {
+                    dtype: DType::Float32,
+                    shape: vec![2],
+                    value: TensorValue::F32(vec![0., 0.]),
+                },
+                crate::RuntimeTensor {
+                    dtype: DType::Float32,
+                    shape: vec![1, 2],
+                    value: TensorValue::F32(vec![1., 2.]),
+                },
+            ],
+            1,
+        )
+        .unwrap();
+        assert_eq!(super::super::scan::take_region_dispatches(), 1);
+        assert_eq!(super::super::dynamic::take_shape_events(), (0, 0));
+
+        let executor = ReferenceExecutor::new(graph).unwrap();
+        let order = executor.topological_order.as_ptr();
+        let lifetimes = executor.lifetimes.as_ptr();
+        let input = TensorValue::F32(vec![1.0, 2.0]);
+        let mut state = executor.initial_state().unwrap();
+        for _ in 0..5 {
+            executor
+                .execute_typed_outputs_positional(&[input.clone(), input.clone()])
+                .unwrap();
+            executor
+                .execute_step(&mut state, std::slice::from_ref(&input))
+                .unwrap();
+            assert_eq!(executor.topological_order.as_ptr(), order);
+            assert_eq!(executor.lifetimes.as_ptr(), lifetimes);
+        }
+        assert_eq!(super::super::dynamic::take_shape_events(), (0, 0));
+        assert_eq!(super::super::scan::take_region_dispatches(), 0);
     }
 }

@@ -15,6 +15,8 @@ and the acceptance evidence in [verification](../verification/README.md).
 | [Conformance](conformance.md) | Corpus verdicts, typed comparisons and cross-framework conversion |
 | [Versioning](versioning.md) | Versioned surfaces and Rust API stability |
 
+Runtime extensions: [runtime-variable tensor shapes](runtime-shapes.md) (version 1) and [Scan program](scan-program.md) (version 2).
+
 Machine-readable schemas ship with the Rust crate: [graph JSON](../../crates/g0-ir/spec/g0-ir-json.schema.json)
 and [capabilities](../../crates/g0-ir/spec/capabilities.schema.json).
 For usage examples see the [guides](../README.md#user-guides).

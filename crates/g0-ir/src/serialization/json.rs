@@ -24,6 +24,62 @@
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 
+mod runtime;
+pub(crate) use runtime::read_runtime_graph;
+
+pub(crate) fn runtime_version(input: &str) -> Result<i64, JsonError> {
+    let value = Parser::new(input).parse()?;
+    let root = expect_object(&value, "runtime model")?;
+    expect_i64(
+        required(root, "runtime_version", "runtime model")?,
+        "runtime_version",
+    )
+}
+
+pub(crate) fn read_scan_model(input: &str) -> Result<crate::ScanModel, JsonError> {
+    let value = Parser::new(input).parse()?;
+    let root = expect_object(&value, "Scan program")?;
+    if expect_i64(
+        required(root, "runtime_version", "Scan program")?,
+        "runtime_version",
+    )? != 2
+    {
+        return Err(JsonError::Schema("Scan requires runtime_version 2".into()));
+    }
+    let ports = |name| -> Result<[String; 2], JsonError> {
+        let names = expect_array(required(root, name, "Scan program")?, name)?;
+        let names: Vec<_> = names
+            .iter()
+            .map(|v| expect_string(v, name).map(str::to_owned))
+            .collect::<Result<_, _>>()?;
+        names
+            .try_into()
+            .map_err(|_| JsonError::Schema(format!("Scan requires two {name}")))
+    };
+    let length = match required(root, "length", "Scan program")? {
+        JsonValue::Null => crate::RuntimeDimension::Unknown,
+        JsonValue::String(name) if !name.is_empty() => {
+            crate::RuntimeDimension::Expression(name.clone())
+        }
+        other => crate::RuntimeDimension::Fixed(expect_usize(other, "Scan length")?),
+    };
+    let body = required(root, "body", "Scan program")?;
+    let fields = expect_object(body, "Scan body")?;
+    if expect_i64(
+        required(fields, "format_version", "Scan body")?,
+        "format_version",
+    )? != 4
+        || fields.contains_key("dimensions")
+    {
+        return Err(JsonError::Schema(
+            "Scan body requires concrete JSON v4".into(),
+        ));
+    }
+    let body = read_graph(body)?;
+    crate::ScanModel::new(body, ports("inputs")?, ports("outputs")?, length)
+        .map_err(JsonError::Schema)
+}
+
 use crate::graph::{
     AttributeValue, ExternalTensorData, Graph, Node, NodeId, Operation, StatePair, TensorData,
     Value, ValueId,
@@ -53,6 +109,7 @@ pub enum JsonError {
     Schema(String),
     UnsupportedVersion(i64),
     UnsupportedOpsetVersion(i64),
+    RuntimeModel,
     UnsupportedOperationForOpset {
         operation: String,
         opset_version: i64,
@@ -70,6 +127,9 @@ impl fmt::Display for JsonError {
             Self::UnsupportedOpsetVersion(version) => {
                 write!(f, "unsupported G0-IR opset_version {version}")
             }
+            Self::RuntimeModel => f.write_str(
+                "runtime model requires runtime-aware execution or explicit specialization",
+            ),
             Self::UnsupportedOperationForOpset {
                 operation,
                 opset_version,
@@ -180,6 +240,8 @@ pub struct ProfileDocument {
     pub format_versions: Option<Vec<i64>>,
     /// `g0_ir.opset_versions`, if given.
     pub opset_versions: Option<Vec<i64>>,
+    /// Optional runtime envelope versions; absence means static graphs only.
+    pub runtime_versions: Option<Vec<i64>>,
     pub dtypes: Vec<String>,
     /// Dtypes the backend accepts but computes in a wider type (for example
     /// 16-bit floats run in `float32`); a subset of `dtypes`.
@@ -235,7 +297,10 @@ pub fn write_profile(document: &ProfileDocument) -> String {
     .expect("write to string");
     write_quoted(&mut json, &document.backend);
     json.push_str(",\n");
-    if document.format_versions.is_some() || document.opset_versions.is_some() {
+    if document.format_versions.is_some()
+        || document.opset_versions.is_some()
+        || document.runtime_versions.is_some()
+    {
         json.push_str("  \"g0_ir\": {");
         if let Some(versions) = &document.format_versions {
             json.push_str("\"format_versions\": ");
@@ -246,6 +311,13 @@ pub fn write_profile(document: &ProfileDocument) -> String {
                 json.push_str(", ");
             }
             json.push_str("\"opset_versions\": ");
+            integers(&mut json, versions);
+        }
+        if let Some(versions) = &document.runtime_versions {
+            if document.format_versions.is_some() || document.opset_versions.is_some() {
+                json.push_str(", ");
+            }
+            json.push_str("\"runtime_versions\": ");
             integers(&mut json, versions);
         }
         json.push_str("},\n");
@@ -337,8 +409,8 @@ pub fn parse_profile(input: &str) -> Result<ProfileDocument, JsonError> {
             .map(|item| expect_string(item, context).map(str::to_string))
             .collect()
     };
-    let (format_versions, opset_versions) = match object.get("g0_ir") {
-        None => (None, None),
+    let (format_versions, opset_versions, runtime_versions) = match object.get("g0_ir") {
+        None => (None, None, None),
         Some(g0_ir) => {
             let g0_ir = expect_object(g0_ir, "g0_ir")?;
             (
@@ -349,6 +421,10 @@ pub fn parse_profile(input: &str) -> Result<ProfileDocument, JsonError> {
                 g0_ir
                     .get("opset_versions")
                     .map(|list| integer_list(list, "g0_ir.opset_versions"))
+                    .transpose()?,
+                g0_ir
+                    .get("runtime_versions")
+                    .map(|list| integer_list(list, "g0_ir.runtime_versions"))
                     .transpose()?,
             )
         }
@@ -407,6 +483,7 @@ pub fn parse_profile(input: &str) -> Result<ProfileDocument, JsonError> {
         profile_version: PROFILE_VERSION,
         format_versions,
         opset_versions,
+        runtime_versions,
         external_storage_dtypes,
         supports_multiple_outputs,
         backend: expect_string(required(object, "backend", "profile")?, "backend")?.to_string(),
@@ -445,7 +522,11 @@ pub fn from_json(input: &str) -> Result<Graph, JsonError> {
 /// `dimensions` member, in order (empty for a concrete graph).
 pub fn declared_dimensions(input: &str) -> Result<Vec<String>, JsonError> {
     let value = Parser::new(input).parse()?;
-    read_declared_dimensions(expect_object(&value, "root")?)
+    let root = expect_object(&value, "root")?;
+    if root.contains_key("runtime_version") {
+        return Err(JsonError::RuntimeModel);
+    }
+    read_declared_dimensions(root)
 }
 
 /// Reads a G0-IR JSON template and binds its symbolic dimensions.
@@ -502,6 +583,9 @@ fn specialize_dimensions(
     let JsonValue::Object(root) = value else {
         return Err(JsonError::Schema("root must be an object".to_string()));
     };
+    if root.contains_key("runtime_version") {
+        return Err(JsonError::RuntimeModel);
+    }
     let declared = read_declared_dimensions(root)?;
     for name in bindings.keys() {
         if !declared.contains(name) {
@@ -597,7 +681,7 @@ fn specialize_dimensions(
 // links: DES-JSON-002
 // satisfies: REQ-JSON-006
 // satisfies: REQ-JSON-013
-fn evaluate_dimension(
+pub(crate) fn evaluate_dimension(
     expression: &str,
     bindings: &BTreeMap<String, usize>,
     context: &str,
@@ -656,8 +740,13 @@ fn evaluate_dimension(
 // satisfies: REQ-JSON-007
 // satisfies: REQ-JSON-008
 // satisfies: REQ-JSON-010
+// links: DES-DYN-001
+// satisfies: REQ-DYN-001
 fn read_graph(value: &JsonValue) -> Result<Graph, JsonError> {
     let root = expect_object(value, "root")?;
+    if root.contains_key("runtime_version") {
+        return Err(JsonError::RuntimeModel);
+    }
 
     let format_version = root
         .get("format_version")

@@ -39,6 +39,12 @@ On macOS 27 with the [Core AI](../plugins/coreai/README.md),
 bazel run --lockfile_mode=error //tools/testing:native_tests -- --local-backends --check-cargo
 ```
 
+For `tools/mantra:pilot -- --local-backends`, also install the pinned
+[ONNX test environment](../plugins/onnx/README.md#reproduce-the-corpus).
+The ONNX tests can run independently on macOS and Linux with
+`tools/mantra:pilot -- --check-release --onnx`, using the pinned environment
+without requiring Core AI or the other optional runtime environments.
+
 Set `NM_LIB_DIR` to an external nm_lib source directory to include its
 profile comparison. The manual [FFI tests](../plugins/nm_lib/README.md)
 also require a host-compatible static archive:

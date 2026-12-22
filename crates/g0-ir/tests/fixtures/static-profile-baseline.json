@@ -1,0 +1,2731 @@
+{
+  "backends": {
+    "coreai": {
+      "cases": {
+        "any_row_reduce_max": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "attention_block": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "bounded_trig_extrema": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "cast_float_int64": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_relu_pool_dense": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_stride2_no_activation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_without_bias": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "delay_one": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "delay_three": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_linear": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_relu_softmax": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_relu_softmax_bf16": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_tanh_linear_f16": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_tanh_sigmoid": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "elementwise_sub_mul_div": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "equal_not_cast": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "expand_matmul_weights": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "expand_slice_squeeze": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "gather_embedding": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "gelu_exact_layernorm_plain": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "ids_padding_embedding": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "interval_attention": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "maxpool_padded_overlapping": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "packed_int8": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "padded_normalization": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "range_positions": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "reshape_to_rank4": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "residual_gelu_layernorm": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "standalone_activation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_asymmetric_pads": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_average_pool": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_concat": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_conv_dilation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_conv_groups": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_exp": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_float64": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_int64_add": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_reduce_mean": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_softmax_axis": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "where_padding_mask": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        }
+      },
+      "profile": {
+        "backend": "Core AI",
+        "dtypes": [
+          "float16",
+          "bfloat16",
+          "float32",
+          "float64",
+          "int8",
+          "uint8",
+          "int32",
+          "int64",
+          "bool"
+        ],
+        "g0_ir": {
+          "format_versions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "opset_versions": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "operations": [
+          {
+            "name": "Input"
+          },
+          {
+            "name": "Constant"
+          },
+          {
+            "name": "Add"
+          },
+          {
+            "name": "Sub"
+          },
+          {
+            "name": "Mul"
+          },
+          {
+            "name": "Div"
+          },
+          {
+            "name": "Neg"
+          },
+          {
+            "name": "Exp"
+          },
+          {
+            "name": "Sqrt"
+          },
+          {
+            "name": "GELU"
+          },
+          {
+            "name": "SiLU"
+          },
+          {
+            "name": "MatMul"
+          },
+          {
+            "name": "ReduceMean"
+          },
+          {
+            "name": "ReduceSum"
+          },
+          {
+            "name": "ReduceMax"
+          },
+          {
+            "name": "Concat"
+          },
+          {
+            "name": "Gather"
+          },
+          {
+            "name": "Slice"
+          },
+          {
+            "name": "Expand"
+          },
+          {
+            "name": "Squeeze"
+          },
+          {
+            "name": "Unsqueeze"
+          },
+          {
+            "name": "Pad"
+          },
+          {
+            "name": "Where"
+          },
+          {
+            "name": "Conv2D"
+          },
+          {
+            "name": "MaxPool2D"
+          },
+          {
+            "name": "AveragePool2D"
+          },
+          {
+            "name": "BatchNorm2D"
+          },
+          {
+            "name": "LayerNorm"
+          },
+          {
+            "name": "RMSNorm"
+          },
+          {
+            "name": "ReLU"
+          },
+          {
+            "name": "Sigmoid"
+          },
+          {
+            "name": "Tanh"
+          },
+          {
+            "name": "Softmax"
+          },
+          {
+            "name": "Reshape"
+          },
+          {
+            "name": "Transpose"
+          },
+          {
+            "name": "Equal"
+          },
+          {
+            "name": "Less"
+          },
+          {
+            "name": "LessOrEqual"
+          },
+          {
+            "name": "Greater"
+          },
+          {
+            "name": "GreaterOrEqual"
+          },
+          {
+            "name": "Not"
+          },
+          {
+            "name": "And"
+          },
+          {
+            "name": "Or"
+          },
+          {
+            "name": "Cast"
+          },
+          {
+            "name": "Range"
+          },
+          {
+            "name": "Erf"
+          },
+          {
+            "name": "Log"
+          }
+        ],
+        "profile_version": 1,
+        "promoted_dtypes": [],
+        "requires_constant_data": true,
+        "supports_external_weights": false,
+        "supports_multiple_outputs": false,
+        "supports_quantization": false
+      }
+    },
+    "nm_lib": {
+      "cases": {
+        "any_row_reduce_max": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "attention_block": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "bounded_trig_extrema": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "cast_float_int64": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_relu_pool_dense": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_stride2_no_activation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_without_bias": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "delay_one": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "delay_three": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_linear": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_relu_softmax": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_relu_softmax_bf16": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_tanh_linear_f16": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_tanh_sigmoid": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "elementwise_sub_mul_div": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "equal_not_cast": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "expand_matmul_weights": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "expand_slice_squeeze": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "gather_embedding": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "gelu_exact_layernorm_plain": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "ids_padding_embedding": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "interval_attention": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "maxpool_padded_overlapping": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "packed_int8": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "padded_normalization": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "range_positions": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "reshape_to_rank4": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "residual_gelu_layernorm": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "standalone_activation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_asymmetric_pads": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_average_pool": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_concat": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_conv_dilation": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_conv_groups": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_exp": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_float64": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_int64_add": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_reduce_mean": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_softmax_axis": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "where_padding_mask": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        }
+      },
+      "profile": {
+        "backend": "nm_lib",
+        "dtypes": [
+          "float32",
+          "bfloat16",
+          "float16",
+          "int64",
+          "bool"
+        ],
+        "external_storage_dtypes": [
+          "float16",
+          "bfloat16",
+          "float32",
+          "int4",
+          "uint4",
+          "int8",
+          "uint8"
+        ],
+        "g0_ir": {
+          "format_versions": [
+            3,
+            4
+          ],
+          "opset_versions": [
+            1,
+            2,
+            3
+          ]
+        },
+        "operations": [
+          {
+            "name": "Input"
+          },
+          {
+            "name": "Constant"
+          },
+          {
+            "name": "MatMul",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Add",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Sub",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Mul",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Div",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "ReLU",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Sigmoid",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Tanh",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "GELU",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Softmax",
+            "rules": [
+              "last_axis",
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "LayerNorm",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "attributes": {
+              "dilations": {
+                "allowed": [
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              },
+              "groups": {
+                "allowed": [
+                  1
+                ]
+              }
+            },
+            "name": "Conv2D",
+            "rules": [
+              "symmetric_pads",
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "MaxPool2D",
+            "rules": [
+              "symmetric_pads",
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Reshape"
+          },
+          {
+            "name": "Transpose"
+          },
+          {
+            "name": "Gather"
+          },
+          {
+            "name": "Equal"
+          },
+          {
+            "name": "Not"
+          },
+          {
+            "name": "Where"
+          },
+          {
+            "name": "Cast"
+          },
+          {
+            "name": "Expand"
+          },
+          {
+            "name": "Slice"
+          },
+          {
+            "name": "ReduceMax",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Range"
+          },
+          {
+            "name": "Squeeze"
+          },
+          {
+            "name": "Unsqueeze"
+          }
+        ],
+        "profile_version": 1,
+        "promoted_dtypes": [
+          "bfloat16",
+          "float16"
+        ],
+        "requires_constant_data": true,
+        "supports_external_weights": true,
+        "supports_multiple_outputs": false,
+        "supports_quantization": false
+      }
+    },
+    "pytorch": {
+      "cases": {
+        "any_row_reduce_max": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "attention_block": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "bounded_trig_extrema": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "cast_float_int64": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_relu_pool_dense": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_stride2_no_activation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_without_bias": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "delay_one": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "delay_three": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_linear": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_relu_softmax": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_relu_softmax_bf16": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_tanh_linear_f16": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_tanh_sigmoid": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "elementwise_sub_mul_div": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "equal_not_cast": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "expand_matmul_weights": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "expand_slice_squeeze": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "gather_embedding": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "gelu_exact_layernorm_plain": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "ids_padding_embedding": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "interval_attention": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "maxpool_padded_overlapping": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "packed_int8": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "padded_normalization": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "range_positions": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "reshape_to_rank4": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "residual_gelu_layernorm": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "standalone_activation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_asymmetric_pads": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_average_pool": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_concat": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_conv_dilation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_conv_groups": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_exp": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_float64": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_int64_add": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_reduce_mean": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_softmax_axis": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "where_padding_mask": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        }
+      },
+      "profile": {
+        "backend": "PyTorch",
+        "dtypes": [
+          "float16",
+          "bfloat16",
+          "float32",
+          "float64",
+          "int8",
+          "uint8",
+          "int32",
+          "int64",
+          "bool"
+        ],
+        "external_storage_dtypes": [
+          "float32",
+          "float16",
+          "bfloat16",
+          "float64"
+        ],
+        "g0_ir": {
+          "format_versions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "opset_versions": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "operations": [
+          {
+            "name": "Input"
+          },
+          {
+            "name": "Constant"
+          },
+          {
+            "name": "Add"
+          },
+          {
+            "name": "Sub"
+          },
+          {
+            "name": "Mul"
+          },
+          {
+            "name": "Div"
+          },
+          {
+            "name": "Neg"
+          },
+          {
+            "name": "Exp"
+          },
+          {
+            "name": "Sqrt"
+          },
+          {
+            "name": "GELU"
+          },
+          {
+            "name": "SiLU"
+          },
+          {
+            "name": "MatMul"
+          },
+          {
+            "name": "ReduceMean"
+          },
+          {
+            "name": "ReduceSum"
+          },
+          {
+            "name": "ReduceMax"
+          },
+          {
+            "name": "Concat"
+          },
+          {
+            "name": "Gather"
+          },
+          {
+            "name": "Slice"
+          },
+          {
+            "name": "Expand"
+          },
+          {
+            "name": "Squeeze"
+          },
+          {
+            "name": "Unsqueeze"
+          },
+          {
+            "name": "Pad"
+          },
+          {
+            "name": "Where"
+          },
+          {
+            "name": "Conv2D"
+          },
+          {
+            "name": "MaxPool2D"
+          },
+          {
+            "name": "AveragePool2D"
+          },
+          {
+            "name": "BatchNorm2D"
+          },
+          {
+            "name": "LayerNorm"
+          },
+          {
+            "name": "RMSNorm"
+          },
+          {
+            "name": "ReLU"
+          },
+          {
+            "name": "Sigmoid"
+          },
+          {
+            "name": "Tanh"
+          },
+          {
+            "name": "Softmax"
+          },
+          {
+            "name": "MaskedSoftmax"
+          },
+          {
+            "name": "Reshape"
+          },
+          {
+            "name": "Transpose"
+          },
+          {
+            "name": "Equal"
+          },
+          {
+            "name": "Less"
+          },
+          {
+            "name": "LessOrEqual"
+          },
+          {
+            "name": "Greater"
+          },
+          {
+            "name": "GreaterOrEqual"
+          },
+          {
+            "name": "Not"
+          },
+          {
+            "name": "And"
+          },
+          {
+            "name": "Or"
+          },
+          {
+            "name": "Cast"
+          },
+          {
+            "name": "Range"
+          },
+          {
+            "name": "Erf"
+          },
+          {
+            "name": "Log"
+          },
+          {
+            "name": "Abs"
+          },
+          {
+            "name": "Sin"
+          },
+          {
+            "name": "Cos"
+          },
+          {
+            "name": "Pow"
+          },
+          {
+            "name": "Min"
+          },
+          {
+            "name": "Max"
+          },
+          {
+            "name": "Clip"
+          },
+          {
+            "name": "ReduceMin"
+          },
+          {
+            "name": "ArgMax"
+          }
+        ],
+        "profile_version": 1,
+        "promoted_dtypes": [],
+        "requires_constant_data": true,
+        "supports_external_weights": true,
+        "supports_multiple_outputs": true,
+        "supports_quantization": false
+      }
+    },
+    "rust": {
+      "cases": {
+        "any_row_reduce_max": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "865f722cf0e2bf759c73014f7411f7a049d4331a3deef23311a661f9057015aa"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "865f722cf0e2bf759c73014f7411f7a049d4331a3deef23311a661f9057015aa"
+          }
+        },
+        "attention_block": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "aa984ba6d7cc149f2298caf83506ef2fdcc37c7386f368a277aa43d73b0e6631"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "aa984ba6d7cc149f2298caf83506ef2fdcc37c7386f368a277aa43d73b0e6631"
+          }
+        },
+        "bounded_trig_extrema": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "a1539373e85e089cc7d73608b9d0727d044a9a1ab332a8c57c393af4297ae40c"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "a1539373e85e089cc7d73608b9d0727d044a9a1ab332a8c57c393af4297ae40c"
+          }
+        },
+        "cast_float_int64": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "8b0f330404cf218850185dad37abcb83a7820ad63a8c0001d2a10e13aad0d0fe"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "8b0f330404cf218850185dad37abcb83a7820ad63a8c0001d2a10e13aad0d0fe"
+          }
+        },
+        "conv_relu_pool_dense": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "5b1c0d17c34ed0659fff9dd4006693ea3259eefaa23dd566b13cd70e9bf08bc6"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "5b1c0d17c34ed0659fff9dd4006693ea3259eefaa23dd566b13cd70e9bf08bc6"
+          }
+        },
+        "conv_stride2_no_activation": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "3081001549209bab4bb06885da9267cc459a710aae5d23352a0a439f6b4ba0f5"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "3081001549209bab4bb06885da9267cc459a710aae5d23352a0a439f6b4ba0f5"
+          }
+        },
+        "conv_without_bias": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "29917b9b0966d5c142422a0d2fb4516cfa1ef1bb495f106ea0725e9bf51107c7"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "29917b9b0966d5c142422a0d2fb4516cfa1ef1bb495f106ea0725e9bf51107c7"
+          }
+        },
+        "delay_one": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "f78cd5057a273c1664e8e1c54bd1ef199a5cdb3dcb127704e0c15eaf989e324a"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "f78cd5057a273c1664e8e1c54bd1ef199a5cdb3dcb127704e0c15eaf989e324a"
+          }
+        },
+        "delay_three": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "90fb68a6f2ccd8351e0a08caec89aa7315f9fedd9da1e572bc482f179d5393b3"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "90fb68a6f2ccd8351e0a08caec89aa7315f9fedd9da1e572bc482f179d5393b3"
+          }
+        },
+        "dense_linear": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "69db065df1182963c06a0fda6b384f63967cb5f2c2e29825e54dc41ea8e5cc00"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "69db065df1182963c06a0fda6b384f63967cb5f2c2e29825e54dc41ea8e5cc00"
+          }
+        },
+        "dense_relu_softmax": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "c15ee559c4845d8996f2ded80f38e25f5ea2054e23dfbd2ffd8217165183b5ca"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "c15ee559c4845d8996f2ded80f38e25f5ea2054e23dfbd2ffd8217165183b5ca"
+          }
+        },
+        "dense_relu_softmax_bf16": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_tanh_linear_f16": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_tanh_sigmoid": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "5db44baa2a0a4ef2c08755679638763c72dfcbbd3472e6dde2647b4928486ae9"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "5db44baa2a0a4ef2c08755679638763c72dfcbbd3472e6dde2647b4928486ae9"
+          }
+        },
+        "elementwise_sub_mul_div": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "d05d828e34c61ac30c00321b7b2e893d9b2790c01626c168c24810dbeeb38c78"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "d05d828e34c61ac30c00321b7b2e893d9b2790c01626c168c24810dbeeb38c78"
+          }
+        },
+        "equal_not_cast": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "4e9e091d85f890ed22a06d089e23314dad3b407245b60bf85a6400eb97b1245b"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "4e9e091d85f890ed22a06d089e23314dad3b407245b60bf85a6400eb97b1245b"
+          }
+        },
+        "expand_matmul_weights": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "248ac21863697478d7a441d8a02aae7a0d127b67eaaed3a33129ae389aba6cda"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "5df9e2fa2d8aae84fecf6051ad0a9728ee74ea460814231dbcc5755663dba990"
+          }
+        },
+        "expand_slice_squeeze": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "acaa07e1f6a03c533c747af16399656b945c16cae684bf603b501420f51673b3"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "acaa07e1f6a03c533c747af16399656b945c16cae684bf603b501420f51673b3"
+          }
+        },
+        "gather_embedding": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "24423aba4457863c3e778e6b1da5c006109be8826e355559ee1bf05b438b3517"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "24423aba4457863c3e778e6b1da5c006109be8826e355559ee1bf05b438b3517"
+          }
+        },
+        "gelu_exact_layernorm_plain": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "0f30a605c6ce068ec658deb262908282ac6b4999e518c5149be36c54359a1bde"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "0f30a605c6ce068ec658deb262908282ac6b4999e518c5149be36c54359a1bde"
+          }
+        },
+        "ids_padding_embedding": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "a8dd544a1f1f3796ded7cbdeb79656db443fce998e937b66b5e5a99059210bfd"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "a8dd544a1f1f3796ded7cbdeb79656db443fce998e937b66b5e5a99059210bfd"
+          }
+        },
+        "interval_attention": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "a413ad1fb3320c5807606b0f7aad2c605b5e8f5ffa87b9f929bb89dc221c3a8b"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "a413ad1fb3320c5807606b0f7aad2c605b5e8f5ffa87b9f929bb89dc221c3a8b"
+          }
+        },
+        "maxpool_padded_overlapping": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "e483c358ae4e2fcde78224fb19265eb2f314396979dadfa3f5e332b43dc4f122"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "e483c358ae4e2fcde78224fb19265eb2f314396979dadfa3f5e332b43dc4f122"
+          }
+        },
+        "packed_int8": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "9c1accb0360afd3fbb6066f997d67885f640f8cef8bb5ef30542496c149a618c"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "9c1accb0360afd3fbb6066f997d67885f640f8cef8bb5ef30542496c149a618c"
+          }
+        },
+        "padded_normalization": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "08f1428b7776f1801959847a75b72840d191bd5cbcce03b70f742c13c6e275bd"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "08f1428b7776f1801959847a75b72840d191bd5cbcce03b70f742c13c6e275bd"
+          }
+        },
+        "range_positions": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "de69c0b700d29d4e56395d9651bc6435c0ddd305f6d52045ca61e4c772ddb21a"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "d0adbc1287beec1eb95ba7a7481d94299ad582feb402cb26e6119d13004bb609"
+          }
+        },
+        "reshape_to_rank4": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "1066870710ba6cacb4486565c5164e9eaa8a118f656a8012c6ef36af70c2086f"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "1066870710ba6cacb4486565c5164e9eaa8a118f656a8012c6ef36af70c2086f"
+          }
+        },
+        "residual_gelu_layernorm": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "ac2ae87383632715b6fa045b042882e468597c9c0d9f9fb4b2e85e2f2b73c9be"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "ac2ae87383632715b6fa045b042882e468597c9c0d9f9fb4b2e85e2f2b73c9be"
+          }
+        },
+        "standalone_activation": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "81380cca50d1611b41bbbd0f28ef7d919e5699f17aee8a867d464eb684f71bf5"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "81380cca50d1611b41bbbd0f28ef7d919e5699f17aee8a867d464eb684f71bf5"
+          }
+        },
+        "unsupported_asymmetric_pads": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "4264e54505eaeb46a2cdc83f8877adedeea64c2306cb214e16eb47fd3c7fc723"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "4264e54505eaeb46a2cdc83f8877adedeea64c2306cb214e16eb47fd3c7fc723"
+          }
+        },
+        "unsupported_average_pool": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "082cb844a8ae56f2cdf7e38d125a9c431b70f0026b20242f6a00934e472f487a"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "082cb844a8ae56f2cdf7e38d125a9c431b70f0026b20242f6a00934e472f487a"
+          }
+        },
+        "unsupported_concat": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "cd11f81bfee3be9039cb3d0194c7db15df31ad863421a70e4c130a60057f0bdb"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "cd11f81bfee3be9039cb3d0194c7db15df31ad863421a70e4c130a60057f0bdb"
+          }
+        },
+        "unsupported_conv_dilation": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "991548e37b0284bff493ee6592b5a73be584beb8fc4fe9e73400db99652b3d70"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "991548e37b0284bff493ee6592b5a73be584beb8fc4fe9e73400db99652b3d70"
+          }
+        },
+        "unsupported_conv_groups": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "9a93324276aa60b8dcb06835931280e53d5eea9b0aa1974fb8bd050004b50e22"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "9a93324276aa60b8dcb06835931280e53d5eea9b0aa1974fb8bd050004b50e22"
+          }
+        },
+        "unsupported_exp": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "a318c323915f711dec0fbbb645f7d795043a598777680a3d882d057131c9e267"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "a318c323915f711dec0fbbb645f7d795043a598777680a3d882d057131c9e267"
+          }
+        },
+        "unsupported_float64": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "cabcdcea2db2cc04f5d60f73079d8ce7138b98395c0483ef16ceda970aa75b57"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "cabcdcea2db2cc04f5d60f73079d8ce7138b98395c0483ef16ceda970aa75b57"
+          }
+        },
+        "unsupported_int64_add": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "e35edcb3b3f2649914e7f6db1c906898666fc3281aead119bf6680f2a3d82a9b"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "e35edcb3b3f2649914e7f6db1c906898666fc3281aead119bf6680f2a3d82a9b"
+          }
+        },
+        "unsupported_reduce_mean": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "b5eb24494975a1c3853ce38ff28af837c7dc973d6d200995e82358ef694321e0"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "b5eb24494975a1c3853ce38ff28af837c7dc973d6d200995e82358ef694321e0"
+          }
+        },
+        "unsupported_softmax_axis": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "e26ea28bf6e0ed450d480012b8921a50ba4413786c7b1e222e356946348b8516"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "e26ea28bf6e0ed450d480012b8921a50ba4413786c7b1e222e356946348b8516"
+          }
+        },
+        "where_padding_mask": {
+          "optimized": {
+            "accepted": true,
+            "source_sha256": "47a41c2429b7c8cb16164ea50858d1d0f2c7800195812d28228d72f5ce8d8c08"
+          },
+          "unoptimized": {
+            "accepted": true,
+            "source_sha256": "47a41c2429b7c8cb16164ea50858d1d0f2c7800195812d28228d72f5ce8d8c08"
+          }
+        }
+      },
+      "profile": {
+        "backend": "rust",
+        "dtypes": [
+          "float32",
+          "float64",
+          "int32",
+          "int64",
+          "bool"
+        ],
+        "external_storage_dtypes": [
+          "float32",
+          "float64",
+          "int4",
+          "uint4",
+          "int8",
+          "uint8"
+        ],
+        "g0_ir": {
+          "format_versions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "opset_versions": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "operations": [
+          {
+            "name": "Input"
+          },
+          {
+            "name": "Constant"
+          },
+          {
+            "name": "Add"
+          },
+          {
+            "name": "Sub"
+          },
+          {
+            "name": "Mul"
+          },
+          {
+            "name": "Div"
+          },
+          {
+            "name": "Neg"
+          },
+          {
+            "name": "Exp"
+          },
+          {
+            "name": "Sqrt"
+          },
+          {
+            "name": "GELU"
+          },
+          {
+            "name": "SiLU"
+          },
+          {
+            "name": "MatMul"
+          },
+          {
+            "name": "ReduceMean"
+          },
+          {
+            "name": "ReduceSum"
+          },
+          {
+            "name": "ReduceMax"
+          },
+          {
+            "name": "Concat"
+          },
+          {
+            "name": "Gather"
+          },
+          {
+            "name": "Slice"
+          },
+          {
+            "name": "Expand"
+          },
+          {
+            "name": "Squeeze"
+          },
+          {
+            "name": "Unsqueeze"
+          },
+          {
+            "name": "Pad"
+          },
+          {
+            "name": "Where"
+          },
+          {
+            "name": "Conv2D"
+          },
+          {
+            "name": "MaxPool2D"
+          },
+          {
+            "name": "AveragePool2D"
+          },
+          {
+            "name": "BatchNorm2D"
+          },
+          {
+            "name": "LayerNorm"
+          },
+          {
+            "name": "RMSNorm"
+          },
+          {
+            "name": "ReLU"
+          },
+          {
+            "name": "Sigmoid"
+          },
+          {
+            "name": "Tanh"
+          },
+          {
+            "name": "Softmax"
+          },
+          {
+            "name": "MaskedSoftmax"
+          },
+          {
+            "name": "Reshape"
+          },
+          {
+            "name": "Transpose"
+          },
+          {
+            "name": "Equal"
+          },
+          {
+            "name": "Less"
+          },
+          {
+            "name": "LessOrEqual"
+          },
+          {
+            "name": "Greater"
+          },
+          {
+            "name": "GreaterOrEqual"
+          },
+          {
+            "name": "Not"
+          },
+          {
+            "name": "And"
+          },
+          {
+            "name": "Or"
+          },
+          {
+            "name": "Cast"
+          },
+          {
+            "name": "Range"
+          },
+          {
+            "name": "Erf"
+          },
+          {
+            "name": "Log"
+          },
+          {
+            "name": "Abs"
+          },
+          {
+            "name": "Sin"
+          },
+          {
+            "name": "Cos"
+          },
+          {
+            "name": "Pow"
+          },
+          {
+            "name": "Min"
+          },
+          {
+            "name": "Max"
+          },
+          {
+            "name": "Clip"
+          },
+          {
+            "name": "ReduceMin"
+          },
+          {
+            "name": "ArgMax"
+          }
+        ],
+        "profile_version": 1,
+        "promoted_dtypes": [],
+        "requires_constant_data": true,
+        "supports_external_weights": true,
+        "supports_multiple_outputs": true,
+        "supports_quantization": true
+      }
+    },
+    "tensorflow": {
+      "cases": {
+        "any_row_reduce_max": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "attention_block": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "bounded_trig_extrema": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "cast_float_int64": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "conv_relu_pool_dense": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_stride2_no_activation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "conv_without_bias": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "delay_one": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "delay_three": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_linear": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_relu_softmax": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "dense_relu_softmax_bf16": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_tanh_linear_f16": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "dense_tanh_sigmoid": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "elementwise_sub_mul_div": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "equal_not_cast": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "expand_matmul_weights": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "expand_slice_squeeze": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "gather_embedding": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "gelu_exact_layernorm_plain": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "ids_padding_embedding": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "interval_attention": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "maxpool_padded_overlapping": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "packed_int8": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "padded_normalization": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "range_positions": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "reshape_to_rank4": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "residual_gelu_layernorm": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "standalone_activation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_asymmetric_pads": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_average_pool": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_concat": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_conv_dilation": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_conv_groups": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_exp": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_float64": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        },
+        "unsupported_int64_add": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_reduce_mean": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "unsupported_softmax_axis": {
+          "optimized": {
+            "accepted": true
+          },
+          "unoptimized": {
+            "accepted": true
+          }
+        },
+        "where_padding_mask": {
+          "optimized": {
+            "accepted": false
+          },
+          "unoptimized": {
+            "accepted": false
+          }
+        }
+      },
+      "profile": {
+        "backend": "TensorFlow",
+        "dtypes": [
+          "float32",
+          "int32",
+          "int64"
+        ],
+        "external_storage_dtypes": [
+          "float32"
+        ],
+        "g0_ir": {
+          "format_versions": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "opset_versions": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "operations": [
+          {
+            "name": "Input"
+          },
+          {
+            "name": "Constant"
+          },
+          {
+            "name": "MatMul",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Add"
+          },
+          {
+            "name": "Sub"
+          },
+          {
+            "name": "Mul"
+          },
+          {
+            "name": "Div",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Neg",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Exp",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Sqrt",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Log",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Erf",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Abs",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Sin",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Cos",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Pow",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Min",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Max",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Clip",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "ReLU",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Sigmoid",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Tanh",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "SiLU",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "GELU",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Softmax",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Reshape"
+          },
+          {
+            "name": "Transpose"
+          },
+          {
+            "name": "Expand"
+          },
+          {
+            "name": "Conv2D",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "MaxPool2D",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "AveragePool2D",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "BatchNorm2D",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "LayerNorm",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "RMSNorm",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "MaskedSoftmax",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "ReduceMean",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "ReduceSum",
+            "rules": [
+              "float_inputs"
+            ]
+          },
+          {
+            "name": "Gather"
+          }
+        ],
+        "profile_version": 1,
+        "promoted_dtypes": [],
+        "requires_constant_data": true,
+        "supports_external_weights": true,
+        "supports_multiple_outputs": true,
+        "supports_quantization": false
+      }
+    }
+  },
+  "examples": {
+    "crates/g0-ir/examples/external_backend.rs": "9867f4862503e510841d74a71f7a17f29a04c01c6f113f54e9e14249443551f4",
+    "crates/g0-ir/examples/mnist_pipeline.rs": "3d76133a79395e68a4a4cac512937bdd97396d7d428afd5153ca661e0ffe6548",
+    "crates/g0-ir/examples/simple_mlp.rs": "33ada5351ade96b624ce03179be0efb600f91d64b1ab39ed5c3f787edfdab743",
+    "crates/g0-ir/examples/simple_mlp_dot.rs": "8403360fd43e2b1521f084b3f2b944d76a8f37cd065d6e86f6462786d923b567"
+  },
+  "revision": "7d8cf1d66a6a353a96a60f988d2537125b842d98"
+}

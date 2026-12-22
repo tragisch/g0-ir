@@ -75,6 +75,7 @@ The table covers the public error enums in the G0-IR crate, including backend in
 | `Schema` | Unknown operation or dtype, report field error | [`json_reader_rejects_unknown_operation_and_dtype`](../../crates/g0-ir/tests/simple_graphs.rs) |
 | `UnsupportedVersion` | Unsupported document version | [`json_reader_rejects_unsupported_format_version`](../../crates/g0-ir/tests/simple_graphs.rs) |
 | `UnsupportedOpsetVersion` | Unsupported operation set version | [`json_format_and_opset_versions_are_independent`](../../crates/g0-ir/tests/simple_graphs.rs) |
+| `RuntimeModel` | Runtime envelope passed to a static JSON reader, require runtime-aware execution or specialization | [`runtime_cli_checks_specializes_runs_and_rejects_static_backend`](../../crates/g0-ir/tests/runtime_shapes.rs) |
 | `UnsupportedOperationForOpset` | Operation introduced later, report name and declared version | [`opset1_json_rejects_opset2_operation`](../../crates/g0-ir/tests/simple_graphs.rs) |
 
 ## Weight package creation and inspection (WeightPackageError)

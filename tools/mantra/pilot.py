@@ -547,15 +547,19 @@ def compare_baseline(rows):
         raise ValueError("\n".join(errors))
 
 
-def python_results(tests, enabled, directory):
+def python_results(tests, enabled, directory, *, onnx_enabled=False):
     results = {}
     for label in sorted({label for label, _ in tests if label.startswith("python:")}):
         names = {name for suite, name in tests if suite == label}
         start = datetime.now(timezone.utc).isoformat()
-        if enabled:
-            path = label.split(":", 1)[1]
+        path = label.split(":", 1)[1]
+        is_onnx = path.startswith("plugins/onnx/")
+        if enabled or (onnx_enabled and is_onnx):
             output = directory / (Path(path).name + ".json")
-            plugin = "pytorch" if path.startswith("plugins/pytorch/") else "tensorflow"
+            if is_onnx:
+                plugin = "onnx"
+            else:
+                plugin = "pytorch" if path.startswith("plugins/pytorch/") else "tensorflow"
             env = dict(os.environ, G0_IR_BIN=str(ROOT / "bazel-bin/crates/g0-ir/g0-ir"),
                        G0_IR_PLUGIN_BIN_DIRS=os.pathsep.join(
                            str(ROOT / "bazel-bin/plugins" / name) for name in ("pytorch", "tensorflow")
@@ -571,7 +575,8 @@ def python_results(tests, enabled, directory):
             if set(cases) != names:
                 raise ValueError(f"{label}: Python case mismatch: {set(cases) ^ names}")
         else:
-            cases = {name: dict(status="skipped", reason="Requires --local-backends") for name in names}
+            reason = "Requires --onnx or --local-backends" if is_onnx else "Requires --local-backends"
+            cases = {name: dict(status="skipped", reason=reason) for name in names}
         results[label] = dict(utc_date=start, cases=cases)
     return results
 
@@ -580,6 +585,8 @@ def release_results(native, enabled, published=False):
     results = {}
     start = datetime.now(timezone.utc).isoformat()
     for check, args in ((release.toolchains, ()), (release.inventory, (native,)),
+                        (release.static_examples_contract, ()), (release.static_profile_contract, ()),
+                        (release.static_allocation_evidence, ()),
                         (release.packaged_consumer, (OUTPUT / "candidate",)),
                         (release.published_consumer, (OUTPUT / "candidate",))):
         public = check is release.published_consumer
@@ -600,7 +607,7 @@ def release_results(native, enabled, published=False):
     return dict(utc_date=start, cases=results)
 
 
-def runtime_metadata(native, argv, release_enabled):
+def runtime_metadata(native, argv, release_enabled, *, onnx_enabled=False):
     def command(*args):
         return subprocess.check_output(args, cwd=ROOT, text=True).strip()
 
@@ -628,6 +635,12 @@ def runtime_metadata(native, argv, release_enabled):
             result[plugin] = json.loads(command(python, "-B", "-c",
                 "import json,sys,importlib.metadata as m; print(json.dumps(dict(python=sys.version, "
                 f"package={package!r}, version=m.version({package!r}))))"))
+    if onnx_enabled or native["local_backends"]:
+        python = ROOT / "plugins/onnx/.venv/bin/python"
+        result["onnx"] = json.loads(command(python, "-B", "-c",
+            "import json,sys,importlib.metadata as m; "
+            "print(json.dumps(dict(python=sys.version, packages={p:m.version(p) "
+            "for p in ('onnx','onnxruntime','numpy','torch')})))"))
     if native["nm_lib_ffi"]:
         archive = next((arg.split("=", 1)[1] for arg in argv if arg.startswith("--nm-lib-archive=")), None)
         if archive is None:
@@ -669,13 +682,14 @@ def main(argv=()):
         published = "--check-published" in argv
         check_release = published or "--check-release" in argv
         platform_only = "--platform-only" in argv
-        argv = [arg for arg in argv if arg not in ("--check-release", "--check-published", "--platform-only")]
+        onnx_enabled = "--onnx" in argv
+        argv = [arg for arg in argv if arg not in ("--check-release", "--check-published", "--platform-only", "--onnx")]
         if check_release and "--check-cargo" not in argv:
             argv.append("--check-cargo")
         native = run_tests(argv)
         validate_run(native)
         targets = dict(native["targets"], release=release_results(native, check_release, published))
-        targets.update(python_results(tests, native["local_backends"], Path(tmp)))
+        targets.update(python_results(tests, native["local_backends"], Path(tmp), onnx_enabled=onnx_enabled))
         runs = evidence(records, tests, targets, nm_lib_ffi=native["nm_lib_ffi"])
         print("Native test roles:", dict(classify_native(runs)))
         for row in rows.values():
@@ -688,7 +702,7 @@ def main(argv=()):
                     if shutil.which(tool) else "unavailable"
                     for tool in ("bazel", "rustc", "cargo")}
         host = {key: native[key] for key in ("revision", "platform", "arch", "local_backends", "nm_lib_ffi")}
-        host.update(runtime=runtime_metadata(native, argv, check_release),
+        host.update(runtime=runtime_metadata(native, argv, check_release, onnx_enabled=onnx_enabled),
                     versions=versions, environment=os.environ.get("G0_IR_EXECUTION_ENV", platform.platform()),
                     test_sha256=hashlib.sha256((OUTPUT / "test-runs.json").read_bytes()).hexdigest())
         if platform_only:

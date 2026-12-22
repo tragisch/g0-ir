@@ -5,12 +5,28 @@ use super::*;
 // links: DES-VAL-001
 // satisfies: REQ-VAL-006
 pub fn validate_graph(graph: &Graph) -> Result<(), ValidationError> {
+    validate_graph_and_order(graph).map(|_| ())
+}
+
+/// Validate a graph and retain the same schedule for immediate preparation.
+pub(crate) fn validate_graph_and_order(graph: &Graph) -> Result<Vec<NodeId>, ValidationError> {
     if !matches!(graph.opset_version, 1..=5) {
         return Err(ValidationError::UnsupportedOpsetVersion {
             version: graph.opset_version,
         });
     }
     let order = topological_order(graph)?;
+    validate_graph_in_order(graph, order.iter().copied())?;
+    Ok(order)
+}
+
+/// Validate descriptors and operations using an already validated immutable
+/// topology. Only runtime models can reuse this order across shape bindings.
+#[inline]
+pub(crate) fn validate_graph_in_order(
+    graph: &Graph,
+    order: impl IntoIterator<Item = NodeId>,
+) -> Result<(), ValidationError> {
     for value in &graph.values {
         crate::backends::memory::bytes(&value.tensor)
             .map_err(|_| ValidationError::TensorSizeOverflow { value: value.id })?;

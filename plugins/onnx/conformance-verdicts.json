@@ -1,0 +1,162 @@
+{
+  "dense_relu_softmax": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "dense_tanh_sigmoid": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "dense_linear": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "standalone_activation": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "conv_relu_pool_dense": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "conv_stride2_no_activation": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "maxpool_padded_overlapping": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "conv_without_bias": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "reshape_to_rank4": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "elementwise_sub_mul_div": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "residual_gelu_layernorm": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "gelu_exact_layernorm_plain": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "attention_block": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "dense_relu_softmax_bf16": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "dense_tanh_linear_f16": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "gather_embedding": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "where_padding_mask": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "equal_not_cast": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "cast_float_int64": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "any_row_reduce_max": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "expand_slice_squeeze": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "range_positions": {
+    "optimized": "accepted",
+    "unoptimized": "rejected"
+  },
+  "ids_padding_embedding": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "expand_matmul_weights": {
+    "optimized": "accepted",
+    "unoptimized": "rejected"
+  },
+  "unsupported_exp": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "unsupported_reduce_mean": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "unsupported_concat": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "unsupported_conv_groups": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "unsupported_conv_dilation": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "unsupported_asymmetric_pads": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "unsupported_int64_add": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "unsupported_softmax_axis": {
+    "optimized": "accepted",
+    "unoptimized": "accepted"
+  },
+  "unsupported_average_pool": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "unsupported_float64": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "delay_one": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "delay_three": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "packed_int8": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "padded_normalization": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "interval_attention": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  },
+  "bounded_trig_extrema": {
+    "optimized": "rejected",
+    "unoptimized": "rejected"
+  }
+}

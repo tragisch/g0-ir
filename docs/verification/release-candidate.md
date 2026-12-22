@@ -3,14 +3,19 @@
 Use the same clean Git revision on native macOS ARM64 and Linux x86-64.
 The [verification matrix](traceability.md) documents the standard
 requirement configuration. The release gate additionally requires the
-minimum compiler, optional runtimes, package and mutation evidence.
+minimum compiler, optional runtimes, package and mutation evidence. Requirements
+explicitly marked `Planned: true` remain in the matrix and outside the release
+scope until implementation is approved. Every other active requirement in scope
+must meet its acceptance criteria.
 
 ## Candidate checks
 
 Install the pinned tools and Rust 1.85.0 as described in
-[CONTRIBUTING](../../.github/CONTRIBUTING.md). On both native platforms run:
+[CONTRIBUTING](../../.github/CONTRIBUTING.md). On both native platforms provision the pinned ONNX environment and run:
 
 ```sh
+uv venv plugins/onnx/.venv --python 3.14.7
+uv pip install --python plugins/onnx/.venv/bin/python -r plugins/onnx/requirements-p0.txt
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace --all-targets
@@ -18,7 +23,7 @@ tools/testing/buildifier.sh check
 bazel run --lockfile_mode=error //tools/testing:unit_tests
 bazel run --lockfile_mode=error //tools/mantra:pilot -- --check-cargo
 diff -u docs/verification/traceability.md target/mantra/traceability.md
-bazel run --lockfile_mode=error //tools/mantra:pilot -- --check-release
+bazel run --lockfile_mode=error //tools/mantra:pilot -- --check-release --onnx
 bazel run --lockfile_mode=error //benchmarks:smoke
 ```
 
@@ -55,7 +60,7 @@ bazel run --lockfile_mode=error //tools/release:publication -- --candidate --nat
 
 Require matching revisions, sealed manifests, identical archive checksums,
 complete native and optional runtime acceptance and all mutations detected.
-Only REQ-REL-006 awaits publication. The output path must be new.
+Only REQ-REL-006 awaits publication within the release scope. The output path must be new.
 
 The archive contains the committed source and results. Open
 `G0-IR/target/verification/overview.md` after extraction.

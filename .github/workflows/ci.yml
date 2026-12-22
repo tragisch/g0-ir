@@ -89,6 +89,28 @@ jobs:
       - name: Run Cargo tests
         run: cargo test --locked --workspace --all-targets
 
+  onnx-conversions:
+    name: ONNX conversion (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.19"
+      - name: Install pinned ONNX test environment
+        run: |
+          uv venv plugins/onnx/.venv --python 3.14.7
+          uv pip install --python plugins/onnx/.venv/bin/python -r plugins/onnx/requirements-p0.txt
+      - name: Build G0-IR and test ONNX conversion
+        run: |
+          cargo build --locked -p g0-ir --bin g0-ir
+          G0_IR_CLI="$PWD/target/debug/g0-ir" plugins/onnx/.venv/bin/python tools/mantra/python_tests.py --onnx
+
   cargo-fmt:
     name: Cargo fmt
     runs-on: ubuntu-latest

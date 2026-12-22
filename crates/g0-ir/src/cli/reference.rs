@@ -1,5 +1,158 @@
 use super::*;
 
+pub(super) const SCAN_BUDGET: usize = 1_000_000;
+
+pub(super) fn scan_input_shapes(
+    model: &crate::ScanModel,
+    options: &Options,
+) -> Result<Vec<Vec<usize>>, String> {
+    if !options.dims.is_empty() || options.shapes.len() != 2 {
+        return Err("Scan requires one --shape per public input".into());
+    }
+    model
+        .inputs
+        .iter()
+        .map(|name| {
+            options
+                .shapes
+                .get(name)
+                .cloned()
+                .ok_or_else(|| format!("missing --shape for {name}"))
+        })
+        .collect()
+}
+
+pub(super) fn run_scan_executor(
+    model: crate::ScanModel,
+    options: &Options,
+) -> Result<String, String> {
+    let shapes = scan_input_shapes(&model, options)?;
+    model.check_shapes(&shapes, SCAN_BUDGET)?;
+    let supplied: std::collections::BTreeMap<_, _> = options.inputs.iter().cloned().collect();
+    if options.inputs.len() != 2 || supplied.len() != 2 {
+        return Err("Scan requires one --input per public input".into());
+    }
+    let inputs = model
+        .inputs
+        .iter()
+        .zip(shapes)
+        .map(|(name, shape)| {
+            let value = parse_tensor_input(
+                name,
+                &DType::Float32,
+                supplied
+                    .get(name)
+                    .ok_or_else(|| format!("missing --input for {name}"))?,
+            )?;
+            Ok(crate::RuntimeTensor {
+                dtype: DType::Float32,
+                shape,
+                value,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let names = model.outputs.clone();
+    let result = crate::ScanSession::new(model)?.execute(&inputs, SCAN_BUDGET)?;
+    Ok(format_runtime_outputs(names.iter(), result))
+}
+
+pub(super) fn runtime_input_shapes(
+    model: &crate::RuntimeGraph,
+    options: &Options,
+) -> Result<Vec<Vec<usize>>, String> {
+    if !options.dims.is_empty() {
+        return Err("runtime models bind invocation shapes with --shape, not --dim".into());
+    }
+    let mut supplied = options.shapes.clone();
+    let mut shapes = Vec::new();
+    for id in &model.graph.inputs {
+        let name = model.graph.values[id.0]
+            .name
+            .clone()
+            .unwrap_or_else(|| id.0.to_string());
+        shapes.push(
+            supplied
+                .remove(&name)
+                .ok_or_else(|| format!("missing --shape for runtime input `{name}`"))?,
+        );
+    }
+    if let Some(name) = supplied.keys().next() {
+        return Err(format!("unknown runtime input shape `{name}`"));
+    }
+    Ok(shapes)
+}
+
+pub(super) fn run_runtime_executor(
+    path: &str,
+    model: crate::RuntimeGraph,
+    options: &Options,
+) -> Result<String, String> {
+    let shapes = runtime_input_shapes(&model, options)?;
+    let mut supplied: std::collections::BTreeMap<_, _> = options.inputs.iter().cloned().collect();
+    if supplied.len() != options.inputs.len() {
+        return Err("duplicate runtime input".into());
+    }
+    let mut inputs = Vec::new();
+    for (id, shape) in model.graph.inputs.iter().zip(shapes) {
+        let v = &model.graph.values[id.0];
+        let name = v.name.clone().unwrap_or_else(|| id.0.to_string());
+        let raw = supplied
+            .remove(&name)
+            .ok_or_else(|| format!("missing --input for runtime input `{name}`"))?;
+        inputs.push(crate::RuntimeTensor {
+            dtype: v.tensor.dtype.clone(),
+            shape,
+            value: parse_tensor_input(&name, &v.tensor.dtype, &raw)?,
+        });
+    }
+    if let Some(name) = supplied.keys().next() {
+        return Err(format!("unknown runtime input `{name}`"));
+    }
+    let names: Vec<_> = model
+        .graph
+        .outputs
+        .iter()
+        .map(|id| {
+            model.graph.values[id.0]
+                .name
+                .clone()
+                .unwrap_or_else(|| format!("v{}", id.0))
+        })
+        .collect();
+    let directory = options.emit.weights_dir.clone().unwrap_or_else(|| {
+        Path::new(path)
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."))
+            .to_path_buf()
+    });
+    let mut session =
+        crate::RuntimeSession::with_resolver(model, FileWeightResolver::new(directory));
+    let result = session.execute(&inputs).map_err(|e| e.to_string())?;
+    Ok(format_runtime_outputs(names.iter(), result))
+}
+
+fn format_runtime_outputs<'a>(
+    names: impl Iterator<Item = &'a String>,
+    result: Vec<crate::RuntimeTensor>,
+) -> String {
+    let mut text = String::new();
+    for (name, output) in names.zip(result) {
+        let values = match output.value {
+            TensorValue::F32(v) => v.iter().map(ToString::to_string).collect::<Vec<_>>(),
+            TensorValue::F64(v) => v.iter().map(ToString::to_string).collect(),
+            TensorValue::I64(v) => v.iter().map(ToString::to_string).collect(),
+            TensorValue::Bool(v) => v.iter().map(ToString::to_string).collect(),
+        }
+        .join(", ");
+        text.push_str(&format!(
+            "{name} ({} {:?}): [{values}]\n",
+            output.dtype, output.shape
+        ));
+    }
+    text
+}
+
 // links: DES-CLI-002
 // satisfies: REQ-CLI-004
 // satisfies: REQ-CLI-005

@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import subprocess
 import unittest
@@ -11,6 +12,19 @@ from tools.release import release
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_paired_allocation_evidence_rejects_regressions_and_missing_workloads(self):
+        release.static_allocation_evidence()
+        path = release.ROOT / "benchmarks/results/scan-p3/macos-arm64-prepared-paired.json"
+        original = Path.read_text
+        data = json.loads(path.read_text())
+        data["cases"]["delay_three"][0]["candidate"]["allocations"] += 1
+        with patch.object(Path, "read_text", lambda p: json.dumps(data) if p == path else original(p)):
+            with self.assertRaisesRegex(ValueError, "unequal paired allocations"):
+                release.static_allocation_evidence()
+            del data["cases"]["delay_three"]
+            with self.assertRaisesRegex(ValueError, "incomplete paired allocation evidence"):
+                release.static_allocation_evidence()
+
     def test_archive_rejects_missing_and_unexpected_files(self):
         source, _ = release.CRATES["vex-format"]
         with tempfile.TemporaryDirectory() as tmp:

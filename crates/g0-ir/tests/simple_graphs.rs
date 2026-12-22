@@ -67,6 +67,7 @@ fn validates_serializes_and_visualizes_mlp_graph() {
 }
 
 // verifies: REQ-JSON-005
+// verifies: REQ-DYN-001
 #[test]
 fn json_upgrades_each_historical_layout_to_v4() {
     let (mlp, _) = mlp_graph();
@@ -640,6 +641,7 @@ options:
   --weights <dir>          resolve external .girw weights from <dir>
   --input <name>=<v1,...>  override graph input values for `g0-ir run`
   --dim <name>=<size>      bind a symbolic dimension of a graph template
+  --shape <name>=<d1,...>  bind a runtime input shape for run/check/json
   --out <path>             VeX output file or backend output directory
   --no-optimize            skip G0-IR's optimization passes
   -- <args>...             pass the remaining arguments to the backend

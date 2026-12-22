@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-G0-IR 0.5.0 is in preparation. Report vulnerabilities against the latest
+G0-IR 0.5.0 is published and 0.6.0 is in preparation. Report vulnerabilities against the latest
 development revision and include affected versions or commits where known.
 The project currently has no published release support schedule.
 

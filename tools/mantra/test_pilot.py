@@ -226,6 +226,18 @@ class PilotTests(unittest.TestCase):
                 pilot.python_results({(label, "test_run"): None}, True, self.root)
             run.assert_called_once()
 
+    def test_onnx_checks_can_run_without_other_local_backends(self):
+        onnx = "python:plugins/onnx/test_corpus.py"
+        other = "python:plugins/pytorch/test_models.py"
+        tests = {(onnx, "test_run"): None, (other, "test_run"): None}
+        (self.root / "test_corpus.py.json").write_text('{"test_run":{"status":"passed"}}')
+        with patch.object(pilot.subprocess, "run") as run:
+            results = pilot.python_results(tests, False, self.root, onnx_enabled=True)
+        run.assert_called_once()
+        self.assertIn("plugins/onnx/.venv/bin/python", str(run.call_args.args[0][0]))
+        self.assertEqual(results[onnx]["cases"]["test_run"]["status"], "passed")
+        self.assertEqual(results[other]["cases"]["test_run"]["status"], "skipped")
+
     def test_external_unit_test_shares_a_file_with_inline_traces(self):
         manifest = self.root / "tools/mantra/bindings.json"
         manifest.parent.mkdir(parents=True)
@@ -260,7 +272,10 @@ class PilotTests(unittest.TestCase):
 
     def test_release_checks_require_explicit_execution_and_complete_inventory(self):
         native = dict(cargo_cases=1, counts={"passed": 1})
-        with patch.object(pilot.release, "toolchains", lambda: None), \
+        with patch.object(pilot.release, "static_examples_contract", autospec=True, return_value=None), \
+                patch.object(pilot.release, "static_profile_contract", autospec=True, return_value=None), \
+                patch.object(pilot.release, "static_allocation_evidence", autospec=True, return_value=None), \
+                patch.object(pilot.release, "toolchains", lambda: None), \
                 patch.object(pilot.release, "packaged_consumer", lambda _: None):
             cases = pilot.release_results(native, False)["cases"]
             self.assertEqual({case["status"] for case in cases.values()}, {"skipped"})
@@ -279,7 +294,10 @@ class PilotTests(unittest.TestCase):
             calls.append("public")
             raise ValueError("unpublished")
 
-        with patch.object(pilot.release, "toolchains", lambda: None), \
+        with patch.object(pilot.release, "static_examples_contract", autospec=True, return_value=None), \
+                patch.object(pilot.release, "static_profile_contract", autospec=True, return_value=None), \
+                patch.object(pilot.release, "static_allocation_evidence", autospec=True, return_value=None), \
+                patch.object(pilot.release, "toolchains", lambda: None), \
                 patch.object(pilot.release, "inventory", lambda _: None), \
                 patch.object(pilot.release, "packaged_consumer", packaged_consumer), \
                 patch.object(pilot.release, "published_consumer", published_consumer):

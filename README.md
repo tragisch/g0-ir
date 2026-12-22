@@ -3,20 +3,21 @@
 G0-IR (Graph Zero – Intermediate Representation) is a shared computational
 graph IR for model exchange across frameworks and deployment targets.
 
-**One IR, many frontends and backends.** Import a model from PyTorch or TensorFlow,
+**One IR, many frontends and backends.** Import a model from PyTorch, TensorFlow or ONNX,
 build it in Rust or exchange it as JSON, then execute it or generate code for a
-compatible target. The core validates and optimizes static, typed tensor graphs
-and has no third-party Rust dependencies.
+compatible target. The core validates and optimizes typed tensor graphs, including
+runtime shapes and bounded Scan programs, and has no third-party Rust dependencies.
 
 The API is experimental, the JSON format and opsets are versioned, and
 breaking changes are recorded in the [CHANGELOG](docs/CHANGELOG.md).
 
 ## Release status
 
-| Component | Version | Publication status |
-| --- | --- | --- |
-| G0-IR | 0.5.0 | Current Version |
-| [vex-format](https://crates.io/crates/vex-format/0.1.0) | 0.1.0 | Published |
+| Component                                               | Version | Publication status |
+| ------------------------------------------------------- | ------- | ------------------ |
+| G0-IR                                                   | 0.6.0   | In preparation     |
+| [G0-IR](https://crates.io/crates/g0-ir/0.5.0)            | 0.5.0   | Published          |
+| [vex-format](https://crates.io/crates/vex-format/0.1.0) | 0.1.0   | Published          |
 
 See the [installation guide](docs/guides/installation.md) for available
 installation methods.
@@ -30,6 +31,7 @@ flowchart LR
         F2[PyTorch import]
         F3[JSON / custom]
         F4[TensorFlow import]
+        F5[ONNX import]
     end
 
     subgraph Core["G0-IR Core"]
@@ -43,13 +45,14 @@ flowchart LR
         B3[pytorch]
         B4[nm_lib]
         B5[tensorflow]
+        B6[ONNX export]
     end
 
     W[(.girw weights)] -.-> V
 
-    F1 & F2 & F3 & F4 --> V
+    F1 & F2 & F3 & F4 & F5 --> V
     V --> B1
-    P --> R & B2 & B3 & B4 & B5
+    P --> R & B2 & B3 & B4 & B5 & B6
 ```
 
 ## Quickstart
