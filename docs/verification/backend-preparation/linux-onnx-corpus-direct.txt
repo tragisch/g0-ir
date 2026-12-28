@@ -1,0 +1,3 @@
+Verified 9 models, 16 input cases and 2 invalid inputs
+Rejected four invalid external-data cases
+Recorded inventory identical: True

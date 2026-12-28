@@ -10,7 +10,7 @@ implementation and test evidence.
 - Normative contracts define supported behavior in the specifications and API.
 - Derived requirements turn those contracts into observable acceptance criteria.
 - Informative material includes examples, benchmark results and test reports.
-- Planned features are tracked as [dynamic computation](dynamic-computation.md), [complementary roadmap](roadmap.md) and [ONNX interchange](onnx-interchange.md) requirements. These records have `Planned: true` and no implementation or acceptance evidence.
+- Individual records marked `Planned: true` identify open work. The [release roadmap](../roadmap.md) distinguishes delivered subsets and proposed extensions.
 
 ## Domains and public behavior
 
@@ -42,9 +42,10 @@ The goal column lists suffixes of [product goals](product.md).
 | [XFW](conversion.md) | 005 | PyTorch and TensorFlow conversion through G0-IR |
 | [BLD](release.md) | 009 | Bazel pin, registered Rust, generated Rust compiler, native tests, Cargo inventory, isolated optional SDKs and tools |
 | [REL](release.md) | 009 | Stable API surface, package contents, minimum compiler and approved first-party crates |
-| [DYN](dynamic-computation.md) | 001, 002, 005, 006 | P0 static compatibility, runtime shapes and forward Scan, plus planned structured control flow, state, RNG, training and graph dynamics |
+| [PREP](preparation.md) | 002, 006 | Planned concrete runtime preparation, cache reuse and recovery |
+| [DYN](dynamic-computation.md) | 001, 002, 005, 006 | Static protection, runtime shapes and bounded Scan. Further control flow, state, RNG and training remain planned |
 | [ROAD](roadmap.md) | 001, 002, 005, 006 | Planned complementary profiles, numerical operations, quantized kernels, streaming and GPU compute |
-| [ONNX](onnx-interchange.md) | 002, 003, 005 | Planned ONNX import/export, profiles, dynamic shapes and structured control flow |
+| [ONNX](onnx-interchange.md) | 002, 003, 005 | ONNX import/export, runtime shapes and forward Scan. Further control flow remains planned |
 | [DOT](exports.md) | 005 | Directed graph, typed edges and output markers |
 | [VEX](exports.md) | 003, 005 | Editable VeX v2 document, layer placement and metadata |
 

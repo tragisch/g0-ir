@@ -1,0 +1,1471 @@
+{
+  "arch": "x86_64",
+  "cargo_cases": 412,
+  "counts": {
+    "passed": 382,
+    "skipped": 31
+  },
+  "errors": [],
+  "local_backends": false,
+  "nm_lib_ffi": false,
+  "platform": "Linux",
+  "revision": "ed157b15b2d42d6c5d1bf5030ec34d9cf3aefaa0",
+  "targets": {
+    "//crates/g0-ir:backend_contract_test": {
+      "cases": {
+        "builtin_backends_have_distinct_valid_names": {
+          "status": "passed"
+        },
+        "builtin_capabilities_accept_everything_the_backend_emits": {
+          "status": "passed"
+        },
+        "capabilities_round_trip_through_their_profile_json": {
+          "status": "passed"
+        },
+        "check_reports_each_capability_in_a_fixed_order": {
+          "status": "passed"
+        },
+        "custom_backends_join_the_cli": {
+          "status": "passed"
+        },
+        "file_output_checks_every_path_before_writing": {
+          "status": "passed"
+        },
+        "malformed_profiles_reject_invalid_contract_fields": {
+          "status": "passed"
+        },
+        "no_optimize_reaches_the_builtin_backend": {
+          "status": "passed"
+        },
+        "prepare_returns_optimized_graph_for_matching_capabilities": {
+          "status": "passed"
+        },
+        "profiles_without_the_newer_keys_keep_their_old_meaning": {
+          "status": "passed"
+        },
+        "serve_with_answers_the_plugin_protocol": {
+          "status": "passed"
+        },
+        "the_trait_and_the_free_functions_emit_the_same_code": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:06.683Z"
+    },
+    "//crates/g0-ir:backend_optimization_test": {
+      "cases": {
+        "backend_lowering_folds_constant_ops_before_lowering": {
+          "status": "passed"
+        },
+        "backends_remove_dead_and_identity_operations_before_lowering": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:57.222Z"
+    },
+    "//crates/g0-ir:conformance_corpus_test": {
+      "cases": {
+        "conformance_helper_reads_the_corpus_and_the_reference_meets_it": {
+          "status": "passed"
+        },
+        "contract_abs": {
+          "status": "passed"
+        },
+        "contract_add": {
+          "status": "passed"
+        },
+        "contract_argmax": {
+          "status": "passed"
+        },
+        "contract_average_pool2d": {
+          "status": "passed"
+        },
+        "contract_batch_norm2d": {
+          "status": "passed"
+        },
+        "contract_cast": {
+          "status": "passed"
+        },
+        "contract_clip": {
+          "status": "passed"
+        },
+        "contract_concat": {
+          "status": "passed"
+        },
+        "contract_constant": {
+          "status": "passed"
+        },
+        "contract_conv2d": {
+          "status": "passed"
+        },
+        "contract_cos": {
+          "status": "passed"
+        },
+        "contract_div": {
+          "status": "passed"
+        },
+        "contract_equal": {
+          "status": "passed"
+        },
+        "contract_erf": {
+          "status": "passed"
+        },
+        "contract_exp": {
+          "status": "passed"
+        },
+        "contract_expand": {
+          "status": "passed"
+        },
+        "contract_gather": {
+          "status": "passed"
+        },
+        "contract_gelu": {
+          "status": "passed"
+        },
+        "contract_greater": {
+          "status": "passed"
+        },
+        "contract_greater_or_equal": {
+          "status": "passed"
+        },
+        "contract_input": {
+          "status": "passed"
+        },
+        "contract_layer_norm": {
+          "status": "passed"
+        },
+        "contract_less": {
+          "status": "passed"
+        },
+        "contract_less_or_equal": {
+          "status": "passed"
+        },
+        "contract_log": {
+          "status": "passed"
+        },
+        "contract_logical_and": {
+          "status": "passed"
+        },
+        "contract_logical_not": {
+          "status": "passed"
+        },
+        "contract_logical_or": {
+          "status": "passed"
+        },
+        "contract_masked_softmax": {
+          "status": "passed"
+        },
+        "contract_matmul": {
+          "status": "passed"
+        },
+        "contract_max": {
+          "status": "passed"
+        },
+        "contract_max_pool2d": {
+          "status": "passed"
+        },
+        "contract_min": {
+          "status": "passed"
+        },
+        "contract_mul": {
+          "status": "passed"
+        },
+        "contract_neg": {
+          "status": "passed"
+        },
+        "contract_pad": {
+          "status": "passed"
+        },
+        "contract_pow": {
+          "status": "passed"
+        },
+        "contract_range": {
+          "status": "passed"
+        },
+        "contract_reduce_max": {
+          "status": "passed"
+        },
+        "contract_reduce_mean": {
+          "status": "passed"
+        },
+        "contract_reduce_min": {
+          "status": "passed"
+        },
+        "contract_reduce_sum": {
+          "status": "passed"
+        },
+        "contract_relu": {
+          "status": "passed"
+        },
+        "contract_reshape": {
+          "status": "passed"
+        },
+        "contract_rms_norm": {
+          "status": "passed"
+        },
+        "contract_sigmoid": {
+          "status": "passed"
+        },
+        "contract_silu": {
+          "status": "passed"
+        },
+        "contract_sin": {
+          "status": "passed"
+        },
+        "contract_slice": {
+          "status": "passed"
+        },
+        "contract_softmax": {
+          "status": "passed"
+        },
+        "contract_sqrt": {
+          "status": "passed"
+        },
+        "contract_squeeze": {
+          "status": "passed"
+        },
+        "contract_sub": {
+          "status": "passed"
+        },
+        "contract_tanh": {
+          "status": "passed"
+        },
+        "contract_transpose": {
+          "status": "passed"
+        },
+        "contract_unsqueeze": {
+          "status": "passed"
+        },
+        "contract_where_select": {
+          "status": "passed"
+        },
+        "corpus_matches_the_committed_files": {
+          "status": "passed"
+        },
+        "emission_distinguishes_backend_limits_from_invalid_rejections": {
+          "status": "passed"
+        },
+        "generated_rust_runs_every_accepted_case": {
+          "status": "passed"
+        },
+        "older_opsets_keep_their_semantics_in_each_later_version": {
+          "status": "passed"
+        },
+        "operation_contracts_roundtrip_and_cover_fixture_attributes": {
+          "status": "passed"
+        },
+        "optimization_preserves_typed_corpus_outputs": {
+          "status": "passed"
+        },
+        "rust_backend_meets_the_conformance_contract": {
+          "status": "passed"
+        },
+        "static_graph_and_plan_match_dynamic_p0_baseline": {
+          "status": "passed"
+        },
+        "typed_comparison_detects_numeric_and_structural_mismatches": {
+          "status": "passed"
+        },
+        "typed_manifest_must_match_graph_and_payload": {
+          "status": "passed"
+        },
+        "ulp_distance_counts_representable_steps": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:06.930Z"
+    },
+    "//crates/g0-ir:execution_plan_test": {
+      "cases": {
+        "can_accept_a_custom_capability_profile": {
+          "status": "passed"
+        },
+        "capabilities_reject_unsupported_runtime_operations": {
+          "status": "passed"
+        },
+        "memory_plan_breaks_capacity_ties_by_slot_id": {
+          "status": "passed"
+        },
+        "memory_plan_checks_constant_and_temporary_sums": {
+          "status": "passed"
+        },
+        "memory_plan_checks_state_depth_and_sum": {
+          "status": "passed"
+        },
+        "memory_plan_counts_promoted_widths": {
+          "status": "passed"
+        },
+        "memory_plan_keeps_equal_sized_different_dtypes_apart": {
+          "status": "passed"
+        },
+        "memory_plan_rejects_tensor_size_overflow": {
+          "status": "passed"
+        },
+        "memory_plan_reuses_only_disjoint_lifetimes_and_preserves_outputs": {
+          "status": "passed"
+        },
+        "memory_plan_selects_the_smallest_sufficient_slot": {
+          "status": "passed"
+        },
+        "optimization_can_remove_an_unsupported_constant_operation": {
+          "status": "passed"
+        },
+        "prepare_returns_an_optimized_execution_plan": {
+          "status": "passed"
+        },
+        "profile_accepts_conv2d_with_and_without_bias_but_not_dilated": {
+          "status": "passed"
+        },
+        "profile_rules_distinguish_axes_output_rank_and_input_roles": {
+          "status": "passed"
+        },
+        "rejects_quantization_and_external_weights_without_capabilities": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:53.896Z"
+    },
+    "//crates/g0-ir:external_plugins_test": {
+      "cases": {
+        "a_failing_or_missing_backend_fails_g0_ir": {
+          "status": "passed"
+        },
+        "an_external_backend_gets_the_checked_optimized_graph_on_stdin": {
+          "status": "passed"
+        },
+        "an_external_frontend_is_canonicalized_and_validated": {
+          "status": "passed"
+        },
+        "cli_commands_separate_results_and_diagnostics": {
+          "status": "passed"
+        },
+        "cli_preserves_quantized_references_supported_by_the_plugin": {
+          "status": "passed"
+        },
+        "cli_resolves_packages_before_backend_handoff": {
+          "status": "passed"
+        },
+        "cli_specializes_and_runs_typed_inputs": {
+          "status": "passed"
+        },
+        "g0_ir_rejects_a_graph_before_running_a_backend_that_cannot_take_it": {
+          "status": "passed"
+        },
+        "the_example_backend_runs_as_a_plugin": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:09.983Z"
+    },
+    "//crates/g0-ir:external_weights_backends_test": {
+      "cases": {
+        "backends_reject_external_weights_without_a_resolver": {
+          "status": "passed"
+        },
+        "cli_resolves_external_weights_with_the_weights_option": {
+          "status": "passed"
+        },
+        "quantized_weights_with_a_wrong_package_size_are_reported": {
+          "status": "passed"
+        },
+        "resolver_errors_and_unsupported_storage_are_reported": {
+          "status": "passed"
+        },
+        "rust_backend_embeds_large_external_weights_and_matches_the_executor": {
+          "status": "passed"
+        },
+        "rust_backend_embeds_quantized_weights_packed_and_matches_the_executor": {
+          "status": "passed"
+        },
+        "rust_backend_inlines_small_external_weights": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:16.332Z"
+    },
+    "//crates/g0-ir:float64_test": {
+      "cases": {
+        "casts_convert_between_float32_float64_and_integers": {
+          "status": "passed"
+        },
+        "constant_folding_produces_float64_data": {
+          "status": "passed"
+        },
+        "data_movement_comparisons_and_range_work_on_float64": {
+          "status": "passed"
+        },
+        "dilated_groups_and_padded_pooling_match_hand_computed_windows": {
+          "status": "passed"
+        },
+        "erf_f64_matches_reference_values": {
+          "status": "passed"
+        },
+        "float64_constants_round_trip_through_json_exactly": {
+          "status": "passed"
+        },
+        "float64_keeps_precision_float32_loses": {
+          "status": "passed"
+        },
+        "float64_spec_fixture_is_canonical": {
+          "status": "passed"
+        },
+        "float64_weights_load_from_a_package_in_the_executor_and_the_rust_backend": {
+          "status": "passed"
+        },
+        "generated_rust_matches_the_executor_bit_for_bit": {
+          "status": "passed"
+        },
+        "generic_kernels_keep_float32_results_and_run_in_float64": {
+          "status": "passed"
+        },
+        "normalization_uses_channel_statistics_and_population_moments": {
+          "status": "passed"
+        },
+        "reference_executor_runs_float64_arithmetic": {
+          "status": "passed"
+        },
+        "shifted_logits_preserve_odds_except_in_fully_masked_lanes": {
+          "status": "passed"
+        },
+        "validation_keeps_float64_data_and_dtype_together": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:54.022Z"
+    },
+    "//crates/g0-ir:g0_ir_lib_test": {
+      "cases": {
+        "emitters::rust::standalone::matrix_product_handles_tail_rows_and_columns": {
+          "status": "passed"
+        },
+        "halfprec::tests::bf16_round_trips_every_pattern": {
+          "status": "passed"
+        },
+        "halfprec::tests::bf16_rounds_to_nearest_even": {
+          "status": "passed"
+        },
+        "halfprec::tests::f16_known_values": {
+          "status": "passed"
+        },
+        "halfprec::tests::f16_round_trips_every_pattern": {
+          "status": "passed"
+        },
+        "numerical_tests::convolution_serial_and_parallel_match_scalar_bits": {
+          "status": "passed"
+        },
+        "runtime::executor::tests::static_invocations_reuse_schedule_without_dynamic_shape_events": {
+          "status": "passed"
+        },
+        "xxh64::tests::matches_published_vectors": {
+          "status": "passed"
+        },
+        "xxh64::tests::matches_reference_implementation_for_patterned_input": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:53.501Z"
+    },
+    "//crates/g0-ir:generated_execution_mlp_test": {
+      "cases": {
+        "generated_execution_mlp_matches_golden_values": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:11.643Z"
+    },
+    "//crates/g0-ir:half_precision_executor_test": {
+      "cases": {
+        "bfloat16_differs_from_float32_where_rounding_matters": {
+          "status": "passed"
+        },
+        "bfloat16_graph_rounds_after_every_operation": {
+          "status": "passed"
+        },
+        "cast_between_float32_and_bfloat16_rounds": {
+          "status": "passed"
+        },
+        "float16_graph_rounds_after_every_operation": {
+          "status": "passed"
+        },
+        "half_ulp_is_lost_on_entry_and_after_each_addition": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:10.328Z"
+    },
+    "//crates/g0-ir:layout_and_fusion_test": {
+      "cases": {
+        "layout_chains_move_across_row_wise_operations": {
+          "status": "passed"
+        },
+        "layout_propagation_can_be_disabled_and_reaches_a_fixed_point": {
+          "status": "passed"
+        },
+        "masked_softmax_fusion_is_opt_in_and_keeps_results": {
+          "status": "passed"
+        },
+        "masked_softmax_requires_the_exact_pattern": {
+          "status": "passed"
+        },
+        "masked_softmax_round_trips_through_json_and_validates_its_mask": {
+          "status": "passed"
+        },
+        "reshapes_that_do_not_factor_into_axes_stay_correct": {
+          "status": "passed"
+        },
+        "rust_backend_emits_masked_softmax_and_other_backends_keep_the_pattern": {
+          "status": "passed"
+        },
+        "slices_of_unrelated_axes_and_unit_dimensions_stay_correct": {
+          "status": "passed"
+        },
+        "view_chains_collapse_to_one_copy_per_consumer": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:55.825Z"
+    },
+    "//crates/g0-ir:opset2_executor_test": {
+      "cases": {
+        "concat_and_pad_reject_shape_overflow_in_builders_and_edited_graphs": {
+          "status": "passed"
+        },
+        "executes_batched_matmul_with_broadcast_batch": {
+          "status": "passed"
+        },
+        "executes_conv2d_with_bias_and_groups": {
+          "status": "passed"
+        },
+        "executes_gather_with_typed_integer_indices": {
+          "status": "passed"
+        },
+        "executes_normalizations": {
+          "status": "passed"
+        },
+        "executes_pooling_with_padding_modes": {
+          "status": "passed"
+        },
+        "executes_shape_operations": {
+          "status": "passed"
+        },
+        "executes_softmax_on_a_leading_axis": {
+          "status": "passed"
+        },
+        "executes_where_with_encoded_boolean_condition": {
+          "status": "passed"
+        },
+        "moves_and_computes_integer_and_boolean_tensors": {
+          "status": "passed"
+        },
+        "optimizer_folds_opset2_constant_subgraphs_with_executor_numerics": {
+          "status": "passed"
+        },
+        "output_channels_must_split_evenly_between_groups": {
+          "status": "passed"
+        },
+        "oversized_windows_fail_before_shape_subtraction": {
+          "status": "passed"
+        },
+        "rejects_float_arithmetic_on_integer_values": {
+          "status": "passed"
+        },
+        "reverse_slice_handles_the_minimum_signed_step": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:56.024Z"
+    },
+    "//crates/g0-ir:opset3_test": {
+      "cases": {
+        "cast_converts_between_float_integer_and_bool": {
+          "status": "passed"
+        },
+        "comparisons_and_logical_operations_produce_bool": {
+          "status": "passed"
+        },
+        "conv2d_fast_path_rounds_like_the_plain_loop": {
+          "status": "passed"
+        },
+        "convolution_preserves_small_terms_across_tiles_and_channel_chunks": {
+          "status": "passed"
+        },
+        "convolution_starts_with_bias_before_adding_rounded_products": {
+          "status": "passed"
+        },
+        "double_products_retain_the_low_bit": {
+          "status": "passed"
+        },
+        "erf_log_and_exact_gelu_match_reference_values": {
+          "status": "passed"
+        },
+        "erf_stays_within_its_error_bound_over_the_whole_range": {
+          "status": "passed"
+        },
+        "integer_arithmetic_wraps_at_the_logical_width": {
+          "status": "passed"
+        },
+        "integer_comparisons_build_a_causal_mask": {
+          "status": "passed"
+        },
+        "integer_range_preserves_exact_attributes_and_lengths": {
+          "status": "passed"
+        },
+        "opset3_operations_require_opset3_and_round_trip_through_json": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:11.829Z"
+    },
+    "//crates/g0-ir:opset5_test": {
+      "cases": {
+        "binary_operations_broadcast_and_propagate_nan": {
+          "status": "passed"
+        },
+        "clip_bounds_are_optional_and_checked": {
+          "status": "passed"
+        },
+        "opset5_graphs_round_trip_through_json": {
+          "status": "passed"
+        },
+        "opset5_needs_a_reader_that_knows_it": {
+          "status": "passed"
+        },
+        "opset5_operations_raise_the_opset_and_are_named": {
+          "status": "passed"
+        },
+        "reduce_min_and_argmax": {
+          "status": "passed"
+        },
+        "unary_operations_match_std": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:21.130Z"
+    },
+    "//crates/g0-ir:optimizer_test": {
+      "cases": {
+        "a_graph_of_constants_collapses_to_one_node": {
+          "status": "passed"
+        },
+        "disabled_passes_rebuild_the_graph_unchanged": {
+          "status": "passed"
+        },
+        "does_not_fold_external_or_non_finite_results": {
+          "status": "passed"
+        },
+        "each_pass_can_be_enabled_on_its_own": {
+          "status": "passed"
+        },
+        "folding_preserves_numeric_boundaries_and_duplicate_outputs": {
+          "status": "passed"
+        },
+        "folds_constant_subgraphs_and_preserves_execution": {
+          "status": "passed"
+        },
+        "folds_every_supported_operation_without_changing_results": {
+          "status": "passed"
+        },
+        "keeps_operations_that_only_enlarge_their_input": {
+          "status": "passed"
+        },
+        "matmul_elides_only_redundant_batch_expansion": {
+          "status": "passed"
+        },
+        "merges_transpose_chains_and_drops_cancelling_pairs": {
+          "status": "passed"
+        },
+        "optimization_does_not_mutate_its_input_and_is_idempotent": {
+          "status": "passed"
+        },
+        "rebuilding_preserves_ports_and_state_after_compaction": {
+          "status": "passed"
+        },
+        "removes_dead_nodes_and_identity_shape_operations": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:55.949Z"
+    },
+    "//crates/g0-ir:runtime_executor_test": {
+      "cases": {
+        "casts_handle_nonfinite_values_and_signed_zero": {
+          "status": "passed"
+        },
+        "cli_run_executes_graph_with_custom_inputs": {
+          "status": "passed"
+        },
+        "construction_rejects_non_executable_graphs": {
+          "status": "passed"
+        },
+        "empty_reductions_distinguish_sum_from_undefined_results": {
+          "status": "passed"
+        },
+        "executes_identity_conv2d": {
+          "status": "passed"
+        },
+        "executes_linearly_quantized_int8_uint8_int4_uint4_weights": {
+          "status": "passed"
+        },
+        "executes_multi_output_graphs_and_emits_valid_rust": {
+          "status": "passed"
+        },
+        "executes_named_and_positional_inputs_with_broadcasting": {
+          "status": "passed"
+        },
+        "executes_opset1_mlp_against_golden_values": {
+          "status": "passed"
+        },
+        "executes_opset2_elementwise_operations": {
+          "status": "passed"
+        },
+        "executes_opset2_reductions_with_and_without_keepdims": {
+          "status": "passed"
+        },
+        "executes_opset2_unary_activations": {
+          "status": "passed"
+        },
+        "executes_transpose_and_reshape_without_changing_element_order_contract": {
+          "status": "passed"
+        },
+        "extrema_reductions_skip_nan": {
+          "status": "passed"
+        },
+        "inline_constant_data_remains_owned_by_the_graph": {
+          "status": "passed"
+        },
+        "last_use_keeps_branches_and_duplicate_outputs_alive": {
+          "status": "passed"
+        },
+        "reports_input_binding_errors": {
+          "status": "passed"
+        },
+        "resolves_external_float32_constants_at_execution_time": {
+          "status": "passed"
+        },
+        "typed_bindings_preserve_inputs_and_output_positions": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:11.578Z"
+    },
+    "//crates/g0-ir:runtime_shapes_test": {
+      "cases": {
+        "decoding_returns_explicit_growing_cache": {
+          "status": "passed"
+        },
+        "dynamic_shape_operations_infer_and_validate_concrete_shapes": {
+          "status": "passed"
+        },
+        "failed_scan_iteration_does_not_commit_carry_and_can_retry": {
+          "status": "passed"
+        },
+        "failed_specialization_preserves_full_cache": {
+          "status": "passed"
+        },
+        "fixed_zero_unknown_and_symbol_constraints_are_distinct": {
+          "status": "passed"
+        },
+        "imported_attention_reuses_session_and_matches_onnx_runtime": {
+          "status": "passed"
+        },
+        "padded_batches_and_explicit_cache_decode_match_static_execution": {
+          "status": "passed"
+        },
+        "plan_retention_is_bounded_across_one_thousand_invocations": {
+          "status": "passed"
+        },
+        "rejected_binding_preserves_full_cache_and_eviction_order": {
+          "status": "passed"
+        },
+        "repeated_variable_attention_matches_independent_static_models": {
+          "status": "passed"
+        },
+        "runtime_cache_uses_all_ports_and_evicts_least_recently_used": {
+          "status": "passed"
+        },
+        "runtime_cli_checks_specializes_runs_and_rejects_static_backend": {
+          "status": "passed"
+        },
+        "runtime_preparation_and_execution_failures_have_distinct_cache_effects": {
+          "status": "passed"
+        },
+        "runtime_reshape_infers_extent_and_rejects_zero_ambiguity": {
+          "status": "passed"
+        },
+        "scan_rejects_mismatched_carry_signature": {
+          "status": "passed"
+        },
+        "scan_reuses_prepared_cell_with_explicit_carry_and_budget": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:56.100Z"
+    },
+    "//crates/g0-ir:rust_emitter_opset2_test": {
+      "cases": {
+        "emission_schedules_dependencies_before_consumers": {
+          "status": "passed"
+        },
+        "emits_batched_matmul_and_softmax_on_any_axis": {
+          "status": "passed"
+        },
+        "emits_cnn_operations": {
+          "status": "passed"
+        },
+        "emits_elementwise_and_reduction_operations": {
+          "status": "passed"
+        },
+        "emits_gather_with_integer_indices": {
+          "status": "passed"
+        },
+        "emits_integer_arithmetic_and_integer_outputs": {
+          "status": "passed"
+        },
+        "emits_normalization_operations": {
+          "status": "passed"
+        },
+        "emits_shape_operations": {
+          "status": "passed"
+        },
+        "emits_where_and_typed_movement": {
+          "status": "passed"
+        },
+        "generated_bindings_cannot_shadow_helpers_or_contain_invalid_unicode": {
+          "status": "passed"
+        },
+        "generated_bindings_keep_distinct_values_and_owned_tuple_outputs": {
+          "status": "passed"
+        },
+        "generated_matmul_serial_and_parallel_match_scalar_bits": {
+          "status": "passed"
+        },
+        "keyword_value_names_become_valid_identifiers": {
+          "status": "passed"
+        },
+        "matmul_widens_rounded_products_for_plain_batched_and_packed_weights": {
+          "status": "passed"
+        },
+        "opset1_graphs_do_not_embed_the_kernels": {
+          "status": "passed"
+        },
+        "rust_emission_rejects_overflow_before_optimization": {
+          "status": "passed"
+        },
+        "rust_profile_rejects_float_arithmetic_on_integers": {
+          "status": "passed"
+        },
+        "single_row_products_pack_only_private_full_panels": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:59.099Z"
+    },
+    "//crates/g0-ir:simple_graphs_test": {
+      "cases": {
+        "canonical_names_escapes_and_metadata": {
+          "status": "passed"
+        },
+        "canonical_numeric_forms_and_range_checks": {
+          "status": "passed"
+        },
+        "cli_check_reports_graph_context_for_validation_errors": {
+          "status": "passed"
+        },
+        "cli_commands_check_dot_and_canonicalize_fixture_json": {
+          "status": "passed"
+        },
+        "cli_help_is_stable": {
+          "status": "passed"
+        },
+        "cli_reports_json_parse_and_schema_errors_with_command_and_path_context": {
+          "status": "passed"
+        },
+        "executable_checks_follow_structural_validation": {
+          "status": "passed"
+        },
+        "executable_f32_graph_roundtrips_generates_and_runs_against_golden_values": {
+          "status": "passed"
+        },
+        "executable_rust_and_coreai_profiles_support_all_opset1_operations": {
+          "status": "passed"
+        },
+        "executable_rust_reuses_temporary_values_for_general_broadcast_addition": {
+          "status": "passed"
+        },
+        "external_weight_package_roundtrips_and_resolves": {
+          "status": "passed"
+        },
+        "external_weights_require_matching_shape_size_and_storage_dtype": {
+          "status": "passed"
+        },
+        "fixture_invalid_matmul_shape_reports_graph_context": {
+          "status": "passed"
+        },
+        "json_format_and_opset_versions_are_independent": {
+          "status": "passed"
+        },
+        "json_reader_accepts_legacy_json_without_format_version": {
+          "status": "passed"
+        },
+        "json_reader_decodes_unicode_surrogate_pairs": {
+          "status": "passed"
+        },
+        "json_reader_rejects_duplicate_members": {
+          "status": "passed"
+        },
+        "json_reader_rejects_malformed_json_fixture": {
+          "status": "passed"
+        },
+        "json_reader_rejects_schema_shape_mismatches_and_missing_required_fields": {
+          "status": "passed"
+        },
+        "json_reader_rejects_unknown_node_references": {
+          "status": "passed"
+        },
+        "json_reader_rejects_unknown_operation_and_dtype": {
+          "status": "passed"
+        },
+        "json_reader_rejects_unknown_value_references": {
+          "status": "passed"
+        },
+        "json_reader_rejects_unsupported_format_version": {
+          "status": "passed"
+        },
+        "json_reader_upgrades_legacy_quantization_to_a_v3_legacy_value": {
+          "status": "passed"
+        },
+        "json_roundtrip_preserves_integral_float_attributes": {
+          "status": "passed"
+        },
+        "json_upgrades_each_historical_layout_to_v4": {
+          "status": "passed"
+        },
+        "json_v4_roundtrips_structured_quantization": {
+          "status": "passed"
+        },
+        "opset1_json_rejects_opset2_operation": {
+          "status": "passed"
+        },
+        "opset2_builders_reject_empty_reduction_axes_and_mismatched_matmul_dtypes": {
+          "status": "passed"
+        },
+        "opset2_builders_validate_and_roundtrip_static_contracts": {
+          "status": "passed"
+        },
+        "opset2_cnn_and_norm_builders_validate_static_shapes": {
+          "status": "passed"
+        },
+        "overflowing_tensor_shapes_fail_without_wrapping": {
+          "status": "passed"
+        },
+        "shape_errors_preserve_operands_and_graph_context": {
+          "status": "passed"
+        },
+        "softmax_builder_preserves_an_explicit_axis": {
+          "status": "passed"
+        },
+        "typed_inline_constants_round_trip_through_json": {
+          "status": "passed"
+        },
+        "validates_serializes_and_visualizes_mlp_graph": {
+          "status": "passed"
+        },
+        "validation_rejects_invalid_matmul_output_shape": {
+          "status": "passed"
+        },
+        "validation_rejects_invalid_reshape_element_count": {
+          "status": "passed"
+        },
+        "validation_rejects_invalid_structured_quantization_parameters": {
+          "status": "passed"
+        },
+        "validation_rejects_invalid_transpose_perm": {
+          "status": "passed"
+        },
+        "validation_rejects_reshape_missing_or_invalid_shape_attribute": {
+          "status": "passed"
+        },
+        "validation_rejects_softmax_axis_out_of_range": {
+          "status": "passed"
+        },
+        "version_2_requires_data_fields_and_validates_constant_payload_lengths": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:56.232Z"
+    },
+    "//crates/g0-ir:spec_conformance_test": {
+      "cases": {
+        "builder_preserves_ports_identity_and_typed_annotations": {
+          "status": "passed"
+        },
+        "canonical_root_order_matches_document_table": {
+          "status": "passed"
+        },
+        "edited_graph_checks_references_ownership_and_cycles": {
+          "status": "passed"
+        },
+        "external_descriptor_is_checked_without_io": {
+          "status": "passed"
+        },
+        "inline_payloads_match_their_constant": {
+          "status": "passed"
+        },
+        "logical_names_and_static_element_counts": {
+          "status": "passed"
+        },
+        "parse_failures_are_not_json": {
+          "status": "passed"
+        },
+        "reader_accepts_state_after_nodes_and_restores_canonical_bytes": {
+          "status": "passed"
+        },
+        "schema_failures_are_json_but_not_g0_ir_documents": {
+          "status": "passed"
+        },
+        "state_depth_fixture_is_a_delay_line": {
+          "status": "passed"
+        },
+        "structural_failures_identify_the_bad_node": {
+          "status": "passed"
+        },
+        "templates_specialize_to_valid_concrete_documents": {
+          "status": "passed"
+        },
+        "the_capability_schema_matches_the_implementation": {
+          "status": "passed"
+        },
+        "the_json_schema_matches_the_implementation": {
+          "status": "passed"
+        },
+        "unknown_builder_input_leaves_graph_unchanged": {
+          "status": "passed"
+        },
+        "unknown_members_are_dropped_without_losing_metadata": {
+          "status": "passed"
+        },
+        "valid_documents_validate_and_are_canonical": {
+          "status": "passed"
+        },
+        "validation_failures_read_but_do_not_validate": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:16.212Z"
+    },
+    "//crates/g0-ir:state_test": {
+      "cases": {
+        "a_state_of_another_depth_is_rejected": {
+          "status": "passed"
+        },
+        "builder_records_depth_and_rejects_zero": {
+          "status": "passed"
+        },
+        "builder_records_positions_and_step_signature": {
+          "status": "passed"
+        },
+        "delayed_state_fields_do_not_collide_with_user_bindings": {
+          "status": "passed"
+        },
+        "executor_delays_state_by_depth_steps": {
+          "status": "passed"
+        },
+        "executor_steps_feed_state_back": {
+          "status": "passed"
+        },
+        "generated_rust_delay_line_matches_the_executor_bitwise": {
+          "status": "passed"
+        },
+        "generated_rust_has_state_struct_and_step_function": {
+          "status": "passed"
+        },
+        "json_round_trips_state_and_omits_it_when_empty": {
+          "status": "passed"
+        },
+        "json_writes_depth_only_above_one_and_rejects_zero": {
+          "status": "passed"
+        },
+        "mixed_delays_in_generated_rust": {
+          "status": "passed"
+        },
+        "mixed_delays_keep_independent_histories_across_retry": {
+          "status": "passed"
+        },
+        "optimized_memory_sums_mixed_delays": {
+          "status": "passed"
+        },
+        "state_only_graph_steps_and_compiles": {
+          "status": "passed"
+        },
+        "step_errors_leave_state_unchanged": {
+          "status": "passed"
+        },
+        "validation_rejects_depth_zero": {
+          "status": "passed"
+        },
+        "validation_rejects_malformed_pairs": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:10.377Z"
+    },
+    "//crates/g0-ir:symbolic_dimensions_test": {
+      "cases": {
+        "cli_binds_dimensions_with_dim": {
+          "status": "passed"
+        },
+        "declared_dimensions_lists_the_template_symbols": {
+          "status": "passed"
+        },
+        "dimension_expressions_combine_names_and_integers": {
+          "status": "passed"
+        },
+        "dimension_names_must_be_identifiers_and_unique": {
+          "status": "passed"
+        },
+        "specialization_binds_shapes_and_attributes": {
+          "status": "passed"
+        },
+        "specialized_graph_is_an_ordinary_concrete_document": {
+          "status": "passed"
+        },
+        "symbols_bind_inline_int64_constant_values": {
+          "status": "passed"
+        },
+        "template_version_and_checked_arithmetic": {
+          "status": "passed"
+        },
+        "unbound_and_undeclared_dimensions_are_rejected": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:09.922Z"
+    },
+    "//crates/g0-ir:vex_format_contract_test": {
+      "cases": {
+        "tests::layout_matches_the_native_vex_writer": {
+          "status": "passed"
+        },
+        "tests::rejects_invalid_text_endpoints_and_geometry": {
+          "status": "passed"
+        },
+        "tests::v2_header_points_past_the_complete_layout": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:11.693Z"
+    },
+    "//crates/g0-ir:visualization_test": {
+      "cases": {
+        "vex_cli_writes_binary_only_after_validation": {
+          "status": "passed"
+        },
+        "vex_export_preserves_parallel_inputs_and_escapes_dot": {
+          "status": "passed"
+        },
+        "visualization_keeps_repeated_ports_and_output_identity": {
+          "status": "passed"
+        },
+        "visualization_needs_no_weight_package": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:11.759Z"
+    },
+    "//crates/g0-ir:weight_package_checksum_test": {
+      "cases": {
+        "blobs_are_aligned_and_resolve_to_their_bytes": {
+          "status": "passed"
+        },
+        "corrupted_blob_is_rejected": {
+          "status": "passed"
+        },
+        "corrupted_index_is_rejected": {
+          "status": "passed"
+        },
+        "empty_packages_and_odd_packed_entries_roundtrip": {
+          "status": "passed"
+        },
+        "package_overlap_detection_preserves_unsorted_entries_and_boundaries": {
+          "status": "passed"
+        },
+        "reference_package_matches_committed_fixture": {
+          "status": "passed"
+        },
+        "rejects_truncated_packages_and_invalid_fields": {
+          "status": "passed"
+        },
+        "resolver_requires_a_matching_file_and_entry": {
+          "status": "passed"
+        },
+        "version_1_packages_remain_readable": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:06.534Z"
+    },
+    "//plugins/coreai:coreai_conformance_test": {
+      "cases": {
+        "coreai_meets_the_conformance_contract_on_the_capability_side": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:10.237Z"
+    },
+    "//plugins/coreai:coreai_opset2_e2e_test": {
+      "cases": {
+        "accepted_corpus_runs_in_core_ai": {
+          "reason": "Core AI environment unavailable",
+          "status": "skipped"
+        },
+        "core_ai_reshapes_boolean_masks": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_a_causal_mask_built_from_range": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_batched_matmul_and_softmax_on_any_axis": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_cnn_operations": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_comparisons_logical_operations_and_casts": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_elementwise_and_reduction_operations": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_erf_log_and_exact_gelu": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_gather_with_integer_indices_on_any_axis": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_normalization_operations": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_padded_max_pooling": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_shape_operations": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        },
+        "core_ai_runs_where_with_boolean_masks": {
+          "reason": "plugins/coreai/.venv is not available",
+          "status": "skipped"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:10.176Z"
+    },
+    "//plugins/coreai:coreai_unit_test": {
+      "cases": {
+        "coreai_backend_emits_complete_authoring_code_for_execution_mlp": {
+          "status": "passed"
+        },
+        "coreai_backend_rejects_quantized_graphs_until_packed_weights_exist": {
+          "status": "passed"
+        },
+        "coreai_capabilities_roundtrip_and_match_free_functions": {
+          "status": "passed"
+        },
+        "coreai_emits_safe_identifiers_and_python_strings": {
+          "status": "passed"
+        },
+        "coreai_optimizes_and_inlines_external_weights": {
+          "status": "passed"
+        },
+        "coreai_preserves_large_integer_range_and_rejects_int64_gather": {
+          "status": "passed"
+        },
+        "coreai_rejects_operations_outside_its_profile": {
+          "status": "passed"
+        },
+        "coreai_rejects_unsupported_input_types_and_state": {
+          "status": "passed"
+        },
+        "coreai_supports_opset1_and_softmax_axis": {
+          "status": "passed"
+        },
+        "no_optimize_emits_the_graph_as_given": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:23.130Z"
+    },
+    "//plugins/nm_lib:plugin_test": {
+      "cases": {
+        "committed_nm_lib_profile_matches_conformance_corpus_split": {
+          "status": "passed"
+        },
+        "committed_nm_lib_profile_matches_the_one_nm_lib_publishes": {
+          "reason": "nm_lib profile unavailable at /home/uwe/.cache/bazel/_bazel_uwe/50ada6c5633b3aa999064730a2e78518/sandbox/processwrapper-sandbox/63/execroot/_main/plugins/nm_lib/../../../../../C/03_Projects/14_NN/app/nm_lib/tests/fixtures/nm_lib.profile.json",
+          "status": "skipped"
+        },
+        "nm_lib_profile_admits_only_supported_operations": {
+          "status": "passed"
+        },
+        "nm_lib_profile_roundtrips_and_prepares_graphs": {
+          "status": "passed"
+        },
+        "nm_lib_rejects_multiple_outputs_and_state": {
+          "status": "passed"
+        },
+        "no_optimize_hands_nm_lib_the_graph_as_given": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:59.021Z"
+    },
+    "//plugins/pytorch:pytorch_backend_test": {
+      "cases": {
+        "arbitrary_graph_and_value_names_produce_valid_python": {
+          "status": "passed"
+        },
+        "comparisons_logic_casts_and_masks": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "conformance_corpus_runs_in_pytorch": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "convolution_pooling_and_normalization": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "elementwise_and_reductions": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "embeddings_with_negative_indices": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "emits_safe_names_and_exact_integer_ranges": {
+          "status": "passed"
+        },
+        "float64_graphs_run_in_double_precision": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "import_builtin_and_symbolic_script": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "layout_operations": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "modules_train_their_weights": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "opset5_operations": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        },
+        "pytorch_rejects_only_packed_weights": {
+          "status": "passed"
+        },
+        "quantized_graphs_are_rejected": {
+          "status": "passed"
+        },
+        "rejects_state_and_unsupported_operation_dtypes": {
+          "status": "passed"
+        },
+        "text_encoder_round_trips_to_pytorch": {
+          "reason": "plugins/pytorch/.venv is not available",
+          "status": "skipped"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:16:21.004Z"
+    },
+    "//plugins/tensorflow:tensorflow_backend_test": {
+      "cases": {
+        "corpus_matches_rust_and_manifest": {
+          "reason": "plugins/tensorflow/.venv is not available",
+          "status": "skipped"
+        },
+        "elementwise_broadcast_and_multiple_outputs_match_rust": {
+          "reason": "plugins/tensorflow/.venv is not available",
+          "status": "skipped"
+        },
+        "external_dense_weights_match_rust_and_train": {
+          "reason": "plugins/tensorflow/.venv is not available",
+          "status": "skipped"
+        },
+        "external_weights_are_checked_before_emission": {
+          "status": "passed"
+        },
+        "gather_and_reductions_match_rust": {
+          "reason": "plugins/tensorflow/.venv is not available",
+          "status": "skipped"
+        },
+        "grouped_convolution_and_normalization_match_rust": {
+          "reason": "plugins/tensorflow/.venv is not available",
+          "status": "skipped"
+        },
+        "incomplete_or_duplicate_inputs_are_rejected": {
+          "status": "passed"
+        },
+        "invalid_groups_and_pool_options_are_rejected_before_execution": {
+          "status": "passed"
+        },
+        "pooling_padding_and_fully_masked_attention_match_rust": {
+          "reason": "plugins/tensorflow/.venv is not available",
+          "status": "skipped"
+        },
+        "stateful_graphs_are_rejected": {
+          "status": "passed"
+        },
+        "tensorflow_profile_matches_the_emitter": {
+          "status": "passed"
+        }
+      },
+      "status": "PASSED",
+      "utc_date": "2026-12-22T14:15:57.298Z"
+    }
+  }
+}

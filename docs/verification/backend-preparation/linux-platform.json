@@ -1,0 +1,23 @@
+{
+  "arch": "x86_64",
+  "dirty": true,
+  "environment": "Linux-6.14.0-37-generic-x86_64-with-glibc2.41",
+  "local_backends": false,
+  "nm_lib_ffi": false,
+  "platform": "Linux",
+  "revision": "ed157b15b2d42d6c5d1bf5030ec34d9cf3aefaa0",
+  "runtime": {
+    "bazel": "bazel 9.3.3",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "execution": "Linux; host translation unspecified",
+    "host": "Linux-6.14.0-37-generic-x86_64-with-glibc2.41",
+    "python": "3.13.9",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1"
+  },
+  "test_sha256": "d65f032e57c0c66e920bddc9bdf3b14b03abdf568075ddac63f4f5cdd22e18f4",
+  "versions": {
+    "bazel": "9.3.3",
+    "cargo": "1.99.1",
+    "rustc": "1.99.1"
+  }
+}

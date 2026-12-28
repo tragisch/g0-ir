@@ -1,0 +1,23 @@
+   Compiling g0-ir v0.5.0 (/home/uwe/g0-prep-linux-ed157b1/checkout/crates/g0-ir)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.55s
+     Running tests/runtime_shapes.rs (target/debug/deps/runtime_shapes-09fdee117e78c9a1)
+
+running 16 tests
+test failed_scan_iteration_does_not_commit_carry_and_can_retry ... ok
+test decoding_returns_explicit_growing_cache ... ok
+test fixed_zero_unknown_and_symbol_constraints_are_distinct ... ok
+test dynamic_shape_operations_infer_and_validate_concrete_shapes ... ok
+test failed_specialization_preserves_full_cache ... ok
+test imported_attention_reuses_session_and_matches_onnx_runtime ... ok
+test padded_batches_and_explicit_cache_decode_match_static_execution ... ok
+test rejected_binding_preserves_full_cache_and_eviction_order ... ok
+test repeated_variable_attention_matches_independent_static_models ... ok
+test runtime_preparation_and_execution_failures_have_distinct_cache_effects ... ok
+test runtime_cli_checks_specializes_runs_and_rejects_static_backend ... ok
+test runtime_cache_uses_all_ports_and_evicts_least_recently_used ... ok
+test runtime_reshape_infers_extent_and_rejects_zero_ambiguity ... ok
+test scan_rejects_mismatched_carry_signature ... ok
+test scan_reuses_prepared_cell_with_explicit_carry_and_budget ... ok
+test plan_retention_is_bounded_across_one_thousand_invocations ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

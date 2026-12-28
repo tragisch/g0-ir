@@ -1,0 +1,348 @@
+Starting local Bazel server (9.3.3) and connecting to it...
+[32mINFO: [0mOptions provided by the client:
+  Inherited 'common' options: --isatty=0 --terminal_columns=80
+[32mINFO: [0mReading rc options for 'test' from /home/uwe/g0-prep-linux-ed157b1/checkout/.bazelrc:
+  Inherited 'common' options: --enable_bzlmod --color=yes --curses=yes
+[32mINFO: [0mReading rc options for 'test' from /home/uwe/g0-prep-linux-ed157b1/checkout/.bazelrc:
+  Inherited 'build' options: --announce_rc --verbose_failures --jobs=2 --@rules_rust//rust/settings:extra_exec_rustc_flag=-Clink-arg=-fuse-ld=bfd --@rules_rust//rust/settings:extra_rustc_flag=-Clink-arg=-fuse-ld=bfd
+[32mINFO: [0mReading rc options for 'test' from /home/uwe/g0-prep-linux-ed157b1/checkout/.bazelrc:
+  'test' options: --test_output=errors
+[32mComputing main repo mapping:[0m
+
+[1A[K[32mComputing main repo mapping:[0m
+    Fetching ..._features+//private:extensions.bzl%version_extension; starting
+
+[1A[K
+[1A[K[32mComputing main repo mapping:[0m
+
+[1A[K[32mLoading:[0m
+
+[1A[K[32mLoading:[0m 1 packages loaded
+
+[1A[K[32mAnalyzing:[0m 4 targets (2 packages loaded)
+
+[1A[K[32mAnalyzing:[0m 4 targets (2 packages loaded)
+
+[1A[K[32mAnalyzing:[0m 4 targets (6 packages loaded)
+
+[1A[K[32mAnalyzing:[0m 4 targets (6 packages loaded, 6 targets configured)
+
+[1A[K[32mAnalyzing:[0m 4 targets (6 packages loaded, 6 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (8 packages loaded, 8 targets configured)
+    currently loading: @@bazel_tools//tools/cpp
+
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (9 packages loaded, 8 targets configured)
+    currently loading: @@bazel_tools//tools/cpp ... (2 packages)
+
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (10 packages loaded, 9 targets configured)
+    currently loading: @@rules_swift++non_module_deps+build_bazel_rules_swift_\
+local_config// ... (2 packages)
+
+
+[1A[K
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (12 packages loaded, 9 targets configured)
+    currently loading: @@rules_kotlin+//kotlin/internal
+    Fetching ...@@rules_python+//python/extensions:python.bzl%python; starting
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (16 packages loaded, 9 targets configured)
+    currently loading: @@rules_kotlin+//kotlin/internal
+    Fetching ...@@rules_python+//python/extensions:python.bzl%python; starting
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (19 packages loaded, 9 targets configured)
+    currently loading: @@rules_kotlin+//kotlin/internal ... (2 packages)
+    Fetching ...@@rules_python+//python/extensions:python.bzl%python; starting
+    Fetching ...le extension @@rules_rust+//rust:extensions.bzl%rust; starting
+
+[1A[K
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (22 packages loaded, 9 targets configured)
+    currently loading: @@rules_python++python+pythons_hub// ... (2 packages)
+    Fetching ...le extension @@rules_rust+//rust:extensions.bzl%rust; starting
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (28 packages loaded, 9 targets configured)
+    currently loading: @@rules_java++toolchains+remotejdk25_macos_aarch64_tool\
+chain_config_repo// ... (2 packages)
+
+
+[1A[K
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (50 packages loaded, 9 targets configured)
+    currently loading: @@rules_rust++rust+rust_toolchains// ... (2 packages)
+
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (68 packages loaded, 17 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (69 packages loaded, 23 targets configured)
+    currently loading: @@rules_shell+//shell ... (2 packages)
+
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (75 packages loaded, 45 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (79 packages loaded, 100 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (84 packages loaded, 151 targets configured)
+    currently loading: @@protobuf+// ... (2 packages)
+
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (86 packages loaded, 252 targets configured)
+    currently loading: @@rules_swift+//toolchains
+
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (88 packages loaded, 504 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (89 packages loaded, 653 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (95 packages loaded, 1009 targets configured)
+    currently loading: @@+http_archive+vex_format//
+    Fetching ...y @@rules_cc++cc_configure_extension+local_config_cc; starting
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (99 packages loaded, 1170 targets configured)
+    currently loading: @@package_metadata+//licenses/spdx
+    Fetching ...y @@rules_cc++cc_configure_extension+local_config_cc; starting
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (100 packages loaded, 1864 targets configured)
+    Fetching ...y @@rules_cc++cc_configure_extension+local_config_cc; starting
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (103 packages loaded, 1913 targets configured)
+    Fetching ...y @@rules_cc++cc_configure_extension+local_config_cc; starting
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (103 packages loaded, 1913 targets configured)
+    currently loading: @@rules_cc++cc_configure_extension+local_config_cc//
+
+
+[1A[K
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (110 packages loaded, 1960 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (113 packages loaded, 1992 targets configured)
+
+
+[1A[K
+[1A[K[32mINFO: [0mAnalyzed 4 targets (113 packages loaded, 1996 targets configured).
+[32m[4 / 95][0m @rules_rust//util/process_wrapper:process_wrapper; 0s local
+
+[1A[K[32m[28 / 191][0m [Prepa] ...//:rust_toolchain
+
+[1A[K[32m[92 / 191][0m [Prepa] ...//:rust_toolchain
+
+[1A[K[32m[138 / 191][0m [Prepa] ...//:rust_toolchain
+
+[1A[K[32m[164 / 196][0m //crates/g0-ir:conformance_corpus_test; 0s local
+
+[1A[K[32m[177 / 196][0m checking cached actions
+
+[1A[K[32m[181 / 196][0m checking cached actions
+
+[1A[K[32m[183 / 196][0m ...//:tinyjson; 0s processwrapper-sandbox
+
+[1A[K[32m[184 / 196][0m [Prepa] @rules_rust//util/process_wrapper:process_wrapper
+
+[1A[K[32m[184 / 196][0m .../process_wrapper:process_wrapper; 0s processwrapper-sandbox
+
+[1A[K[32m[184 / 196][0m .../process_wrapper:process_wrapper; 1s processwrapper-sandbox
+
+[1A[K[32m[184 / 196][0m .../process_wrapper:process_wrapper; 2s processwrapper-sandbox
+
+[1A[K[32m[186 / 196][0m Compiling Rust rlib vex_format (1 file); 0s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 0s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 1s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 2s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 3s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 4s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 5s processwrapper-sandbox
+
+[1A[K[32m[188 / 196][0m [Prepa] Compiling Rust bin conformance_corpus_test (2 files)
+
+[1A[K[32m[188 / 196][0m 2 actions running
+    //crates/g0-ir:conformance_corpus_test; 0s processwrapper-sandbox
+    //crates/g0-ir:backend_contract_test; 0s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[188 / 196][0m 2 actions running
+    //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+    //crates/g0-ir:backend_contract_test; 1s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[189 / 196][0m 2 actions, 1 running
+    //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+    [Prepa] runfiles for //crates/g0-ir:backend_contract_test
+
+[1A[K
+[1A[K
+[1A[K[32m[190 / 197][0m 2 actions running
+    //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+    Compiling Rust bin execution_plan_test (1 file); 0s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[191 / 197][0m 2 actions, 1 running
+    Compiling Rust bin execution_plan_test (1 file); 1s processwrapper-sandbox
+    [Prepa] runfiles for //crates/g0-ir:conformance_corpus_test
+
+[1A[K
+[1A[K
+[1A[K[32m[195 / 199][0m 1 / 4 tests;[0m 2 actions running[0m; last test: [32m...:execution_plan_test[0m
+    Compiling Rust bin runtime_shapes_test (1 file); 0s processwrapper-sandbox
+    Testing //crates/g0-ir:conformance_corpus_test; 0s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[196 / 199][0m 1 / 4 tests;[0m 2 actions, 1 running[0m; last test: [32m...ecution_plan_test[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+    [Prepa] runfiles for //crates/g0-ir:runtime_shapes_test
+
+[1A[K
+[1A[K
+[1A[K[32m[197 / 200][0m 2 / 4 tests;[0m 2 actions running[0m; last test: [32m...ackend_contract_test[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+    Testing //crates/g0-ir:backend_contract_test; 0s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 2s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 3s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 4s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 5s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 6s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 7s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 8s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 9s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 10s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 11s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 12s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 13s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 14s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 15s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 16s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 17s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 18s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 4 / 4 tests;[0m  1 action[0m; last test: [32m...0-ir:conformance_corpus_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 18s processwrapper-sandbox
+
+[1A[K
+[1A[K[32mINFO: [0mFound 4 test targets...
+[32m[200 / 200][0m 4 / 4 tests;[0m no actions running[0m; last test: [32m...ormance_corpus_test[0m
+
+[1A[K[32mINFO: [0mElapsed time: 44.372s, Critical Path: 30.17s
+[32m[200 / 200][0m 4 / 4 tests;[0m no actions running[0m; last test: [32m...ormance_corpus_test[0m
+
+[1A[K[32mINFO: [0m200 processes: 188 internal, 16 processwrapper-sandbox.
+[32m[200 / 200][0m 4 / 4 tests;[0m no actions running[0m; last test: [32m...ormance_corpus_test[0m
+
+[1A[K[32mINFO: [0mBuild completed successfully, 200 total actions
+//crates/g0-ir:backend_contract_test                                     [0m[32mPASSED[0m in 0.2s
+//crates/g0-ir:conformance_corpus_test                                   [0m[32mPASSED[0m in 18.4s
+//crates/g0-ir:execution_plan_test                                       [0m[32mPASSED[0m in 0.0s
+//crates/g0-ir:runtime_shapes_test                                       [0m[32mPASSED[0m in 0.1s
+
+Executed 4 out of 4 tests: 4 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+[0m

@@ -129,6 +129,7 @@ fn repeated_variable_attention_matches_independent_static_models() {
 }
 
 // verifies: REQ-ONNX-007
+// verifies: REQ-PREP-001
 #[test]
 fn imported_attention_reuses_session_and_matches_onnx_runtime() {
     let model = RuntimeGraph::from_json(include_str!("fixtures/runtime-attention.json")).unwrap();
@@ -376,6 +377,7 @@ fn fixed_zero_unknown_and_symbol_constraints_are_distinct() {
 
 // verifies: REQ-DYN-006
 // verifies: REQ-ONNX-007
+// verifies: REQ-PREP-002
 #[test]
 fn plan_retention_is_bounded_across_one_thousand_invocations() {
     let model = identity_model(r#"["B",4]"#, r#"{"B":{}}"#);
@@ -392,6 +394,209 @@ fn plan_retention_is_bounded_across_one_thousand_invocations() {
     let input = floats(&[7, 4], 1);
     session.execute(&[input]).unwrap();
     assert_eq!(session.prepared_plan_count(), 1000);
+}
+
+// verifies: REQ-PREP-002
+#[test]
+fn runtime_cache_uses_all_ports_and_evicts_least_recently_used() {
+    let mut session = RuntimeSession::new(attention_model());
+    let run = |session: &mut RuntimeSession, s| {
+        let inputs = attention_inputs(1, 2, s);
+        assert_eq!(
+            session.execute(&inputs).unwrap(),
+            static_result(attention(1, 2, s), &inputs)
+        );
+    };
+    for s in 1..=8 {
+        run(&mut session, s);
+    }
+    run(&mut session, 1);
+    run(&mut session, 9);
+    assert_eq!(
+        (session.cached_plans(), session.prepared_plan_count()),
+        (8, 9)
+    );
+    run(&mut session, 1);
+    assert_eq!(session.prepared_plan_count(), 9);
+    run(&mut session, 2);
+    assert_eq!(
+        (session.cached_plans(), session.prepared_plan_count()),
+        (8, 10)
+    );
+    let mut other = RuntimeSession::new(attention_model());
+    assert_eq!((other.cached_plans(), other.prepared_plan_count()), (0, 0));
+    run(&mut other, 2);
+    assert_eq!(other.prepared_plan_count(), 1);
+}
+
+// verifies: REQ-PREP-003
+#[test]
+fn rejected_binding_preserves_full_cache_and_eviction_order() {
+    let mut session = RuntimeSession::new(attention_model());
+    for s in 1..=8 {
+        session.execute(&attention_inputs(1, 2, s)).unwrap();
+    }
+    let mut bad = attention_inputs(1, 2, 1);
+    bad[2] = tensor(&[1, 1, 2], TensorValue::Bool(vec![true; 2]));
+    assert!(session
+        .execute(&bad)
+        .unwrap_err()
+        .to_string()
+        .contains("conflicting"));
+    assert_eq!(
+        (session.cached_plans(), session.prepared_plan_count()),
+        (8, 8)
+    );
+    session.execute(&attention_inputs(1, 2, 9)).unwrap();
+    session.execute(&attention_inputs(1, 2, 2)).unwrap();
+    assert_eq!(session.prepared_plan_count(), 9);
+    let inputs = attention_inputs(1, 2, 1);
+    assert_eq!(
+        session.execute(&inputs).unwrap(),
+        static_result(attention(1, 2, 1), &inputs)
+    );
+    assert_eq!(
+        (session.cached_plans(), session.prepared_plan_count()),
+        (8, 10)
+    );
+}
+
+// verifies: REQ-PREP-003
+#[test]
+fn failed_specialization_preserves_full_cache() {
+    let model = RuntimeGraph::from_json(&document(
+        &attention(1, 2, 3),
+        r#"{"B":{},"Q":{},"S":{}}"#,
+        &[
+            ("Q", r#"["B","Q",4]"#),
+            ("V", r#"["B","S",4]"#),
+            ("mask", r#"["B",1,null]"#),
+            ("keys", r#"[null,4,null]"#),
+            ("scores", r#"[null,null,null]"#),
+            ("masked", r#"[null,null,null]"#),
+            ("probs", r#"[null,null,null]"#),
+            ("output", r#"["B","Q",4]"#),
+        ],
+    ))
+    .unwrap();
+    let mut session = RuntimeSession::new(model);
+    for s in 1..=8 {
+        session.execute(&attention_inputs(1, 2, s)).unwrap();
+    }
+    let mut bad = attention_inputs(1, 2, 3);
+    bad[2] = tensor(&[1, 1, 5], TensorValue::Bool(vec![true; 5]));
+    assert!(session
+        .execute(&bad)
+        .unwrap_err()
+        .to_string()
+        .contains("cannot broadcast"));
+    assert_eq!(
+        (session.cached_plans(), session.prepared_plan_count()),
+        (8, 8)
+    );
+    session.execute(&attention_inputs(1, 2, 9)).unwrap();
+    session.execute(&attention_inputs(1, 2, 2)).unwrap();
+    assert_eq!(session.prepared_plan_count(), 9);
+    let inputs = attention_inputs(1, 2, 1);
+    assert_eq!(
+        session.execute(&inputs).unwrap(),
+        static_result(attention(1, 2, 1), &inputs)
+    );
+    assert_eq!(
+        (session.cached_plans(), session.prepared_plan_count()),
+        (8, 10)
+    );
+}
+
+// verifies: REQ-PREP-001
+// verifies: REQ-PREP-003
+#[test]
+fn runtime_preparation_and_execution_failures_have_distinct_cache_effects() {
+    use g0_ir::weights::{WeightPackageError, WeightResolver};
+    use g0_ir::{ExternalTensorData, WeightStorageDType};
+    use std::{cell::Cell, rc::Rc};
+
+    struct Resolver(Rc<Cell<bool>>);
+    impl WeightResolver for Resolver {
+        fn resolve(&self, _: &ExternalTensorData) -> Result<Vec<u8>, WeightPackageError> {
+            if self.0.get() {
+                Ok(2.0f32.to_le_bytes().to_vec())
+            } else {
+                Err(WeightPackageError::InvalidEntry(
+                    "test weight unavailable".into(),
+                ))
+            }
+        }
+    }
+
+    let mut graph = Graph::new("external");
+    let x = graph
+        .input("x", TensorType::new(DType::Float32, [1, 4]))
+        .unwrap();
+    let w = graph
+        .constant_external(
+            "w",
+            TensorType::new(DType::Float32, []),
+            ExternalTensorData {
+                package: "weights.girw".into(),
+                offset: 0,
+                byte_length: 4,
+                element_count: 1,
+                storage_dtype: WeightStorageDType::Float32,
+            },
+        )
+        .unwrap();
+    let y = graph.add("y", x, w).unwrap();
+    graph.set_output(y).unwrap();
+    let wire = document(
+        &graph,
+        r#"{"B":{}}"#,
+        &[("x", r#"["B",4]"#), ("y", r#"["B",4]"#)],
+    );
+    let inputs = [floats(&[2, 4], 0)];
+    let mut without = RuntimeSession::new(RuntimeGraph::from_json(&wire).unwrap());
+    assert!(without.execute(&inputs).is_err());
+    assert_eq!(
+        (without.cached_plans(), without.prepared_plan_count()),
+        (0, 0)
+    );
+
+    let available = Rc::new(Cell::new(false));
+    let mut session = RuntimeSession::with_resolver(
+        RuntimeGraph::from_json(&wire).unwrap(),
+        Resolver(available.clone()),
+    );
+    assert!(session
+        .execute(&inputs)
+        .unwrap_err()
+        .to_string()
+        .contains("test weight unavailable"));
+    assert_eq!(
+        (session.cached_plans(), session.prepared_plan_count()),
+        (1, 1)
+    );
+    available.set(true);
+    for b in [2, 3, 2] {
+        let input = [floats(&[b, 4], 0)];
+        let actual = session.execute(&input).unwrap();
+        let expected = tensor(
+            &[b, 4],
+            TensorValue::F32(
+                input[0]
+                    .value
+                    .as_f32()
+                    .unwrap()
+                    .iter()
+                    .map(|x| x + 2.0)
+                    .collect(),
+            ),
+        );
+        assert_eq!(actual, vec![expected]);
+    }
+    assert_eq!(
+        (session.cached_plans(), session.prepared_plan_count()),
+        (2, 2)
+    );
 }
 
 // verifies: REQ-DYN-007

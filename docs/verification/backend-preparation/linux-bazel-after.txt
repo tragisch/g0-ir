@@ -1,0 +1,182 @@
+[32mINFO: [0mOptions provided by the client:
+  Inherited 'common' options: --isatty=0 --terminal_columns=80
+[32mINFO: [0mReading rc options for 'test' from /home/uwe/g0-prep-linux-ed157b1/checkout/.bazelrc:
+  Inherited 'common' options: --enable_bzlmod --color=yes --curses=yes
+[32mINFO: [0mReading rc options for 'test' from /home/uwe/g0-prep-linux-ed157b1/checkout/.bazelrc:
+  Inherited 'build' options: --announce_rc --verbose_failures --jobs=2 --@rules_rust//rust/settings:extra_exec_rustc_flag=-Clink-arg=-fuse-ld=bfd --@rules_rust//rust/settings:extra_rustc_flag=-Clink-arg=-fuse-ld=bfd
+[32mINFO: [0mReading rc options for 'test' from /home/uwe/g0-prep-linux-ed157b1/checkout/.bazelrc:
+  'test' options: --test_output=errors
+[32mComputing main repo mapping:[0m
+
+[1A[K[32mLoading:[0m
+
+[1A[K[32mLoading:[0m 0 packages loaded
+
+[1A[K[35mWARNING: [0mBuild options --@@rules_rust+//rust/settings:extra_rustc_flag and --compilation_mode have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+[32mAnalyzing:[0m 4 targets (0 packages loaded)
+
+[1A[K[32mAnalyzing:[0m 4 targets (0 packages loaded, 0 targets configured)
+
+[1A[K[32mAnalyzing:[0m 4 targets (0 packages loaded, 0 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (0 packages loaded, 665 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (1 packages loaded, 1271 targets configured)
+
+
+[1A[K
+[1A[K[32mAnalyzing:[0m 4 targets (1 packages loaded, 1736 targets configured)
+    currently loading: @@rules_rust+//rust/coverage
+
+
+[1A[K
+[1A[K
+[1A[K[32mINFO: [0mAnalyzed 4 targets (2 packages loaded, 1755 targets configured).
+[32m[184 / 191][0m //crates/g0-ir:g0_ir_lib; 0s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 0s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 1s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 2s processwrapper-sandbox
+
+[1A[K[32m[187 / 196][0m //crates/g0-ir:g0_ir_lib; 3s processwrapper-sandbox
+
+[1A[K[32m[188 / 196][0m 2 actions, 0 running
+    [Prepa] Compiling Rust bin backend_contract_test (1 file)
+    [Prepa] Compiling Rust bin conformance_corpus_test (2 files)
+
+[1A[K
+[1A[K
+[1A[K[32m[188 / 196][0m 2 actions running
+    //crates/g0-ir:conformance_corpus_test; 0s processwrapper-sandbox
+    //crates/g0-ir:backend_contract_test; 0s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[189 / 196][0m 2 actions, 1 running
+    //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+    [Prepa] runfiles for //crates/g0-ir:backend_contract_test
+
+[1A[K
+[1A[K
+[1A[K[32m[190 / 197][0m 2 actions running
+    //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+    Compiling Rust bin execution_plan_test (1 file); 0s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[191 / 197][0m 2 actions, 1 running
+    Compiling Rust bin execution_plan_test (1 file); 0s processwrapper-sandbox
+    [Prepa] runfiles for //crates/g0-ir:conformance_corpus_test
+
+[1A[K
+[1A[K
+[1A[K[32m[194 / 199][0m 1 / 4 tests;[0m 2 actions running[0m; last test: [32m...ackend_contract_test[0m
+    Compiling Rust bin runtime_shapes_test (1 file); 0s processwrapper-sandbox
+    Testing //crates/g0-ir:backend_contract_test; 0s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[195 / 199][0m 1 / 4 tests;[0m 2 actions running[0m; last test: [32m...ackend_contract_test[0m
+    Compiling Rust bin runtime_shapes_test (1 file); 0s processwrapper-sandbox
+    Testing //crates/g0-ir:conformance_corpus_test; 0s processwrapper-sandbox
+
+[1A[K
+[1A[K
+[1A[K[32m[196 / 199][0m 1 / 4 tests;[0m 2 actions, 1 running[0m; last test: [32m...end_contract_test[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+    [Prepa] runfiles for //crates/g0-ir:runtime_shapes_test
+
+[1A[K
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 1s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 2s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 3s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 4s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 5s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 6s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 7s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 8s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 9s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 10s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 11s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 12s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 12s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 14s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 15s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 16s processwrapper-sandbox
+
+[1A[K
+[1A[K[32m[199 / 200][0m 3 / 4 tests;[0m  1 action[0m; last test: [32m.../g0-ir:runtime_shapes_test[0m[0m
+    Testing //crates/g0-ir:conformance_corpus_test; 16s processwrapper-sandbox
+
+[1A[K
+[1A[K[32mINFO: [0mFound 4 test targets...
+[32m[200 / 200][0m 4 / 4 tests;[0m no actions running[0m; last test: [32m...ormance_corpus_test[0m
+
+[1A[K[32mINFO: [0mElapsed time: 24.206s, Critical Path: 22.89s
+[32m[200 / 200][0m 4 / 4 tests;[0m no actions running[0m; last test: [32m...ormance_corpus_test[0m
+
+[1A[K[32mINFO: [0m14 processes: 186 action cache hit, 5 internal, 13 processwrapper-sandbox.
+[32m[200 / 200][0m 4 / 4 tests;[0m no actions running[0m; last test: [32m...ormance_corpus_test[0m
+
+[1A[K[32mINFO: [0mBuild completed successfully, 14 total actions
+//crates/g0-ir:backend_contract_test                                     [0m[32mPASSED[0m in 0.1s
+//crates/g0-ir:conformance_corpus_test                                   [0m[32mPASSED[0m in 16.8s
+//crates/g0-ir:execution_plan_test                                       [0m[32mPASSED[0m in 0.0s
+//crates/g0-ir:runtime_shapes_test                                       [0m[32mPASSED[0m in 0.1s
+
+Executed 4 out of 4 tests: 4 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+[0m

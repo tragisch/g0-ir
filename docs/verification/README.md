@@ -8,8 +8,8 @@ the [contract review](review.md) for evidence boundaries, and
 
 ## Release readiness and skipped requirements
 
-The checked-in [standard traceability matrix](traceability.md) records 176
-active requirements, of which 121 are verified, 35 skipped
+The checked-in [standard traceability matrix](traceability.md) records 179
+active requirements, of which 124 are verified, 35 skipped
 and 20 explicitly planned and uncovered. These are
 standard-configuration results, not the release gate or a live test report.
 
