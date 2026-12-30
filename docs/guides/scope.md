@@ -1,21 +1,8 @@
-# Scope and capabilities
+# Current limits and possible uses
 
-## Capabilities
-
-- Static directed acyclic graphs with explicit tensor contracts and opset versioning (`opset_version` 1–5)
-- JSON interchange format v4 (backwards-compatible reader for v1–v3), with templates whose symbolic dimensions are bound at load time
-- Explicit recurrent state (`graph.state`, optional delay `depth`) with step execution in the reference executor and the `rust` backend
-- Conformance corpus with a reusable test helper (`g0_ir::conformance`) for checking backend acceptance and execution against its capability profile
-- Deterministic `.girw` v2 weight packages (64-byte aligned, XXH64 checksums)
-- Graph visualization through Graphviz DOT and [native VeX documents](../specifications/cli.md#vex-documents)
-- Conservative backend-neutral optimizer: dead-node elimination, identity `Reshape`/`Transpose` removal, constant folding, data-movement chain collapse, and optional `MaskedSoftmax` fusion
-- `ReferenceExecutor`: executes Opset 1–5 graphs (single or multiple outputs) on `float32`, `float64`, emulated `float16`/`bfloat16`, `int32`/`int64`, `bool`, and linearly quantized (`int4`, `uint4`, `int8`, `uint8`) external constants
-- Built-in `rust` backend (`g0-ir rust`): dependency-free static Rust source emitter (`std` reference backend); embeds `float32`, `float64` and linearly quantized `.girw` weights (`--weights`)
-- External plugins in [`plugins/`](../../plugins/README.md):
-  - [`plugins/coreai/`](../../plugins/coreai/README.md): `g0-ir-coreai` backend (Core AI Python / `.aimodel`)
-  - [`plugins/pytorch/`](../../plugins/pytorch/README.md): `g0-ir-import-pytorch` frontend + `g0-ir-pytorch` backend (`torch.nn.Module`)
-  - [`plugins/tensorflow/`](../../plugins/tensorflow/README.md) imports TensorFlow SavedModels and Python models and emits trainable `tf.Module` code.
-  - [`plugins/nm_lib/`](../../plugins/nm_lib/README.md): `g0-ir-nm_lib` backend + C-API FFI session
+What G0-IR supports today is listed in the [capability matrix](capabilities.md)
+and the [specifications](../specifications/README.md). This page collects what
+is still missing and where G0-IR could be used beyond machine learning.
 
 ## Application domains
 
@@ -28,7 +15,7 @@ profile introduces non-tensor semantics.
 
 | Use Case | Fit | Main Prerequisites |
 | --- | --- | --- |
-| Machine-learning inference | Current subset | Static MLPs, CNNs, and Transformer encoders run today; dynamic shapes and native low-bit kernels later |
+| Machine-learning inference | Current subset | MLPs, CNNs and Transformer blocks run today, also with runtime shapes on some backends; native low-bit kernels later |
 | Digital signal processing | Static / Model extension | FFT/IFFT, complex dtypes, streaming metadata, real-time backend |
 | Scientific simulation | Static / Model extension | Sparse tensors, multi-output ops, iteration/scan (executable `float64` and elementwise transcendentals exist) |
 | Financial mathematics | Static / Model extension | Distributions, explicit PRNG state, iteration, reproducible float backends (executable `float64` and `Exp`/`Log`/`Sqrt`/`Pow` exist) |
@@ -43,7 +30,7 @@ profile introduces non-tensor semantics.
 See the [release roadmap](../roadmap.md) for planned additions and the [capability matrix](capabilities.md) for supported operations.
 
 - **Dynamic shapes:** Static templates bind dimensions at load time. [Runtime v1](../specifications/runtime-shapes.md) supports fixed-rank tensors with named and unknown extents and concrete plan reuse.
-- **State and control flow:** State pairs support delayed feedback between steps. [Runtime v2](../specifications/scan-program.md) covers bounded forward Scan with one carry and one sequence. General loops and conditional regions remain planned.
+- **State and control flow:** State pairs support delayed feedback between steps. [Runtime v2](../specifications/scan-program.md) covers bounded forward Scan with one carry and one sequence, and [runtime v3](../specifications/region-program.md) typed If/While regions in the reference executor. Region support in backends and importers is still open.
 - **Additional data types.** `float64` runs end to end (constants, `.girw` weights, reference executor, `rust` and PyTorch backends, PyTorch import). [Core AI](../../plugins/coreai/README.md) emits `float16`, `bfloat16` and `float32` with role restrictions on integers and booleans. The [nm_lib profile](../../plugins/nm_lib/src/nm_lib.profile.json) promotes half types to `float32` and also lists `int64` and `bool`. Profile acceptance alone does not establish runtime support. Complex numbers, sparse tensors, and structured types (tables, strings) are separate profiles.
 - **Extended numerics:** Elementwise math is available (`Exp`, `Log`, `Sqrt`, `Erf`, `Pow`, `Sin`, `Cos`, `Abs`, `Min`/`Max`, `Clip`, `ReduceMin`, `ArgMax`). Still missing: FFT/IFFT, probability distributions and random numbers, and ops such as `CumSum` or `TopK`.
 - **Low-bit kernels:** Linearly quantized weights (`int4`/`uint4`/`int8`/`uint8`) run in the reference executor and the `rust` backend, which embeds them packed and dequantizes them to `float32` once on first use. Integer arithmetic (int8 kernels, quantized activations) and quantization in the plugin backends are still outstanding.

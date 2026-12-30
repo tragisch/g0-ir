@@ -17,6 +17,20 @@ flowchart LR
     K --> Y[Ordered outputs]
 ```
 
+**Scope.** FP32 tensors up to rank 4, the operations of the published profile,
+runtime shapes (version 1) and forward Scan (version 2). Outside the backend:
+masks and `Where` beyond the ReLU and copy forms, `GELU`, integer inputs and
+`Gather`, convolution, `BatchNorm2D`, zero extents, data-dependent shapes, KV
+caches, request batching, If/While regions and a device-resident Scan carry.
+The carry returns to the host after each step.
+
+**CubeCL version.** The plugin pins CubeCL exactly with its own lockfile and
+keeps all CubeCL types inside `plugins/cubecl`, so the core and the graph format
+stay independent of it. An upgrade is a separate change with a concrete reason
+(a fix, new hardware, a new macOS version). It reruns all profile, session and
+Metal tests and compares paired timings with the previous version. All kernels
+live in this repository.
+
 # `DES-CUBECL-001`: Optional plugin and persistent session API
 
 - **Manual Verification:** true
@@ -77,7 +91,7 @@ contracts verified on Metal, core checks on macOS and Linux).
 # `DES-CUBECL-006`: Transformer operations
 
 - **Manual Verification:** true
-- **Source:** "docs/plans/cubecl-transformer.md; docs/requirements/cubecl.md / REQ-CUBECL-010, REQ-CUBECL-011, REQ-CUBECL-012, REQ-CUBECL-013"
+- **Source:** "docs/requirements/cubecl.md / REQ-CUBECL-010, REQ-CUBECL-011, REQ-CUBECL-012, REQ-CUBECL-013"
 
 MatMul, Div and LayerNorm are implemented. Shapes stay padded to four axes, as in the existing schedule.
 
@@ -109,7 +123,7 @@ The profile keeps rejecting data types and operations that the kernels lack.
 # `DES-CUBECL-007`: Runtime session with shared constants
 
 - **Manual Verification:** true
-- **Source:** "docs/plans/cubecl-dynamic.md; docs/requirements/cubecl.md / REQ-CUBECL-014, REQ-CUBECL-015, REQ-CUBECL-017"
+- **Source:** "docs/requirements/cubecl.md / REQ-CUBECL-014, REQ-CUBECL-015, REQ-CUBECL-017"
 
 The Rust session, the plugin and the runner are implemented.
 
@@ -155,7 +169,7 @@ shapes. Each plan owns its schedule and its input, temporary and output buffers.
 # `DES-CUBECL-008`: Kernels with runtime sizes
 
 - **Manual Verification:** true
-- **Source:** "docs/plans/cubecl-dynamic.md; docs/requirements/cubecl.md / REQ-CUBECL-016"
+- **Source:** "docs/requirements/cubecl.md / REQ-CUBECL-016, REQ-CUBECL-018"
 
 Implemented for the Rust runtime session.
 
@@ -189,7 +203,7 @@ are shared. `CubeClSession::kernel_variants` and
 # `DES-CUBECL-009`: Scan session over a prepared body
 
 - **Manual Verification:** true
-- **Source:** "docs/plans/cubecl-scan.md; docs/requirements/cubecl.md / REQ-CUBECL-019"
+- **Source:** "docs/requirements/cubecl.md / REQ-CUBECL-019, REQ-CUBECL-020"
 
 `CubeClScanSession` holds a `ScanModel` and one `CubeClSession` prepared for
 its concrete body. An invocation first runs `ScanModel::check_shapes` (shapes,

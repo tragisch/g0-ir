@@ -1,8 +1,7 @@
 # Installation
 
-See the [release status](../../README.md#release-status) for publication
-availability. Use Rust 1.85 or newer, Cargo and a linker. Development and
-release verification use the pinned toolchains in [CONTRIBUTING](../../.github/CONTRIBUTING.md).
+Use Rust 1.85 or newer, Cargo and a linker. Development uses the pinned
+toolchains in [CONTRIBUTING](../../.github/CONTRIBUTING.md).
 
 ## CLI users
 
@@ -23,9 +22,8 @@ Cargo installs the executable in its bin directory (normally `~/.cargo/bin`); ad
 The help command prints the available commands. The [quickstart](quickstart.md)
 works in any directory with the CLI installed.
 
-Native macOS ARM64 and Linux x86-64 are the designated release verification
-platforms. Other Rust targets may build the core but do not have the same
-release evidence. Check [release verification](../verification/release-candidate.md).
+Releases are tested on macOS ARM64 and Linux x86-64. Other targets usually
+build the core but are not tested.
 
 Graphviz is optional: install it to render a DOT export with `dot -Tpng`.
 VeX is optional: export works without the application; open `.vex` files
@@ -33,9 +31,15 @@ in a VeX installation that reads v2 documents.
 
 ## Frontend developers
 
-A frontend can write G0-IR JSON in any language. For Rust use a path
-dependency during development (see [Rust API](rust-api.md)). For framework
-imports install the relevant Python environment from the repository root:
+A frontend can write G0-IR JSON in any language. In Rust, depend on the crate;
+for the unpublished 0.9.0 candidate use a path dependency on the checkout:
+
+```toml
+[dependencies]
+g0-ir = { path = "/path/to/G0-IR/crates/g0-ir" }
+```
+
+For framework imports install the relevant Python environment from the repository root:
 
 ```sh
 uv sync --locked --project plugins/pytorch --python 3.14

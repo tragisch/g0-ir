@@ -1,5 +1,5 @@
 //! Tanh and forward Scan programs (runtime version 2) on Metal. Tolerance
-//! `1e-5 + 1e-5·|ref|`, fixed in docs/plans/cubecl-scan.md before the run.
+//! `1e-5 + 1e-5·|ref|`, fixed before the first run.
 #![cfg(target_os = "macos")]
 
 use g0_ir::serialization::json;

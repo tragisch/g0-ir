@@ -8,14 +8,14 @@ Import of trained [Burn](https://github.com/tracel-ai/burn) models through `burn
 The frontend covers static networks only; dynamic shapes are not planned for it.
 Stages B0 to B5 are implemented in [`plugins/burn`](../../plugins/burn/README.md) and
 verified on macOS ARM64; the Linux run is open.
-The [plan](../plans/burn.md) defines scope, stages and open checks. Design links refer to the
-[Burn architecture](../architecture/burn.md).
+Design links refer to the [Burn architecture](../architecture/burn.md), which also
+records the scope decisions.
 
 # `REQ-BURN-001`: Build an optional Burn frontend library
 
 - **Parents:** ["PRD-009"]
 - **Design:** "DES-BURN-001"
-- **Source:** "docs/plans/burn.md / B0, B1"
+- **Source:** "plugins/burn/README.md / Use"
 - **Method:** "Integration"
 - **Backend:** "Burn frontend"
 
@@ -29,7 +29,7 @@ The frontend is a separate Rust library. Applications that do not import Burn mo
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-BURN-001"
-- **Source:** "docs/plans/burn.md / B1"
+- **Source:** "plugins/burn/README.md / Use"
 - **Method:** "Integration"
 - **Backend:** "Burn frontend"
 
@@ -45,7 +45,7 @@ A caller captures one inference call of a Burn module and receives a validated s
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-BURN-002"
-- **Source:** "docs/plans/burn.md / B0, B2; docs/specifications/operations.md"
+- **Source:** "plugins/burn/README.md / Operation profile; docs/specifications/operations.md"
 - **Method:** "Conformance"
 - **Backend:** "Burn frontend and Reference"
 
@@ -59,7 +59,7 @@ Every captured Burn operation is either converted with equivalent semantics or r
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-BURN-003"
-- **Source:** "docs/plans/burn.md / B3"
+- **Source:** "plugins/burn/README.md / Names and parameters"
 - **Method:** "Integration"
 - **Backend:** "Burn frontend"
 
@@ -75,7 +75,7 @@ Every captured Burn operation is either converted with equivalent semantics or r
 
 - **Parents:** ["PRD-003"]
 - **Design:** "DES-BURN-003"
-- **Source:** "docs/plans/burn.md / B3; docs/specifications/weights.md"
+- **Source:** "plugins/burn/README.md / Names and parameters; docs/specifications/weights.md"
 - **Method:** "Integration"
 - **Backend:** "Burn frontend"
 
@@ -87,7 +87,7 @@ Weights are stored inline or in a deterministic `.girw` package without numerica
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-BURN-001"
-- **Source:** "docs/plans/burn.md / B4"
+- **Source:** "plugins/burn/README.md / Trained fixtures"
 - **Method:** "Differential"
 - **Backend:** "Burn frontend and Reference"
 
@@ -99,7 +99,7 @@ Training happens in Burn. The captured graph represents the trained model in inf
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-BURN-004"
-- **Source:** "docs/plans/burn.md / B4, B5; docs/specifications/conformance.md"
+- **Source:** "plugins/burn/README.md / Native comparison (macOS ARM64); docs/specifications/conformance.md"
 - **Method:** "Differential"
 - **Backend:** "Burn, Reference, Rust, CubeCL and Core AI"
 
@@ -111,7 +111,7 @@ The same trained model gives numerically equivalent predictions in Burn and in t
 
 - **Parents:** ["PRD-009"]
 - **Design:** "DES-BURN-004"
-- **Source:** "docs/plans/burn.md / B5; docs/verification/release-candidate.md"
+- **Source:** "plugins/burn/README.md / Example: train, export, run without Burn; docs/verification/release-candidate.md"
 - **Method:** "Integration"
 - **Backend:** "Burn frontend"
 
