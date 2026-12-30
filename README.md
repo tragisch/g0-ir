@@ -1,112 +1,61 @@
 # G0-IR
 
-G0-IR (Graph Zero – Intermediate Representation) is a shared computational
-graph IR for model exchange across frameworks and deployment targets.
+G0-IR is a small, typed graph format for neural-network models. I use it to
+move a model between frameworks, run it with a plain Rust reference
+implementation, and try out different backends on my own hardware.
 
-**One IR, many frontends and backends.** Import a model from PyTorch, TensorFlow or ONNX,
-build it in Rust or exchange it as JSON, then execute it or generate code for a
-compatible target. The core validates and optimizes typed tensor graphs, including
-runtime shapes and bounded Scan programs, and has no third-party Rust dependencies.
-
-The API is experimental, the JSON format and opsets are versioned, and
-breaking changes are recorded in the [CHANGELOG](docs/CHANGELOG.md).
-
-## Release status
-
-| Component                                               | Version | Publication status |
-| ------------------------------------------------------- | ------- | ------------------ |
-| G0-IR                                                   | 0.9.0   | Release candidate, unreleased |
-| [G0-IR](https://crates.io/crates/g0-ir/0.5.0)            | 0.5.0   | Published          |
-| [vex-format](https://crates.io/crates/vex-format/0.1.0) | 0.1.0   | Published          |
-
-See the [installation guide](docs/guides/installation.md) for available
-installation methods.
-
-## Architecture
-
-Target architecture. Dashed paths indicate planned integrations or
-runtime-dependent hardware options. See the [roadmap](docs/roadmap.md).
+It is a personal hobby project. The API is still experimental and can change
+between versions.
 
 ```mermaid
-flowchart TB
-    subgraph Sources["Authoring and interchange"]
-        F1[Rust builder]
-        F2[PyTorch import]
-        F3[TensorFlow import]
-        F4[Burn import · 0.9]
-        J[G0-IR JSON]
-        ONNX[ONNX]
-        W[(.girw weights)]
-    end
-
-    subgraph Core["G0-IR Core"]
-        G[Typed graph IR] --> V[Validate]
-        V --> O[Optimize] --> C[Capability check] --> P[Execution and memory plan]
-        V --> REF[Reference executor]
-    end
-
-    subgraph Backends
-        R[Standalone Rust]
-        CA[Core AI]
-        PT[PyTorch]
-        NM[nm_lib]
-        TF[TensorFlow]
-        CL[CubeCL]
-    end
-
-    subgraph Hardware["Hardware and compute runtimes"]
-        CPU[CPU]
-        Metal[Apple GPU · Metal]
-        ANE[Apple Neural Engine]
-        CUDA[NVIDIA GPU · CUDA]
-        Vulkan[Vulkan GPU]
-        ROCm[AMD GPU · ROCm]
-    end
-
-    F1 & F2 & F3 & W --> G
-    F4 -.-> G
-    J <--> G
-    ONNX <--> G
-    P --> R & CA & PT & NM & TF & CL
-
-    REF & R & CA & PT & NM & TF --> CPU
-    CA -.-> Metal & ANE
-    PT -.-> Metal & CUDA & ROCm
-    TF -.-> CUDA
-    CL --> Metal
-    CL -.-> CPU & CUDA & Vulkan & ROCm
+flowchart LR
+    In["PyTorch · TensorFlow · ONNX · Burn<br/>Rust builder · JSON"] --> IR["G0-IR<br/>validate · optimize"]
+    IR --> Out["Reference executor · Rust code<br/>PyTorch · TensorFlow · ONNX<br/>Core AI · CubeCL · nm_lib"]
 ```
 
-## Quickstart
+## Status
 
-Install the CLI using the [installation guide](docs/guides/installation.md),
-then create and execute a graph with the [standalone quickstart](docs/guides/quickstart.md).
+The latest version on crates.io is [0.5.0](https://crates.io/crates/g0-ir/0.5.0).
+This repository is at 0.9.0, a release candidate that is not published yet. It
+adds ONNX, runtime shapes, Scan/If/While, the CubeCL and Core AI backends and
+the Burn frontend; see the [CHANGELOG](docs/CHANGELOG.md).
 
-- [Why G0-IR?](docs/guides/introduction.md)
-- [CLI and visualization](docs/guides/cli.md) and [Rust API](docs/guides/rust-api.md)
-- [Backend capabilities](docs/guides/capabilities.md) and [current limitations](docs/guides/scope.md)
-- [Optional CubeCL Metal backend](plugins/cubecl/README.md)
+## Try it
 
-## Examples
+```sh
+cargo install --locked --path crates/g0-ir
+g0-ir --help
+```
 
-- [Examples for Rust, PyTorch and TensorFlow](examples/README.md)
-- [Backend conformance](docs/specifications/conformance.md#conformance-corpus)
+Then follow the [quickstart](docs/guides/quickstart.md) to build and run a
+first graph. Or use the Rust API directly:
 
-## Documentation and development
+```rust
+use g0_ir::{DType, Graph, TensorType, ReferenceExecutor};
 
-- [Contributing](.github/CONTRIBUTING.md) and [security reporting](.github/SECURITY.md)
-- [Code of conduct](.github/CODE_OF_CONDUCT.md)
-- [Documentation index](docs/README.md) and [specifications](docs/specifications/README.md)
-- [G0-IR crate](crates/g0-ir/README.md) and [vex-format crate](https://github.com/tragisch/vex-format/tree/v0.1.0)
-- [JSON interchange specification](crates/g0-ir/spec/g0-ir-json.md)
-- [Plugin development](plugins/README.md)
-- [Requirements and verification](docs/verification/README.md)
-- [Developer benchmark runner](benchmarks/README.md) for measurements on local hardware
+let mut graph = Graph::new("relu");
+let x = graph.input("x", TensorType::new(DType::Float32, [2]))?;
+let y = graph.relu("y", x)?;
+graph.set_output(y)?;
+let result = ReferenceExecutor::new(graph)?.execute_positional(&[&[-1., 2.]])?;
+assert_eq!(result, [0., 2.]);
+```
 
-Run `cargo test --locked --workspace --all-targets` or `bazel test //...`
-with Bazelisk. See [native test instructions](docs/native-tests.md) for
-toolchains, optional backends and individual test evidence.
+## Where to go next
+
+- [Guides](docs/README.md): installation, CLI, frontends, backends, limitations
+- [Rust API on docs.rs](https://docs.rs/g0-ir)
+- [JSON format](crates/g0-ir/spec/g0-ir-json.md), for writing a frontend in another language
+- [Plugins](plugins/README.md) and [examples](examples/README.md)
+
+## Development
+
+```sh
+cargo test --locked --workspace --all-targets
+```
+
+Contributions and bug reports are welcome, see [CONTRIBUTING](.github/CONTRIBUTING.md).
 
 ## License
 
-Licensed under the [MIT License](LICENSE).
+MIT, see [LICENSE](LICENSE).

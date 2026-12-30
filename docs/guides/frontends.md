@@ -13,7 +13,7 @@ g0-ir json model.g0-ir.json > canonical.g0-ir.json
 
 ### 2. Rust Builder API
 
-Use the [Rust API guide](rust-api.md) to construct and validate
+Use the [Rust API](https://docs.rs/g0-ir) to construct and validate
 a graph, then serialize it with `g0_ir::serialization::json::to_json`.
 
 ### 3. CLI Frontend Plugin (`g0-ir-import-<name>`)

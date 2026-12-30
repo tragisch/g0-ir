@@ -1,50 +1,23 @@
 # G0-IR
 
-G0-IR is a shared computational graph IR for model exchange across frameworks
-and deployment targets. It represents typed directed graphs with explicit tensor
-types, shapes and operation versions, including runtime shapes and bounded Scan programs.
-
-**One IR, many frontends and backends.** Build or import a graph once, then
-validate, optimize, execute or lower it to a compatible target.
-
-## Frontends and backends
+G0-IR is a small, typed graph format for neural-network models. Build a graph
+in Rust or import it from another framework, validate and optimize it once,
+then run it with the reference executor or hand it to a backend.
 
 ```text
-Frontends          Shared IR            Backends
-                                        ┌─ Rust reference executor
-Rust API     ─┐                         ├─ Standalone Rust
-G0-IR JSON   ─┼─► G0-IR ────────────────┼─ PyTorch
-PyTorch      ─┤   validate / optimize   ├─ TensorFlow
-TensorFlow   ─┤                         ├─ Core AI
-ONNX         ─┘                         ├─ nm_lib
-                                        └─ ONNX export
+frontends ──► G0-IR (validate, optimize) ──► backends
 ```
 
-Model conversion depends on importer coverage and backend capabilities. For example:
+- **Frontends:** Rust builder, G0-IR JSON, PyTorch, TensorFlow, ONNX, Burn
+- **Backends:** reference executor, standalone Rust source, PyTorch,
+  TensorFlow, ONNX export, Core AI, CubeCL, nm_lib
 
-| From | To | Output |
-| --- | --- | --- |
-| PyTorch | TensorFlow | `tf.Module` |
-| TensorFlow | PyTorch | `torch.nn.Module` |
-| PyTorch or TensorFlow | Rust | Standalone Rust source |
-| Rust API or JSON | Reference executor | Direct execution |
-| ONNX | Rust | Standalone Rust source |
-| Rust API or JSON | ONNX | ONNX model |
-
-The Rust executor, Rust emitter and CLI are included in this crate. Framework
-integrations are installed separately as [plugins](https://github.com/tragisch/g0-ir/tree/main/plugins).
-[Cross-framework tests](https://github.com/tragisch/g0-ir/blob/main/docs/specifications/conformance.md#pytorch-and-tensorflow-conversion-tests)
-cover PyTorch ↔ TensorFlow conversions.
+This crate contains the core, the reference executor, the Rust code generator
+and the `g0-ir` CLI. Framework integrations are separate
+[plugins](https://github.com/tragisch/g0-ir/tree/main/plugins).
+It is a personal hobby project and the API is still experimental.
 
 ## Getting started
-
-For the published version add `g0-ir = "0.5"` to your Cargo dependencies.
-Use a path dependency for the 0.9.0 release candidate. See the [Rust API documentation](https://docs.rs/g0-ir).
-
-Use the [JSON format specification](spec/g0-ir-json.md) and its
-[document schema](spec/g0-ir-json.schema.json) or construct graphs
-through the public Rust API. External backends use the
-[capability schema](spec/capabilities.schema.json).
 
 ```rust
 use g0_ir::{DType, Graph, TensorType, ReferenceExecutor};
@@ -55,13 +28,12 @@ let y = graph.relu("y", x)?;
 graph.set_output(y)?;
 let result = ReferenceExecutor::new(graph)?.execute_positional(&[&[-1., 2.]])?;
 assert_eq!(result, [0., 2.]);
-# Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-The packaged core and VeX writer use only first-party Rust crates.
-For source development and release verification, see the
-[contributor guide](https://github.com/tragisch/g0-ir/blob/main/.github/CONTRIBUTING.md).
+- [Rust API documentation](https://docs.rs/g0-ir)
+- [JSON format](spec/g0-ir-json.md) with its [schema](spec/g0-ir-json.schema.json),
+  and the [capability schema](spec/capabilities.schema.json) for external backends
+- [Guides and specifications](https://github.com/tragisch/g0-ir/tree/main/docs)
 
-Citation metadata is in [CITATION.cff](CITATION.cff).
-
-Licensed under the [MIT License](LICENSE).
+The core uses only first-party Rust crates. Citation metadata is in
+[CITATION.cff](CITATION.cff). Licensed under the [MIT License](LICENSE).
