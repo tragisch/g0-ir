@@ -29,8 +29,9 @@
     "def benchmark_artifacts(": ["REQ-CUBECL-009"]
   },
   "tools/mantra/burn.py": {
+    "def release_library(": ["REQ-BURN-001"],
     "def native_comparison(": ["REQ-BURN-007"],
-    "def import_example(": {"clarifies": ["REQ-BURN-008"]}
+    "def import_example(": ["REQ-BURN-008"]
   },
   "plugins/burn/examples/burn_native.rs": {
     "fn main(": ["REQ-BURN-007"]
