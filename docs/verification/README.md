@@ -9,8 +9,8 @@ the [contract review](review.md) for evidence boundaries, and
 ## Release readiness and skipped requirements
 
 The checked-in [standard traceability matrix](traceability.md) records 215
-requirements, of which 128 are verified, 66 skipped, 2 partial
-and 19 explicitly planned and uncovered. These are
+requirements, of which 128 are verified, 68 skipped, 1 partial
+and 18 explicitly planned and uncovered. These are
 standard-configuration results, not the release gate or a live test report.
 
 | Skipped or partial requirements | Count | Required release evidence |
@@ -26,10 +26,10 @@ standard-configuration results, not the release gate or a live test report.
 | REQ-DYN-009, REQ-DYN-011 | 2 | Forward Scan runtime, memory and capability conformance |
 | REQ-ONNX-001–008 | 8 | Locked ONNX environment and mandatory model conversion tests |
 | REQ-CUBECL-001–020 | 20 | Explicit native Metal module (`--cubecl`) |
-| REQ-BURN-002–008 | 7 | Burn capture and native comparisons (`--burn`); REQ-BURN-003 stays partial (quantized and custom operations cannot be recorded in Burn 0.22.1) and REQ-BURN-008 until the Linux run |
+| REQ-BURN-001–008 | 8 | Burn build, capture, example and native comparisons (`--burn`); REQ-BURN-003 stays partial (quantized and custom operations cannot be recorded in Burn 0.22.1) |
 | [REQ-REL-006](../requirements/release.md#req-rel-006-resolve-the-published-distribution) | 1 | Registry resolution after publication |
 
-The first 67 skipped or partial requirements are expected in the standard configuration and require
+The first 68 skipped or partial requirements are expected in the standard configuration and require
 fresh passing evidence in the combined native release candidate results.
 Only REQ-REL-006 may remain pending within the release scope at candidate acceptance.
 It must pass after publication. Explicitly planned requirements remain visible in
