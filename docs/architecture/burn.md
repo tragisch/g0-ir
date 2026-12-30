@@ -4,7 +4,20 @@ product_id: "G0-IR",
 
 # Burn frontend architecture
 
-Implemented for 0.9 in [`plugins/burn`](../../plugins/burn/README.md) (B0 to B5). [Requirements](../requirements/burn.md) · [Plan](../plans/burn.md)
+Implemented for 0.9 in [`plugins/burn`](../../plugins/burn/README.md) (B0 to B5). [Requirements](../requirements/burn.md)
+
+**Scope.** Static inference graphs with `float32` parameters, `int32`/`int64`
+index inputs and Boolean masks; MLP, CNN and attention models; inline and
+`.girw` weights. Runtime shapes are not planned for Burn: a second batch size
+needs a second capture, and dynamic models use the ONNX or PyTorch frontend.
+Training, recurrent state, quantized or reparameterized parameters (such as
+LoRA adapters), export to Burn and new opset operations are out of scope.
+
+**Burn version.** Burn is pinned exactly (0.22.1) in a separate workspace,
+because it needs a newer Rust compiler than the core's minimum. An upgrade is a
+separate change. A serialized-IR CLI plugin and a weights-only import were
+considered and rejected: the first needs a second file format tied to one Burn
+version, the second cannot rebuild the architecture.
 
 ```mermaid
 flowchart LR

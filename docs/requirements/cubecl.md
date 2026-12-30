@@ -4,18 +4,18 @@ product_id: "G0-IR",
 
 # CubeCL backend (0.7)
 
-[Roadmap](../roadmap.md). Native Metal, static FP32. [Release evidence](../../plugins/cubecl/verification/README.md).
+Native Metal, FP32. [Plugin guide](../../plugins/cubecl/README.md). [Release evidence](../../plugins/cubecl/verification/README.md).
 Design links refer to the CubeCL architecture.
-REQ-CUBECL-010 to REQ-CUBECL-013 cover the [transformer extension](../plans/cubecl-transformer.md) (0.7 C).
-REQ-CUBECL-014 to REQ-CUBECL-018 cover [dynamic execution](../plans/cubecl-dynamic.md) (0.8);
+REQ-CUBECL-010 to REQ-CUBECL-013 cover the transformer extension (0.7 C).
+REQ-CUBECL-014 to REQ-CUBECL-018 cover dynamic execution (0.8);
 REQ-CUBECL-016 to REQ-CUBECL-018 are implemented.
-REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md).
+REQ-CUBECL-019 and REQ-CUBECL-020 cover Scan on CubeCL.
 
 # `REQ-CUBECL-001`: Build and discover an optional CubeCL backend
 
 - **Parents:** ["PRD-009"]
 - **Design:** "DES-CUBECL-001"
-- **Source:** "docs/roadmap.md / 0.7; docs/requirements/release.md"
+- **Source:** "plugins/cubecl/README.md / Install; docs/requirements/release.md"
 - **Method:** "Integration"
 - **Backend:** "CubeCL"
 
@@ -26,7 +26,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-CUBECL-002"
-- **Source:** "docs/roadmap.md / 0.7; docs/specifications/plugin-protocol.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/plugin-protocol.md"
 - **Method:** "Conformance"
 - **Backend:** "CubeCL"
 
@@ -37,7 +37,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-CUBECL-002"
-- **Source:** "docs/roadmap.md / 0.7; docs/specifications/graph.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/graph.md"
 - **Method:** "Differential"
 - **Backend:** "CubeCL"
 
@@ -59,7 +59,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-CUBECL-003"
-- **Source:** "docs/roadmap.md / 0.7; docs/specifications/graph.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/graph.md"
 - **Method:** "Integration"
 - **Backend:** "CubeCL"
 
@@ -70,7 +70,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-004"]
 - **Design:** "DES-CUBECL-004"
-- **Source:** "docs/roadmap.md / 0.7; docs/specifications/graph.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/graph.md"
 - **Method:** "Differential"
 - **Backend:** "CubeCL"
 
@@ -103,7 +103,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-CUBECL-005"
-- **Source:** "docs/roadmap.md / 0.7; docs/specifications/conformance.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/conformance.md"
 - **Method:** "Integration"
 - **Backend:** "CubeCL"
 
@@ -114,7 +114,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-CUBECL-006"
-- **Source:** "docs/plans/cubecl-transformer.md / C1; docs/specifications/operations.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/operations.md"
 - **Method:** "Differential"
 - **Backend:** "CubeCL"
 
@@ -125,7 +125,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-CUBECL-006"
-- **Source:** "docs/plans/cubecl-transformer.md / C2; docs/specifications/operations.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/operations.md"
 - **Method:** "Differential"
 - **Backend:** "CubeCL"
 
@@ -136,7 +136,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-CUBECL-006"
-- **Source:** "docs/plans/cubecl-transformer.md / C3; docs/specifications/operations.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/operations.md"
 - **Method:** "Differential"
 - **Backend:** "CubeCL"
 
@@ -147,7 +147,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-CUBECL-006"
-- **Source:** "docs/plans/cubecl-transformer.md / C4; docs/specifications/conformance.md"
+- **Source:** "plugins/cubecl/README.md / Profile and resources; docs/specifications/conformance.md"
 - **Method:** "Conformance"
 - **Backend:** "CubeCL"
 
@@ -158,7 +158,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-CUBECL-007"
-- **Source:** "docs/plans/cubecl-dynamic.md / D1; docs/specifications/runtime-shapes.md"
+- **Source:** "plugins/cubecl/README.md / Changing shapes; docs/specifications/runtime-shapes.md"
 - **Method:** "Differential"
 - **Backend:** "CubeCL"
 
@@ -169,7 +169,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-CUBECL-007"
-- **Source:** "docs/plans/cubecl-dynamic.md / D1; docs/specifications/runtime-shapes.md"
+- **Source:** "plugins/cubecl/README.md / Changing shapes; docs/specifications/runtime-shapes.md"
 - **Method:** "Integration"
 - **Backend:** "CubeCL"
 
@@ -180,7 +180,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-CUBECL-008"
-- **Source:** "docs/plans/cubecl-dynamic.md / D2"
+- **Source:** "plugins/cubecl/README.md / Changing shapes"
 - **Method:** "Differential"
 - **Backend:** "CubeCL"
 
@@ -191,7 +191,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-CUBECL-007"
-- **Source:** "docs/plans/cubecl-dynamic.md / D3; docs/specifications/plugin-protocol.md"
+- **Source:** "plugins/cubecl/README.md / Changing shapes; docs/specifications/plugin-protocol.md"
 - **Method:** "Integration"
 - **Backend:** "CubeCL"
 
@@ -202,7 +202,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-CUBECL-008"
-- **Source:** "docs/plans/cubecl-dynamic.md / D5; docs/specifications/conformance.md"
+- **Source:** "plugins/cubecl/README.md / Changing shapes; docs/specifications/conformance.md"
 - **Method:** "Conformance"
 - **Backend:** "CubeCL"
 
@@ -214,7 +214,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-CUBECL-009"
-- **Source:** "docs/plans/cubecl-scan.md / S1–S3; docs/specifications/scan-program.md"
+- **Source:** "plugins/cubecl/README.md / Scan programs; docs/specifications/scan-program.md"
 - **Method:** "Integration"
 - **Backend:** "CubeCL"
 
@@ -227,7 +227,7 @@ REQ-CUBECL-019 and REQ-CUBECL-020 cover [Scan on CubeCL](../plans/cubecl-scan.md
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-CUBECL-009"
-- **Source:** "docs/plans/cubecl-scan.md / S2"
+- **Source:** "plugins/cubecl/README.md / Scan programs; docs/specifications/operations.md"
 - **Method:** "Conformance"
 - **Backend:** "CubeCL"
 

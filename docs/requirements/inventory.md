@@ -10,7 +10,7 @@ implementation and test evidence.
 - Normative contracts define supported behavior in the specifications and API.
 - Derived requirements turn those contracts into observable acceptance criteria.
 - Informative material includes examples, benchmark results and test reports.
-- Individual records marked `Planned: true` identify open work. The [release roadmap](../roadmap.md) distinguishes delivered subsets and proposed extensions.
+- Individual records marked `Planned: true` identify open work. The [roadmap](../roadmap.md) lists what comes next.
 
 ## Domains and public behavior
 

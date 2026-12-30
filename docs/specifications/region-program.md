@@ -3,7 +3,7 @@
 A region program composes concrete graphs with structured control flow. It has
 `runtime_version: 3`, a `name` and a `body` region. The reference executor runs
 it through `RegionSession`; no backend advertises version 3, so plugins and
-backends reject it by version. See the [plan](../plans/regions.md) and
+backends reject it by version. See
 [DES-DYN-003](../architecture/dynamic-computation.md#des-dyn-003-compose-typed-regions-and-structured-control-flow).
 
 ## Regions

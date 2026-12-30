@@ -7,7 +7,7 @@ and `flex` (CPU). The library needs Rust 1.95 or later and has its own Cargo
 workspace and Bazel module, so the G0-IR core stays free of Burn.
 
 [Requirements](../../docs/requirements/burn.md) ·
-[Design](../../docs/architecture/burn.md) · [Plan](../../docs/plans/burn.md) ·
+[Design](../../docs/architecture/burn.md) ·
 [Dependency licenses](dependency-licenses.csv)
 
 ## Use

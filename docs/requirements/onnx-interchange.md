@@ -4,13 +4,13 @@ product_id: "G0-IR",
 
 # ONNX interchange
 
-Priorities are ONNX-specific. The [plan](../plans/onnx-interchange.md) defines prerequisites and scope; `REQ-DYN-001`–`REQ-DYN-004` remain separate static protection gates. Static, runtime-shape and forward Scan conversion are implemented for the approved profile.
+Priorities are ONNX-specific. The [plugin guide](../../plugins/onnx/README.md) lists the supported profile and the [design](../architecture/onnx-interchange.md) its scope; `REQ-DYN-001`–`REQ-DYN-004` remain separate static protection gates. Static, runtime-shape and forward Scan conversion are implemented for the approved profile.
 
 # `REQ-ONNX-001`: Define a versioned profile and representative corpus
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ONNX-001"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P0"
+- **Source:** "plugins/onnx/README.md / Reproduce the corpus"
 - **Method:** "Conformance"
 - **Backend:** "ONNX plugin"
 
@@ -26,7 +26,7 @@ The [P0 profile and reproducible corpus](../../plugins/onnx/README.md) record th
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ONNX-001"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P0 / Schnittstelle und Sicherheitsgrenzen"
+- **Source:** "plugins/onnx/README.md / Protocol and files; docs/specifications/plugin-protocol.md"
 - **Method:** "Integration"
 - **Backend:** "ONNX plugin"
 
@@ -42,7 +42,7 @@ The [protocol and file contract](../../plugins/onnx/README.md#protocol-and-files
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ONNX-002"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P1 / Export"
+- **Source:** "plugins/onnx/README.md / Export matrix"
 - **Method:** "Conformance"
 - **Backend:** "ONNX plugin, ONNX Runtime and Reference"
 
@@ -58,7 +58,7 @@ Static lowering is checked against the pinned verdicts for all 40 cases in both 
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ONNX-002"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P1 / Import"
+- **Source:** "plugins/onnx/README.md / Import matrix"
 - **Method:** "Differential"
 - **Backend:** "ONNX plugin, ONNX Runtime and Reference"
 
@@ -74,7 +74,7 @@ The framework-exported MLP and CNN, independent ONNX Runtime comparison, inline 
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ONNX-002"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P1 / Beide Richtungen und Integration"
+- **Source:** "plugins/onnx/README.md / Reproduce the corpus"
 - **Method:** "Differential"
 - **Backend:** "ONNX plugin, ONNX Runtime and Reference"
 
@@ -90,7 +90,7 @@ The acceptance suite exercises both static roundtrip directions, independent exe
 
 - **Parents:** ["PRD-003"]
 - **Design:** "DES-ONNX-003"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P2 / Shape-Vertrag"
+- **Source:** "plugins/onnx/README.md / Import matrix; docs/specifications/runtime-shapes.md"
 - **Method:** "Conformance"
 - **Backend:** "ONNX plugin and Reference"
 
@@ -106,7 +106,7 @@ The [runtime-shape contract](../specifications/runtime-shapes.md) and dynamic ro
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-ONNX-003"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P2 / Shape-Berechnung und Modellnachweis"
+- **Source:** "plugins/onnx/README.md / Import matrix; docs/specifications/runtime-shapes.md"
 - **Method:** "Differential"
 - **Backend:** "ONNX plugin, ONNX Runtime and Reference"
 
@@ -122,7 +122,7 @@ Shape-vector and attention cases are covered by runtime and independent ONNX Run
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ONNX-004"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P3"
+- **Source:** "plugins/onnx/README.md / P3 Custom-RNN; docs/specifications/scan-program.md"
 - **Method:** "Differential"
 - **Backend:** "ONNX plugin, ONNX Runtime and Reference"
 
@@ -137,7 +137,7 @@ The [Scan program contract](../specifications/scan-program.md) defines the accep
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ONNX-004"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P3 (deferred scope)"
+- **Source:** "docs/specifications/region-program.md"
 - **Method:** "Differential"
 - **Backend:** "ONNX plugin, ONNX Runtime and Reference"
 - **Planned:** true
@@ -152,7 +152,7 @@ The [Scan program contract](../specifications/scan-program.md) defines the accep
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ONNX-004"
-- **Source:** "docs/plans/onnx-interchange.md / ONNX-P3 (empty sequence runtime parity)"
+- **Source:** "plugins/onnx/README.md / P3 Custom-RNN; docs/specifications/scan-program.md"
 - **Method:** "Differential"
 - **Backend:** "ONNX Runtime and Reference"
 - **Planned:** true

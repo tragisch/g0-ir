@@ -149,5 +149,4 @@ and raw test data are preserved under `integrated-20261222-v3/mantra-full/`.
 The clean release candidate review remains a later release gate.
 
 [Requirements](../../../docs/requirements/backends.md#req-coreai-005-expose-an-optional-native-runtime) ·
-[Architecture](../../../docs/architecture/backends.md#des-coreai-003-prepared-native-inference) ·
-[Optimization plan](../../../docs/release-0.7-coreai.md)
+[Architecture](../../../docs/architecture/backends.md#des-coreai-003-prepared-native-inference)

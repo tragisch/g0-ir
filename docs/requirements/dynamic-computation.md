@@ -4,13 +4,13 @@ product_id: "G0-IR",
 
 # Planned dynamic computation
 
-Priorities P0–P4 and dependency gates are defined in the [expansion plan](../plans/dynamic-computation.md#freigabereihenfolge-und-aufwand). P0 applies to every implemented extension. P4 requires a separate scope decision. Runtime-shape P1 and the first forward Scan region of P2 are implemented. Static protection gates have corresponding conformance and comparative performance evidence; further extensions remain planned.
+Stages P0 to P4 group these records: P0 protects the static path, P1 adds runtime shapes, P2 structured control flow and state, P3 portable training, P4 native differentiation and further dynamics. P0 applies to every implemented extension. P4 requires a separate scope decision. Runtime-shape P1 and the first forward Scan region of P2 are implemented. Static protection gates have corresponding conformance and comparative performance evidence; further extensions remain planned.
 
 # `REQ-DYN-001`: Preserve the static graph API and interchange
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-DYN-001"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-001"
+- **Source:** "docs/specifications/graph.md"
 - **Method:** "Conformance"
 - **Backend:** "Core"
 
@@ -26,7 +26,7 @@ The static baseline snapshot, historical JSON layout, cycle rejection and existi
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-DYN-001"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-002"
+- **Source:** "docs/specifications/graph.md"
 - **Method:** "Integration"
 - **Backend:** "Reference and Rust"
 
@@ -42,7 +42,7 @@ The prepared schedule and lifetimes are checked across repeated execution and st
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-DYN-001"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-003"
+- **Source:** "docs/specifications/graph.md / Static memory planning"
 - **Method:** "Differential"
 - **Backend:** "Reference and Rust"
 
@@ -58,7 +58,7 @@ The acceptance suite compares the static plan snapshot and warm calling-thread a
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-DYN-001"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-004"
+- **Source:** "docs/specifications/graph.md / Optimization & backend handoff"
 - **Method:** "Conformance"
 - **Backend:** "Core and existing backends"
 
@@ -74,7 +74,7 @@ Acceptance compares all five existing CLI backend profiles and their optimized/u
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-DYN-002"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-005"
+- **Source:** "docs/specifications/runtime-shapes.md"
 - **Method:** "Differential"
 - **Backend:** "Reference"
 
@@ -90,7 +90,7 @@ The [runtime-shape contract](../specifications/runtime-shapes.md) and named runt
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-DYN-002"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-006"
+- **Source:** "docs/specifications/runtime-shapes.md"
 - **Method:** "Integration"
 - **Backend:** "Reference"
 
@@ -106,7 +106,7 @@ The [runtime-shape contract](../specifications/runtime-shapes.md) and named runt
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-DYN-002"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-007"
+- **Source:** "docs/specifications/runtime-shapes.md"
 - **Method:** "Differential"
 - **Backend:** "Reference and capable backends"
 
@@ -122,7 +122,7 @@ The [runtime-shape contract](../specifications/runtime-shapes.md) and named runt
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-DYN-003"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-008"
+- **Source:** "docs/specifications/region-program.md"
 - **Method:** "Reference"
 - **Backend:** "Reference"
 
@@ -138,7 +138,7 @@ The [region program contract](../specifications/region-program.md) (runtime vers
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-DYN-003"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-009"
+- **Source:** "docs/specifications/scan-program.md"
 - **Method:** "Reference"
 - **Backend:** "Reference"
 
@@ -154,7 +154,7 @@ The acceptance tests cover empty, one and several iterations, invalid signatures
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-DYN-004"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-010"
+- **Source:** "docs/requirements/product.md / PRD-002"
 - **Method:** "Reference"
 - **Backend:** "Reference"
 - **Planned:** true
@@ -171,7 +171,7 @@ Select a versioned PRNG algorithm, explicit state representation and uniform, ca
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-DYN-003"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-011"
+- **Source:** "docs/specifications/plugin-protocol.md"
 - **Method:** "Conformance"
 - **Backend:** "Reference, Rust and capable framework backends"
 
@@ -187,7 +187,7 @@ Reference, compiled standalone Rust and ONNX Runtime are exercised for the appro
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-DYN-005"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-012"
+- **Source:** "docs/requirements/product.md / PRD-001"
 - **Method:** "Integration"
 - **Backend:** "Core and capable training backends"
 - **Planned:** true
@@ -204,7 +204,7 @@ A training model explicitly identifies trainable parameters and persistent buffe
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-DYN-005"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-013"
+- **Source:** "docs/requirements/product.md / PRD-002"
 - **Method:** "Differential"
 - **Backend:** "PyTorch and TensorFlow"
 - **Planned:** true
@@ -221,7 +221,7 @@ The framework backends can derive gradients and update declared trainable parame
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-DYN-005"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-014"
+- **Source:** "docs/requirements/product.md / PRD-005"
 - **Method:** "Differential"
 - **Backend:** "PyTorch or TensorFlow, Reference and Rust"
 - **Planned:** true
@@ -238,7 +238,7 @@ A complete DQN application uses G0-IR-described Q and target networks while the 
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-DYN-006"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-015"
+- **Source:** "docs/requirements/product.md / PRD-002"
 - **Method:** "Differential"
 - **Backend:** "Reference"
 - **Planned:** true
@@ -255,7 +255,7 @@ If approved, native reverse-mode differentiation supports an explicitly enumerat
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-DYN-007"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-016"
+- **Source:** "docs/requirements/product.md / PRD-001"
 - **Method:** "Reference"
 - **Backend:** "Reference"
 - **Planned:** true
@@ -273,7 +273,7 @@ If a concrete approved use case exceeds structured regions and dynamic dimension
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-DYN-003"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-009 (deferred scope)"
+- **Source:** "docs/specifications/region-program.md"
 - **Method:** "Reference"
 - **Backend:** "Reference"
 
@@ -289,7 +289,7 @@ General structured loops carry explicitly typed values with a controlled invocat
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-DYN-003"
-- **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-011 (deferred scope)"
+- **Source:** "docs/specifications/plugin-protocol.md"
 - **Method:** "Conformance"
 - **Backend:** "Reference, Rust and capable framework backends"
 - **Planned:** true
@@ -306,7 +306,7 @@ Programs expose supported nested region, shape, state and RNG features through v
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-DYN-002"
-- **Source:** "docs/plans/cubecl-dynamic.md / D4; docs/specifications/runtime-shapes.md"
+- **Source:** "docs/specifications/runtime-shapes.md"
 - **Method:** "Conformance"
 - **Backend:** "Core and PyTorch frontend"
 
