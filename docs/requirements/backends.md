@@ -53,7 +53,7 @@ Load authored models on macOS 27 and predict with typed inputs.
 
 - **Parents:** ["PRD-009"]
 - **Design:** "DES-COREAI-003"
-- **Source:** "docs/release-0.7-coreai.md / Proposed architecture and entry points"
+- **Source:** "plugins/coreai/README.md / Native inference on Apple Silicon"
 - **Method:** "Integration"
 - **Backend:** "Core AI"
 
@@ -63,7 +63,7 @@ Load authored models on macOS 27 and predict with typed inputs.
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-COREAI-003"
-- **Source:** "docs/release-0.7-coreai.md / Performance and correctness acceptance"
+- **Source:** "plugins/coreai/README.md / Native inference on Apple Silicon"
 - **Method:** "Conformance"
 - **Backend:** "Core AI"
 
@@ -73,7 +73,7 @@ Load authored models on macOS 27 and predict with typed inputs.
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-COREAI-003"
-- **Source:** "docs/release-0.7-coreai.md / Implementation stages and acceptance gates"
+- **Source:** "plugins/coreai/README.md / Native inference on Apple Silicon"
 - **Method:** "Integration"
 - **Backend:** "Core AI"
 
@@ -83,7 +83,7 @@ Load authored models on macOS 27 and predict with typed inputs.
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-COREAI-004"
-- **Source:** "docs/release-0.7-coreai.md / Proposed architecture and entry points"
+- **Source:** "plugins/coreai/README.md / Native inference on Apple Silicon"
 - **Method:** "Integration"
 - **Backend:** "Core AI"
 
@@ -93,7 +93,7 @@ Load authored models on macOS 27 and predict with typed inputs.
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-COREAI-004"
-- **Source:** "docs/release-0.7-coreai.md / Performance and correctness acceptance"
+- **Source:** "plugins/coreai/README.md / Native inference on Apple Silicon"
 - **Method:** "Integration"
 - **Backend:** "Core AI"
 
@@ -103,7 +103,7 @@ Load authored models on macOS 27 and predict with typed inputs.
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-COREAI-005"
-- **Source:** "docs/plans/coreai-dynamic.md / E1"
+- **Source:** "plugins/coreai/README.md / Dynamic dimensions; docs/specifications/runtime-shapes.md"
 - **Method:** "Conformance"
 - **Backend:** "Core AI"
 
@@ -113,7 +113,7 @@ Load authored models on macOS 27 and predict with typed inputs.
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-COREAI-005"
-- **Source:** "docs/plans/coreai-dynamic.md / E2, E3"
+- **Source:** "plugins/coreai/README.md / Dynamic dimensions; docs/specifications/runtime-shapes.md"
 - **Method:** "Integration"
 - **Backend:** "Core AI"
 
