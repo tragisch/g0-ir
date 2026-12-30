@@ -19,4 +19,4 @@ Runtime extensions: [runtime-variable tensor shapes](runtime-shapes.md) (version
 
 Machine-readable schemas ship with the Rust crate: [graph JSON](../../crates/g0-ir/spec/g0-ir-json.schema.json)
 and [capabilities](../../crates/g0-ir/spec/capabilities.schema.json).
-For usage examples see the [guides](../README.md#user-guides).
+For usage examples see the [guides](../README.md#guides).

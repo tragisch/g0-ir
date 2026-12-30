@@ -4,13 +4,13 @@ product_id: "G0-IR",
 
 # Planned complementary roadmap requirements
 
-These work packages extend the [dynamic computation plan](../plans/dynamic-computation.md#abdeckung-der-bestehenden-roadmap). P2 is high priority for applicable dynamic algorithms; P3 is medium priority and P4 is demand-driven. Each work package requires its own scope approval; R2 is required for variable-width beam search acceptance.
+These work packages complement the [dynamic computation requirements](dynamic-computation.md). P2 is high priority for applicable dynamic algorithms; P3 is medium priority and P4 is demand-driven. Each work package requires its own scope approval; R2 is required for variable-width beam search acceptance.
 
 # `REQ-ROAD-001`: Specify complex tensor semantics
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-ROAD-001"
-- **Source:** "docs/plans/dynamic-computation.md / R1; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Conformance"
 - **Backend:** "Core and capable backends"
 - **Planned:** true
@@ -27,7 +27,7 @@ Complex numbers have explicit versioned logical types, layouts, operations and w
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-ROAD-001"
-- **Source:** "docs/plans/dynamic-computation.md / R1; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Conformance"
 - **Backend:** "Core and capable backends"
 - **Planned:** true
@@ -44,7 +44,7 @@ An independently versioned sparse tensor profile defines representation, index a
 
 - **Parents:** ["PRD-001"]
 - **Design:** "DES-ROAD-001"
-- **Source:** "docs/plans/dynamic-computation.md / R1; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Conformance"
 - **Backend:** "Core and capable backends"
 - **Planned:** true
@@ -61,7 +61,7 @@ Structured values such as tables and strings use independently scoped types, lay
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-ROAD-002"
-- **Source:** "docs/plans/dynamic-computation.md / R2; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Reference"
 - **Backend:** "Reference and Rust"
 - **Planned:** true
@@ -78,7 +78,7 @@ Versioned CumSum defines axis, supported dtypes and inclusive/exclusive semantic
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-ROAD-002"
-- **Source:** "docs/plans/dynamic-computation.md / R2; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Reference"
 - **Backend:** "Reference and Rust"
 - **Planned:** true
@@ -95,7 +95,7 @@ Versioned TopK returns corresponding typed values and indices with a defined axi
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-ROAD-003"
-- **Source:** "docs/plans/dynamic-computation.md / R3; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Reference"
 - **Backend:** "Reference and capable backends"
 - **Planned:** true
@@ -112,7 +112,7 @@ FFT/IFFT define complex input/output layout, axes, lengths and normalization; de
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-ROAD-004"
-- **Source:** "docs/plans/dynamic-computation.md / R4; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Differential"
 - **Backend:** "Reference, Rust and capable plugin backends"
 - **Planned:** true
@@ -129,7 +129,7 @@ Native low-bit kernels define integer accumulation, scales, zero points, roundin
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-ROAD-005"
-- **Source:** "docs/plans/dynamic-computation.md / R5; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Reference"
 - **Backend:** "Reference and capable streaming backends"
 - **Planned:** true
@@ -146,7 +146,7 @@ A streaming profile defines sample/frame rates, block sizes, time base, bounded 
 
 - **Parents:** ["PRD-005"]
 - **Design:** "DES-ROAD-006"
-- **Source:** "docs/plans/dynamic-computation.md / R6; docs/guides/scope.md / Current limits and roadmap"
+- **Source:** "docs/guides/scope.md / Current limits and roadmap"
 - **Method:** "Differential"
 - **Backend:** "Capable GPU backend"
 - **Planned:** true

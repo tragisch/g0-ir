@@ -65,5 +65,5 @@ binary `first.vex` document. Successful generation and compilation can be silent
 With Graphviz installed, `dot -Tpng first.dot > first.png` creates an image.
 With VeX installed, open `first.vex` to inspect the editable graph.
 
-Next try the [Rust builder](rust-api.md), [a framework model](frontends.md),
+Next try the [Rust API](https://docs.rs/g0-ir), [a framework model](frontends.md),
 or the [CLI guide](cli.md). See [troubleshooting](troubleshooting.md) for errors.

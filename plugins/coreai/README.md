@@ -89,8 +89,7 @@ runtime dimension, so the session rejects such requests before any write.
 Input storage is sized for the current binding. The `cpu` policy is refused
 for dynamic models: with coreai-core 1.0.0b2 on macOS 27.4 the CPU-only
 specialization returned a batched MatMul with wrong extents inside the
-transformer, while `auto`, `gpu` and `ane` were correct. The plan is in
-[docs/plans/coreai-dynamic.md](../../docs/plans/coreai-dynamic.md).
+transformer, while `auto`, `gpu` and `ane` were correct.
 
 ### Swift API
 
