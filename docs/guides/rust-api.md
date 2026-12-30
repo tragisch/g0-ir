@@ -10,7 +10,7 @@ g0-ir = { path = "/path/to/G0-IR/crates/g0-ir" }
 ```
 
 For the published release use `g0-ir = "0.5.0"` (see [release status](../../README.md#release-status)).
-Use the source checkout for 0.6.0 runtime shapes and Scan programs. Copy the following into
+Use the source checkout for 0.9.0 runtime shapes, Scan and region programs. Copy the following into
 `src/main.rs` and run `cargo run`.
 
 ```rust
@@ -42,7 +42,7 @@ Additional entry points:
 - Typed inputs: `executor.execute_typed(&[("x", TensorValue::F32(vec![1.0, 2.0]))])`
 - External weights (`.girw`): `WeightPackageBuilder`, `FileWeightResolver`, `ReferenceExecutor::new_with_resolver(...)`, `backends::rust::emit_with_resolver(...)`
 - Generic backend preparation: `backends::prepare(&graph, &capabilities)` returns a validated, optimized `ExecutionPlan`
-- Templates: `serialization::json::from_json_with_dimensions(text, &bindings)` and `declared_dimensions(text)`
+- Templates: `serialization::json::from_json_with_dimensions(text, &bindings)` and `declared_dimensions(text)`; `RuntimeGraph::from_template(text)` (or `serialization::json::template_to_runtime(text)` for the envelope) loads a template for a `RuntimeSession`
 - Recurrent state: `graph.add_state(input, output)` (or `add_state_with_depth(input, output, k)` for a delay of `k` steps), `executor.initial_state()`, `executor.execute_step(&mut state, &inputs)`
 
 See the [crate guide](../../crates/g0-ir/README.md) and [examples](../../crates/g0-ir/examples).

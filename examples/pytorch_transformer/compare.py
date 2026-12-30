@@ -81,8 +81,8 @@ def main() -> None:
                         help="reuse existing .g0-ir.json/.girw")
     parser.add_argument("--inputs", type=int, default=8,
                         help="number of additional random batches")
-    parser.add_argument("--iterations", type=int, default=200,
-                        help="iterations per input for timing (0 = disable)")
+    parser.add_argument("--iterations", type=int, default=0,
+                        help="iterations per input for optional timing (default: disabled)")
     parser.add_argument("--backend", choices=["rust", "nm_lib", "nm_lib_raw", "pytorch"],
                         default="rust",
                         help="target backend to compare against PyTorch")
@@ -114,7 +114,10 @@ def main() -> None:
         started = time.perf_counter()
         run(["rustc", "--edition=2021", "-O", "-C", "target-cpu=native",
              str(HERE / "harness.rs"), "-o", str(binary)], cwd=ROOT)
-        print(f"compiled in {time.perf_counter() - started:.1f} s -> {binary.relative_to(HERE)}")
+        if args.iterations:
+            print(f"compiled in {time.perf_counter() - started:.1f} s -> {binary.relative_to(HERE)}")
+        else:
+            print(f"compiled -> {binary.relative_to(HERE)}")
         command = [str(binary), str(args.iterations)]
         label = "Rust"
     elif args.backend == "pytorch":

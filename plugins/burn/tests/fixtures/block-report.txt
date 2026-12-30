@@ -1,0 +1,15 @@
+parameter norm.gamma omsivnl73f80a [8] float32 1
+parameter norm.beta 4s191mvko3odu [8] float32 2
+parameter attention.query.weight s2i8k1o2fbrnq [8x8] float32 5
+parameter attention.query.bias k4uc92drov812 [8] float32 7
+parameter attention.key.weight k1c6ufqsrk69k [8x8] float32 14
+parameter attention.key.bias kst4ur440arb4 [8] float32 16
+parameter attention.value.weight fu76kvfn976p6 [8x8] float32 23
+parameter attention.value.bias snsgus7mmeru8 [8] float32 25
+parameter attention.output.weight dp8u8aagpa924 [8x8] float32 40
+parameter attention.output.bias 0sm1a22bjfvim [8] float32 42
+parameter hidden.weight pqu5ig8bm2p1c [8x16] float32 48
+parameter hidden.bias f26gdd78idoeq [16] float32 50
+parameter output.weight a1tt9on75mr1s [16x8] float32 56
+parameter output.bias 9ehe7ge81g4gu [8] float32 58
+constant 39:NumericFloat.DivScalar.scalar [] float32 33

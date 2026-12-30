@@ -1,0 +1,140 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+rust_library(
+    name = "g0_ir_cubecl",
+    srcs = [
+        "src/kernels.rs",
+        "src/lib.rs",
+        "src/relu.rs",
+        "src/runtime.rs",
+        "src/runtime_kernels.rs",
+        "src/scan.rs",
+        "src/session.rs",
+    ],
+    edition = "2021",
+    deps = ["@g0_ir//crates/g0-ir:g0_ir_lib"] + select({
+        "@platforms//os:macos": ["@cubecl_crates//:cubecl"],
+        "//conditions:default": [],
+    }),
+)
+
+rust_binary(
+    name = "g0-ir-cubecl",
+    srcs = [
+        "src/main.rs",
+        "src/smoke.rs",
+    ],
+    crate_root = "src/main.rs",
+    edition = "2021",
+    target_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:aarch64",
+    ],
+    deps = [
+        ":g0_ir_cubecl",
+        "@cubecl_crates//:cubecl",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+)
+
+rust_binary(
+    name = "g0-ir-cubecl-run",
+    srcs = ["src/bin/g0-ir-cubecl-run.rs"],
+    crate_root = "src/bin/g0-ir-cubecl-run.rs",
+    edition = "2021",
+    target_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:aarch64",
+    ],
+    deps = [
+        ":g0_ir_cubecl",
+        "@cubecl_crates//:serde_json",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+)
+
+rust_test(
+    name = "profile_test",
+    size = "small",
+    srcs = ["tests/profile_test.rs"],
+    compile_data = ["tests/target-profile.json"],
+    data = [
+        "@g0_ir//crates/g0-ir:tests/fixtures/runtime-attention.json",
+        "@g0_ir//tools/testing/conformance:corpus",
+    ],
+    edition = "2021",
+    deps = [
+        ":g0_ir_cubecl",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+)
+
+# Explicit device test: ordinary core builds never select this target.
+rust_test(
+    name = "metal_smoke_test",
+    size = "small",
+    srcs = ["src/smoke.rs"],
+    edition = "2021",
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:aarch64",
+    ],
+    deps = ["@cubecl_crates//:cubecl"],
+)
+
+rust_test(
+    name = "scan_test",
+    size = "small",
+    srcs = ["tests/scan_test.rs"],
+    compile_data = ["tests/fixtures/custom-rnn.json"],
+    data = ["@g0_ir//crates/g0-ir:tests/fixtures/conformance/standalone_activation.g0-ir.json"],
+    edition = "2021",
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:aarch64",
+    ],
+    deps = [
+        ":g0_ir_cubecl",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+)
+
+rust_test(
+    name = "session_test",
+    size = "medium",
+    srcs = ["tests/session_test.rs"],
+    compile_data = glob(["tests/fixtures/*.json"]),
+    data = [
+        ":g0-ir-cubecl-run",
+        "@g0_ir//crates/g0-ir:tests/fixtures/runtime-attention.json",
+        "@g0_ir//crates/g0-ir:tests/fixtures/runtime-attention-ort.txt",
+    ],
+    edition = "2021",
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:aarch64",
+    ],
+    deps = [
+        ":g0_ir_cubecl",
+        "@cubecl_crates//:serde_json",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+)
+
+rust_binary(
+    name = "g0-ir-cubecl-bench",
+    srcs = ["src/bin/g0-ir-cubecl-bench.rs"],
+    edition = "2021",
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:aarch64",
+    ],
+    deps = [
+        ":g0_ir_cubecl",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+)

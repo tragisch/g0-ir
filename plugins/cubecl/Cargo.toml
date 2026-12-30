@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "g0-ir-cubecl"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "Optional native Metal backend for G0-IR."
+
+[dependencies]
+g0-ir = { path = "../../crates/g0-ir" }
+cubecl = { version = "=0.11.4", default-features = false, features = ["std", "metal-native"] }
+serde_json = "=1.0.157"

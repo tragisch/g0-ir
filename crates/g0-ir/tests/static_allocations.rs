@@ -215,3 +215,87 @@ fn scan_peak_memory_excludes_iteration_sized_carry_history() {
         );
     }
 }
+
+// verifies: REQ-DYN-017
+#[test]
+fn while_peak_memory_is_constant_across_iteration_counts() {
+    use g0_ir::{Region, RegionPort, RegionProgram, RegionSession, RegionStep, RegionType};
+    let scalar = || RegionType::new(DType::Float32, Vec::<usize>::new());
+    let wide = || RegionType::new(DType::Float32, [256]);
+    let ports = || {
+        vec![
+            RegionPort::new("i", scalar()),
+            RegionPort::new("n", scalar()),
+            RegionPort::new("acc", wide()),
+        ]
+    };
+    let names = |list: &[&str]| list.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+    let ty = |shape: &[usize]| TensorType::new(DType::Float32, shape.to_vec());
+    let mut condition = Graph::new("condition");
+    let i = condition.input("i", ty(&[])).unwrap();
+    let n = condition.input("n", ty(&[])).unwrap();
+    condition.input("acc", ty(&[256])).unwrap();
+    let c = condition.compare("c", Operation::Less, i, n).unwrap();
+    condition.set_output(c).unwrap();
+    let mut step = Graph::new("step");
+    let i = step.input("i", ty(&[])).unwrap();
+    let n = step.input("n", ty(&[])).unwrap();
+    let acc = step.input("acc", ty(&[256])).unwrap();
+    let one = step.constant_f32("one", ty(&[]), vec![1.0]).unwrap();
+    let zero = step.constant_f32("zero", ty(&[]), vec![0.0]).unwrap();
+    let next = step.add("next", i, one).unwrap();
+    let same = step.add("same", n, zero).unwrap();
+    let acc2 = step.add("acc2", acc, one).unwrap();
+    step.set_output(next).unwrap();
+    step.set_output(same).unwrap();
+    step.set_output(acc2).unwrap();
+    let body = Region {
+        inputs: ports(),
+        steps: vec![RegionStep::While {
+            inputs: names(&["i", "n", "acc"]),
+            condition: Region {
+                inputs: ports(),
+                steps: vec![RegionStep::Graph {
+                    graph: condition,
+                    inputs: names(&["i", "n", "acc"]),
+                    outputs: names(&["c"]),
+                }],
+                outputs: names(&["c"]),
+            },
+            body: Region {
+                inputs: ports(),
+                steps: vec![RegionStep::Graph {
+                    graph: step,
+                    inputs: names(&["i", "n", "acc"]),
+                    outputs: names(&["i2", "n2", "acc2"]),
+                }],
+                outputs: names(&["i2", "n2", "acc2"]),
+            },
+            outputs: names(&["i_end", "n_end", "acc_end"]),
+        }],
+        outputs: names(&["acc_end"]),
+    };
+    let session = RegionSession::new(RegionProgram::new("memory", body).unwrap()).unwrap();
+    let tensor = |shape: Vec<usize>, data: Vec<f32>| RuntimeTensor {
+        dtype: DType::Float32,
+        shape,
+        value: TensorValue::F32(data),
+    };
+    let mut baseline = None;
+    for steps in [1usize, 13, 1000] {
+        let inputs = [
+            tensor(vec![], vec![0.0]),
+            tensor(vec![], vec![steps as f32]),
+            tensor(vec![256], vec![0.0; 256]),
+        ];
+        drop(session.execute(&inputs, steps).unwrap());
+        let (output, stats) = measure(|| session.execute(&inputs, steps).unwrap());
+        assert_eq!(output[0].value.as_f32().unwrap(), vec![steps as f32; 256]);
+        let peak = *baseline.get_or_insert(stats.peak);
+        assert!(
+            stats.peak <= peak,
+            "peak grew with {steps} iterations: {} > {peak}",
+            stats.peak
+        );
+    }
+}

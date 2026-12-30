@@ -2,12 +2,12 @@
 product_id: "G0-IR",
 +++
 
-# Proposed runtime preparation boundary
+# Runtime preparation boundary
 
 # `DES-PREP-001`: Separate concrete preparation from session cache policy
 
 - **Manual Verification:** true
-- **Source:** "docs/release-0.6.md / Delivery B"
+- **Source:** "docs/requirements/preparation.md"
 
 [RuntimeSession](../../crates/g0-ir/src/runtime/dynamic.rs) currently stores
 shape keys and ReferenceExecutor instances. Keep this concrete representation

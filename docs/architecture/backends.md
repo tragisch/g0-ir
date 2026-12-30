@@ -18,6 +18,29 @@ Use the profile for operations, output count and storage. Validate selector and 
 
 Lower supported nodes to Python authoring calls. Resolve external float weights when requested. Loading and predicting require the macOS 27 runtime.
 
+# `DES-COREAI-003`: Prepared native inference
+
+- **Manual Verification:** true
+- **Source:** "docs/release-0.7-coreai.md"
+
+Keep the Rust emitter and Python authoring path. Add an optional macOS 27 Swift module and runner that load the resulting model, select one named inference function and own its concrete input descriptors and reusable NDArrays. The native session serializes inference calls, validates every input before writing it and returns independently owned results. Use contiguous mutable views for input copies, respecting strides and scalar types. Keep model preparation, buffer accounting, failure recovery and teardown within the plugin. The portable core and emitter build independently of the SDK.
+
+A package-internal invocation boundary allows the native regression test to call the real prepared Core AI function with a missing port after writing a valid request. The execution guard releases on failure, successful calls are counted only after an owned result is validated, and the next valid call overwrites the prepared inputs.
+
+# `DES-COREAI-004`: Model specialization and execution evidence
+
+- **Manual Verification:** true
+- **Source:** "docs/release-0.7-coreai.md"
+
+Expose auto, CPU-only and GPU/Neural Engine preferences at model load. Use platform-supported specialization options and report selected policy, availability, fallback semantics and observable execution events. Reuse prepared resources for the session's model, binding and options. Distinguish declared preferences from observed hardware placement. Measure setup, warm host-to-host inference, data transfers, resource reuse and first call independently using equivalent inputs, weights and numerical acceptance across backends.
+
+# `DES-COREAI-005`: Dynamic dimensions in one prepared session
+
+- **Manual Verification:** true
+- **Source:** "docs/plans/coreai-dynamic.md"
+
+Runtime graphs reach the Core AI plugin through the runtime version 1 envelope. The plugin lowers the loaded topology with the same code as static graphs but writes `-1` for every port dimension that is not fixed and computes copy-zero Reshape targets with `get_shape`, `slice_` and `concat` on `uint32` pieces. Lowerings that read extents of non-constant values are not allowed for runtime graphs, so placeholder extents never reach emitted constants. Core AI keeps the dimensions dynamic in the authored model. The native session accepts dynamic ports, checks rank, dtype and fixed extents, resolves the dynamic dimensions of each input descriptor for the request and reallocates input storage only when the binding changes. The output descriptor's fixed extents are checked against the result.
+
 # `DES-TORCH-001`: PyTorch module
 
 - **Manual Verification:** true

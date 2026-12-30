@@ -1,6 +1,6 @@
 # Backend capabilities
 
-This matrix inventories the advertised capability profiles of the 0.6.0
+This matrix inventories the advertised capability profiles of the 0.9.0
 candidate for static graphs. See the [ONNX conversion profile](../../plugins/onnx/README.md),
 [runtime shapes](../specifications/runtime-shapes.md) and [Scan](../specifications/scan-program.md) for additional coverage. Use it to select prospective targets before converting a model.
 
@@ -22,6 +22,7 @@ g0-ir capabilities pytorch
 g0-ir capabilities tensorflow
 g0-ir capabilities coreai
 g0-ir capabilities nm_lib
+g0-ir capabilities cubecl # when the optional plugin is installed
 ```
 
 Install the included plugins as described in the [installation guide](installation.md).
@@ -112,3 +113,24 @@ weights inlined by G0-IR using `--weights`. PyTorch rejects delayed feedback and
 | `Clip` | Listed | Listed | Limited | — | — |
 | `ReduceMin` | Listed | Listed | — | — | — |
 | `ArgMax` | Listed | Listed | — | — | — |
+
+## CubeCL Metal (optional 0.7 backend)
+
+| Feature | CubeCL |
+| --- | --- |
+| Device | Apple Silicon, native Metal |
+| Data type and layout | Contiguous FP32, rank 0–4, positive extents |
+| MatMul | Rank 2–4, batch broadcasting |
+| Elementwise | Add, Mul, Div (broadcast), ReLU, Tanh; subnormal values flush to signed zero |
+| ONNX ReLU and Identity | `Where(Less(x, 0), 0, x)` with a scalar zero runs as one NaN-preserving ReLU, `Where(c, x, x)` with a constant scalar `bool` as a copy; `Less`, `Where` and `bool` only in these forms |
+| Shape and reduction | Reshape, Transpose, last-axis Softmax, ReduceSum/Mean |
+| Normalization | LayerNorm over trailing axes, optional scale and bias |
+| Weights and ports | Inline/GIRW FP32, multiple inputs/outputs |
+| Runtime shapes | Runtime version 1 in the plugin, the runner and `CubeClRuntimeSession` |
+| Scan programs | Runtime version 2 in the plugin, the runner (`--budget`) and `CubeClScanSession`; body prepared once, carry via the host per step |
+| Unsupported | State, quantization, explicit layout, other dtypes and operations |
+
+The [CubeCL guide](../../plugins/cubecl/README.md) describes the isolated
+build and persistent runner. The native corpus accepts 8 of 40 graphs.
+Transformer blocks run with multi-head attention, LayerNorm and ReLU feed-forward
+layers. Attention masks, GELU and token embeddings are rejected.

@@ -297,6 +297,18 @@ impl Capabilities {
             .any(|candidate| candidate == dtype)
     }
 
+    /// Check a runtime version 1 model: the opset, outputs, dtypes, constant
+    /// data and operations of its loaded topology. Profile limits are left
+    /// out because they may depend on extents that are only known when a
+    /// shape is bound; the backend checks them then.
+    // links: DES-PLG-001
+    // satisfies: REQ-PLG-005
+    pub fn check_runtime(&self, model: &crate::RuntimeGraph) -> Result<(), BackendError> {
+        let mut profile = self.clone();
+        profile.limits.clear();
+        profile.check_validated(model.graph())
+    }
+
     /// Validates `graph` and checks it against these capabilities.
     // links: DES-CAP-002
     // satisfies: REQ-CAP-004

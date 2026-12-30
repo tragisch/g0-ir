@@ -15,8 +15,10 @@ for the status of each designated test.
 | [TensorFlow](../../plugins/tensorflow/README.md) | 23 | 17 | 0 | 23 | CPU inference, SavedModel reload and reimport |
 | Core AI | 31 | 9 | 0 | 31 | Seven profile and two role rejections. Compare single outputs with 1e-4 relative tolerance |
 | nm_lib | 24 | 16 | 0 | 24 | Manifest split, real FFI session and flat float32 outputs |
+| [CubeCL](../../plugins/cubecl/README.md) | 8 | 32 | 0 | 8 | Native Metal ARM64, static FP32, separate Bazel module |
 
 Full local verification requires the Core AI, PyTorch and TensorFlow environments and the nm_lib archive.
+CubeCL uses the explicit `--cubecl` option of the Mantra pilot and the [release evidence](../../plugins/cubecl/verification/README.md).
 Use `G0_IR_REQUIRE_BACKENDS=1 cargo test --workspace --all-targets` and
 `cargo test -p g0-ir-nm_lib --features ffi`. Bazel compiles and executes the emitted Rust
 in both optimization modes using the registered Rust toolchain. The default

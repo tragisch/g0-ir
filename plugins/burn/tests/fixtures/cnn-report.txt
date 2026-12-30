@@ -1,0 +1,8 @@
+parameter conv.weight e0lks9e5d12vm [4x1x3x3] float32 1
+parameter conv.bias tlpsls4eqmm34 [4] float32 2
+parameter norm.gamma s2d3nk3kup86s [4] float32 4
+parameter norm.beta ofqv2ka2tinqu [4] float32 5
+parameter norm.running_mean 5h1djmbcg44vo [4] float32 6
+parameter norm.running_var 0fs465lthbp4q [4] float32 7
+parameter head.weight gc2bvt9ctf40a [64x3] float32 12
+parameter head.bias 6gi3pks5t67lm [3] float32 14

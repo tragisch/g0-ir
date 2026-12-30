@@ -540,3 +540,40 @@ fn cli_preserves_quantized_references_supported_by_the_plugin() {
     assert!(stderr(&plugin.g0_ir(&args)).contains("invalid weight package"));
     assert_eq!(plugin.runs(), 1);
 }
+
+// verifies: REQ-PLG-002
+#[test]
+fn runtime_envelopes_reach_only_advertising_backends_whose_profile_accepts_them() {
+    let plugins = PluginDir::new("runtime");
+    plugins.script("g0-ir-echo", ECHO);
+    let envelope = root().join("tests/fixtures/runtime-attention.json");
+    let envelope = envelope.to_str().unwrap();
+    let profile = |operations: &[Operation], runtime: bool| {
+        let mut profile = Capabilities::new("echo")
+            .with_opset_versions([5])
+            .with_operations(operations.iter().cloned())
+            .with_dtypes([DType::Float32]);
+        if runtime {
+            profile.runtime_versions = vec![1];
+        }
+        plugins.file("echo.profile.json", &profile.to_profile_json());
+    };
+    let all = [
+        Operation::Input,
+        Operation::Constant,
+        Operation::Transpose,
+        Operation::MatMul,
+        Operation::Mul,
+        Operation::Softmax,
+    ];
+    profile(&all, false);
+    assert!(stderr(&plugins.g0_ir(&["echo", envelope])).contains("runtime_version 1"));
+    // Operations are checked before the plugin runs.
+    profile(&all[..2], true);
+    assert!(stderr(&plugins.g0_ir(&["echo", envelope])).contains("Transpose"));
+    assert_eq!(plugins.runs(), 0);
+    profile(&all, true);
+    let output = stdout(&plugins.g0_ir(&["echo", envelope]));
+    assert_eq!(plugins.runs(), 1);
+    assert!(output.ends_with(&fs::read_to_string(envelope).unwrap()));
+}

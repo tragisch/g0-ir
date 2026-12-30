@@ -53,6 +53,12 @@ weights that change with the size) raises `DimensionError`. Models that only
 trace for some sizes (positional tables, fixed `view` targets) need fitting
 `dimension_sizes`.
 
+`expand` to the input's own shape, which `torch.export` writes when it lowers a
+batched `matmul`, is left out of the graph.
+
+A template also runs dynamically: `RuntimeGraph::from_template` in the Rust
+core converts it once into a runtime version 1 model for a `RuntimeSession`.
+
 ### Python API
 
 ```python

@@ -35,15 +35,17 @@ The goal column lists suffixes of [product goals](product.md).
 | [CLI](cli.md) | 005 | Commands, help, invocation, graph diagnostics, streams, output directories, process status and options below |
 | [PLG](cli.md) | 005 | Frontend import, backend discovery, profile handshake, canonical stdin, forwarding, output files, rejection and exit status |
 | [CONF](conformance.md) | 005 | [Corpus contract](../specifications/conformance.md#contract), verdict per graph, pinned split, typed shape/order and numerical comparison |
-| [COREAI](backends.md) | 005 | [Core AI](../../plugins/coreai/README.md), opsets 1–3, single output, float and selector roles, external f32, authoring |
+| [COREAI](backends.md) | 002, 005, 006, 009 | [Core AI](../../plugins/coreai/README.md), opsets 1–3, single output, float and selector roles, external f32, authoring, optional native inference, prepared sessions, specialization, runtime graphs with dynamic dimensions and [verification](../../plugins/coreai/verification/README.md). |
 | [TORCH](backends.md) | 005 | [PyTorch](../../plugins/pytorch/README.md), ATen mapping, builtins and scripts, symbolic export, weight threshold, parameter/buffer roles |
 | [NMLIB](backends.md) | 005 | [nm_lib](../../plugins/nm_lib/README.md), committed profile, prepared JSON, optional C session and model directory |
 | [TF](backends.md) | 005 | [TensorFlow](../../plugins/tensorflow/README.md), module, parameter roles, weights, [import and SavedModel](conversion.md) |
 | [XFW](conversion.md) | 005 | PyTorch and TensorFlow conversion through G0-IR |
 | [BLD](release.md) | 009 | Bazel pin, registered Rust, generated Rust compiler, native tests, Cargo inventory, isolated optional SDKs and tools |
 | [REL](release.md) | 009 | Stable API surface, package contents, minimum compiler and approved first-party crates |
+| [CUBECL](cubecl.md) | 002, 003, 004, 005, 006, 009 | Optional Metal backend, verified contracts 001–013 including the transformer operations, runtime session 014–015, runtime-size kernels 016, runtime graphs in plugin and runner 017, dynamic transformer from ONNX and PyTorch 018, Scan programs and Tanh 019–020, concrete graph lowering, weight/session lifetime, fusion, conformance and deployment |
+| [BURN](burn.md) | 001, 002, 003, 005, 009 | Burn capture frontend, operation profile, parameter identity, weights and cross-backend predictions |
 | [PREP](preparation.md) | 002, 006 | Planned concrete runtime preparation, cache reuse and recovery |
-| [DYN](dynamic-computation.md) | 001, 002, 005, 006 | Static protection, runtime shapes and bounded Scan. Further control flow, state, RNG and training remain planned |
+| [DYN](dynamic-computation.md) | 001, 002, 005, 006 | Static protection, runtime shapes, bounded Scan, typed If and While regions on the reference executor (008, 017) and runtime conversion of framework templates (019). Region backends, state, RNG and training remain planned |
 | [ROAD](roadmap.md) | 001, 002, 005, 006 | Planned complementary profiles, numerical operations, quantized kernels, streaming and GPU compute |
 | [ONNX](onnx-interchange.md) | 002, 003, 005 | ONNX import/export, runtime shapes and forward Scan. Further control flow remains planned |
 | [DOT](exports.md) | 005 | Directed graph, typed edges and output markers |

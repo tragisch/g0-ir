@@ -61,6 +61,41 @@ pub trait Backend {
     fn capabilities(&self) -> Capabilities;
 
     fn emit(&self, graph: &Graph, options: &EmitOptions) -> Result<BackendOutput, BackendError>;
+
+    /// Emit a runtime version 1 model. [`crate::plugin::serve`] calls it only
+    /// if [`Backend::capabilities`] advertises runtime version 1, after the
+    /// operations and dtypes of the model passed
+    /// [`Capabilities::check_runtime`]. `document` is the envelope as
+    /// received. Shape-dependent rules are left to the backend.
+    fn emit_runtime(
+        &self,
+        model: &crate::RuntimeGraph,
+        document: &str,
+        options: &EmitOptions,
+    ) -> Result<BackendOutput, BackendError> {
+        let _ = (model, document, options);
+        Err(BackendError::Other {
+            backend: self.name().to_string().into(),
+            message: "runtime_version 1 is unsupported".into(),
+        })
+    }
+
+    /// Emit a runtime version 2 Scan program. [`crate::plugin::serve`] calls
+    /// it only if [`Backend::capabilities`] advertises runtime version 2,
+    /// after the body passed [`Capabilities::check`]. `document` is the
+    /// program as received.
+    fn emit_scan(
+        &self,
+        model: &crate::ScanModel,
+        document: &str,
+        options: &EmitOptions,
+    ) -> Result<BackendOutput, BackendError> {
+        let _ = (model, document, options);
+        Err(BackendError::Other {
+            backend: self.name().to_string().into(),
+            message: "runtime_version 2 is unsupported".into(),
+        })
+    }
 }
 
 /// Optimized graph and stable topological node order checked against a

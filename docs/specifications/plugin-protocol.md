@@ -92,7 +92,9 @@ Runtime version 1 is passed as a validated, unspecialized envelope only to
 plugins advertising that runtime version. The plugin checks dynamic shape
 rules and unsupported relationships; static generic optimization is not
 applied to the envelope. Legacy plugins require an explicit concrete
-specialization. Binary-file exporters describe their output bundle contract
+specialization. A Rust plugin implements `Backend::emit_runtime`; `plugin::serve`
+calls it with the loaded `RuntimeGraph` and the envelope as received, after
+`Capabilities::check_runtime` checked operations and dtypes. Binary-file exporters describe their output bundle contract
 and report success only after publishing and validating it.
 
 [Scan programs](scan-program.md) use runtime version 2. A capable external

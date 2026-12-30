@@ -1,0 +1,26 @@
+{
+  "profile_version": 1,
+  "backend": "cubecl",
+  "g0_ir": {"format_versions": [4], "opset_versions": [1, 2, 3, 4, 5]},
+  "dtypes": ["float32"],
+  "supports_multiple_outputs": true,
+  "supports_quantization": false,
+  "supports_external_weights": true,
+  "external_storage_dtypes": ["float32"],
+  "requires_constant_data": true,
+  "operations": [
+    {"name": "Input"},
+    {"name": "Constant"},
+    {"name": "MatMul"},
+    {"name": "Add"},
+    {"name": "Mul"},
+    {"name": "Div"},
+    {"name": "ReLU"},
+    {"name": "LayerNorm"},
+    {"name": "Reshape"},
+    {"name": "Transpose"},
+    {"name": "Softmax", "rules": ["last_axis"]},
+    {"name": "ReduceSum"},
+    {"name": "ReduceMean"}
+  ]
+}

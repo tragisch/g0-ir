@@ -45,6 +45,11 @@ The ONNX tests can run independently on macOS and Linux with
 `tools/mantra:pilot -- --check-release --onnx`, using the pinned environment
 without requiring Core AI or the other optional runtime environments.
 
+On macOS 27 ARM64, add `--coreai-native` to the Mantra pilot for the optional
+Swift session and runner tests. Attach an existing matching comparative
+artifact with `--coreai-benchmark-evidence=/absolute/path/to/comparison-run`.
+See [native Core AI verification](../plugins/coreai/verification/README.md).
+
 Set `NM_LIB_DIR` to an external nm_lib source directory to include its
 profile comparison. The manual [FFI tests](../plugins/nm_lib/README.md)
 also require a host-compatible static archive:

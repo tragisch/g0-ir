@@ -242,6 +242,7 @@ mod evaluation;
 mod executor;
 mod memory;
 mod plan;
+pub(crate) mod region;
 mod scan;
 mod state;
 mod value;
@@ -253,6 +254,9 @@ pub use dynamic::{
 pub(crate) use evaluation::evaluate_node;
 pub(crate) use memory::{
     quant_granularity, quantization_zero_points, quantized_bits, quantized_signed,
+};
+pub use region::{
+    Region, RegionCounts, RegionPort, RegionProgram, RegionSession, RegionStep, RegionType,
 };
 pub use scan::{ScanModel, ScanSession};
 pub use state::ExecutorState;

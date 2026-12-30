@@ -103,6 +103,15 @@ impl RuntimeGraph {
         read_runtime_graph(input)
     }
 
+    /// Load a load-time template, such as a PyTorch export with symbolic
+    /// dimensions, as a runtime model. See
+    /// [`crate::serialization::json::template_to_runtime`].
+    // links: DES-DYN-002
+    // satisfies: REQ-DYN-019
+    pub fn from_template(input: &str) -> Result<Self, JsonError> {
+        read_runtime_graph(&crate::serialization::json::template_to_runtime(input)?)
+    }
+
     pub fn input_shapes(&self) -> impl Iterator<Item = &[RuntimeDimension]> {
         self.graph
             .inputs
@@ -112,6 +121,13 @@ impl RuntimeGraph {
 
     pub fn dimensions(&self) -> &BTreeMap<String, DimensionBounds> {
         &self.bounds
+    }
+
+    /// The loaded topology. Ranks, dtypes, operations and constant data are
+    /// those of the model; runtime extents are placeholders until
+    /// [`RuntimeGraph::specialize`] binds them.
+    pub fn graph(&self) -> &Graph {
+        &self.graph
     }
 
     fn label(&self, value: usize) -> String {

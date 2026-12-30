@@ -41,6 +41,15 @@ input extent at that axis) or `literal_zero` (zero is literal). Both modes
 allow a single inferred extent `-1` when uniquely resolvable. Without
 `reshape_mode`, the existing concrete target semantics apply.
 
+## Templates
+
+A load-time template (JSON v4 with a `dimensions` list) converts into a
+runtime version 1 envelope: its graph stays unchanged, each declared name
+becomes a symbol without bounds, and the result is checked like any runtime
+document. A declared name must occur directly in an input dimension; the
+conversion reports a name that does not. Binding the envelope with concrete
+input shapes gives the same graph as binding the template with `--dim`.
+
 ## Invocation and preparation
 
 The caller supplies each input tensor with its concrete shape and existing

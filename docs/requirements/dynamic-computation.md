@@ -125,7 +125,6 @@ The [runtime-shape contract](../specifications/runtime-shapes.md) and named runt
 - **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-008"
 - **Method:** "Reference"
 - **Backend:** "Reference"
-- **Planned:** true
 
 **Priority.** P2.
 
@@ -133,7 +132,7 @@ An If region chooses a branch using a computed scalar boolean and exposes explic
 
 **Acceptance.** Run both branches for a condition derived from an intermediate. Compare against an independent conditional calculation. Make the inactive branch fail if invoked and confirm it is skipped. Reject mismatched result signatures, invalid references and implicit captures. Round-trip region signatures and body through the versioned program format.
 
-**Open.** Planned implementation and named acceptance evidence are pending. The related design and public contract must be finalized before implementation.
+The [region program contract](../specifications/region-program.md) (runtime version 3) and `RegionSession` implement If regions on the reference executor; `crates/g0-ir/tests/regions.rs` holds the acceptance tests. Backends do not advertise version 3.
 
 # `REQ-DYN-009`: Execute forward Scan with typed carry state
 
@@ -277,7 +276,6 @@ If a concrete approved use case exceeds structured regions and dynamic dimension
 - **Source:** "docs/plans/dynamic-computation.md / REQ-DYN-009 (deferred scope)"
 - **Method:** "Reference"
 - **Backend:** "Reference"
-- **Planned:** true
 
 **Priority.** P2.
 
@@ -285,7 +283,7 @@ General structured loops carry explicitly typed values with a controlled invocat
 
 **Acceptance.** Compare zero, one and several While iterations and nested If/While with independent loops. Check results, final carry, shape invariants and controlled budget exhaustion. Verify failed-step retry and transactional external state. Require constant carry memory across increasing iteration counts; declared outputs may grow accordingly.
 
-**Open.** General While and nested control-flow implementation and acceptance evidence remain planned.
+`RegionSession` implements While and nested If/While regions on the reference executor ([region program](../specifications/region-program.md)); `crates/g0-ir/tests/regions.rs` and `static_allocations.rs` hold the acceptance tests. Backends do not advertise version 3.
 
 # `REQ-DYN-018`: Advertise broader program capabilities and region visualization
 
@@ -303,3 +301,19 @@ Programs expose supported nested region, shape, state and RNG features through v
 **Acceptance.** Execute the same supported If/While/Scan subset in Reference, compiled emitted Rust and at least one native framework backend; compare values and states within declared tolerances. Check recursive diagnostics for unsupported nested regions, shape expressions and RNG/state requirements, including rejection by older readers and backends. Import a real framework model with data-dependent branching and looping, diagnose graph breaks, and inspect DOT and VeX output for region boundaries and control-flow edges.
 
 **Open.** Broader framework program execution, graph-break diagnostics and program-region visualization remain planned.
+
+# `REQ-DYN-019`: Load framework templates as runtime graphs
+
+- **Parents:** ["PRD-001"]
+- **Design:** "DES-DYN-002"
+- **Source:** "docs/plans/cubecl-dynamic.md / D4; docs/specifications/runtime-shapes.md"
+- **Method:** "Conformance"
+- **Backend:** "Core and PyTorch frontend"
+
+**Priority.** P1.
+
+A load-time template with symbolic dimensions can be converted once into a runtime version 1 model, so frontends other than ONNX reach dynamic execution.
+
+**Acceptance.** Convert a PyTorch export with symbolic batch and sequence size and run it with several shapes in one RuntimeSession. For each shape the specialized graph and results equal those of the same template bound with `--dim`. Symbols, expressions, dynamic attributes, int64 shape constants, ports and weight references are preserved. A template whose symbol does not occur directly in an input dimension returns an error that names the symbol. Existing templates and `--dim` keep their behavior.
+
+**Implementation.** `serialization::json::template_to_runtime` writes the template's graph unchanged into a runtime version 1 envelope whose symbols have no bounds, and checks it with the runtime reader. `RuntimeGraph::from_template` loads a template in one step. The fixture `tests/fixtures/pytorch-template.json` is a PyTorch export with symbolic `B` and `S` (attention with a two-head reshape, LayerNorm and a `B*S` output), written by `plugins/pytorch/make_template_fixture.py`. Fault injection: `evidence/dynamic/d4-templates/`.

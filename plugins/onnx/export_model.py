@@ -12,7 +12,7 @@ OPS = {"MatMul": "MatMul", "Add": "Add", "Mul": "Mul", "ReLU": "Relu",
        "Conv2D": "Conv", "Transpose": "Transpose", "Softmax": "Softmax",
        "Equal": "Equal", "Less": "Less", "Greater": "Greater",
        "Gather": "Gather", "Concat": "Concat", "Reshape": "Reshape",
-       "Where": "Where", "Tanh": "Tanh"}
+       "Where": "Where", "Tanh": "Tanh", "Div": "Div", "LayerNorm": "LayerNormalization"}
 
 
 def capabilities():
@@ -179,7 +179,7 @@ def export_graph(graph):
             attrs = dict(node.get("attributes", {}))
             dtypes = [values[i]["tensor"]["dtype"] for i in ins]
             inputs = [names[i] for i in ins]
-            if op in ("MatMul", "ReLU", "Conv2D", "Transpose", "Softmax", "Mul", "Tanh") and any(d != "float32" for d in dtypes):
+            if op in ("MatMul", "ReLU", "Conv2D", "Transpose", "Softmax", "Mul", "Tanh", "Div", "LayerNorm") and any(d != "float32" for d in dtypes):
                 raise ValueError(f"{label}: {op} requires float32 inputs")
             if op == "Add" and any(d not in ("float32", "int32", "int64") for d in dtypes):
                 raise ValueError(f"{label}: unsupported Add dtype")
@@ -194,6 +194,14 @@ def export_graph(graph):
                 attrs["allowzero"] = int(attrs.pop("reshape_mode", "literal_zero") == "literal_zero")
             elif op == "Softmax":
                 attrs.setdefault("axis", -1)
+            elif op == "LayerNorm":
+                normalized = attrs.pop("normalized_shape")
+                attrs = {"axis": -len(normalized), "epsilon": float(attrs.pop("epsilon", 1e-5)), "stash_type": 1}
+                if len(inputs) == 1:
+                    # ONNX requires a scale; G0-IR's is optional.
+                    scale = unique("layer_norm_scale")
+                    initializers.append(nh.from_array(np.ones(normalized, dtype=np.float32), scale))
+                    inputs.append(scale)
             if op == "ReLU":
                 # G0-IR's floating maximum ignores NaN. ONNX Relu propagates it.
                 zero = unique("relu_zero")

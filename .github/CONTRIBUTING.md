@@ -108,6 +108,13 @@ test identity, before updating the tracked matrix. Include relevant
 verification results with the proposed change. See the
 [verification guide](../docs/verification/README.md).
 
+## Benchmark evidence
+
+Use the [benchmark runner](../benchmarks/README.md) when changing execution,
+optimization or resource management. Compare equivalent workloads on the same
+hardware. Retain measurement conditions and raw results with the development
+evidence. User guides document supported behavior and usage.
+
 ## Release preparation
 
 Follow the [release candidate procedure](../docs/verification/release-candidate.md)

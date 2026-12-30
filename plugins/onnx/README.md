@@ -1,7 +1,8 @@
 # ONNX interchange — static and runtime-shape profile
 
 The conversion plugin implements the following conversion contract.
-The version boundary is ONNX IR 10,
+The version boundary is ONNX IR 8 to 10 for import (IR 8 is what
+`torch.onnx.export` writes) and IR 10 for export,
 standard domain (empty domain), opset 18, G0-IR JSON v4 and G0-IR opsets 1–5
 subject to operation availability. Python 3.14.7 and the exact package versions
 are recorded in `requirements-p0.txt`. The pinned PyTorch distribution version
@@ -61,10 +62,12 @@ is exercised through the frontend and backend entry points in `test_cli.py`.
 | Transpose | f32, explicit valid permutation | Transpose | P1 static, P2 dynamic |
 | Softmax | f32, valid axis | Softmax | P1 static, P2 dynamic |
 | Equal | matching broadcast i32/i64/bool | Equal | P1 |
-| Identity | supported dense dtype, preserves the public output name | Where with a true scalar condition and identical operands | P1 |
+| Identity | supported dense dtype | the input value; a graph output keeps its own name as Where with a true scalar condition and identical operands | P1 |
 | Where | bool condition, matching supported dense operand types | Where | P1 |
-| Shape, Gather, Concat, Reshape | full input Shape, shape values i64, axes 0/-1 for shape-vector gather/concat, constant indices and fixed rank; reshape input may contain 0/-1 with allowzero=0/1 | dimension-derived shape vectors and runtime Reshape, or proven concrete targets | P2 |
+| Shape, Gather, Unsqueeze, Concat, Reshape | full input Shape, shape values i64, axes 0/-1 for shape-vector gather/concat, Unsqueeze only of a scalar shape value with axes [0] or [-1], constant indices and fixed rank; reshape input may contain 0/-1 with allowzero=0/1 | dimension-derived shape vectors and runtime Reshape, or proven concrete targets; shape computations that no node reads afterwards are left out | P2 |
 | Tanh | f32 | Tanh | P3 |
+| LayerNormalization | f32 input, scale and optional bias of exactly the fixed trailing extents from `axis`, `epsilon`, `stash_type=1`, one output | LayerNorm | P2 |
+| Div | f32 broadcast | Div | P2 |
 | Scan | one forward axis-0 region, concrete float32 ports, one carry and one sequence | runtime version 2 Scan program | P3 |
 | If, Loop | typed regions, captures and carry | planned | P3 |
 
@@ -76,6 +79,8 @@ is exercised through the frontend and backend entry points in `test_cli.py`.
 | MatMul, Add, Mul | same-name ops | compatible ranks and broadcast, dtype as above |
 | ReLU | Greater/Where with scalar zero | f32, preserving G0-IR NaN behavior |
 | Tanh | Tanh | f32 |
+| Div | Div | f32 broadcast |
+| LayerNorm | LayerNormalization | f32; `axis` from `normalized_shape`, `stash_type=1`; a missing scale becomes ones |
 | Scan program | Scan | [runtime version 2 profile](../../docs/specifications/scan-program.md) |
 | Less, Greater | same-name ops | matching f32 |
 | Conv2D | Conv | NCHW/OIHW, explicit pads/strides/dilations/group |
@@ -92,10 +97,13 @@ Fixed, named and unknown extents remain distinct. Shape-vector expressions
 are emitted as ONNX Shape/Gather and integer arithmetic. Public arithmetic
 constraints and dimension bounds without an ONNX equivalent are rejected.
 The static G0-IR corpus verdicts are pinned in `conformance-verdicts.json`.
-The profile accepts 16 optimized and 14 unoptimized cases out of 40;
+The profile accepts 17 optimized and 15 unoptimized cases out of 40;
 each accepted case is executed using ONNX Runtime and the Rust reference.
 Dynamic attention, external MatMul, Shape/Gather/Concat/Reshape and unknown
-extents are exercised through both conversion directions.
+extents are exercised through both conversion directions. A transformer block
+exported by `torch.onnx.export` (opset 18, dynamic batch and sequence) is imported,
+compared with ONNX Runtime at several shapes, exported again and run on CubeCL.
+`Unsqueeze` of data tensors is not imported.
 
 The current target models require no new numeric kernel for the static MLP/CNN
 subset. Gemm, Identity and Relu need explicit semantic lowering. The Relu

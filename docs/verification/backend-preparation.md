@@ -7,8 +7,7 @@ release revision after merging the ONNX candidate.
 ## Characterization and structural change
 
 The new runtime shape tests ran before extracting the private preparation
-function. Cargo passed 16 tests, and all four Bazel targets listed in the
-[implementation plan](../release-0.6.md) passed before and after the extraction.
+function. Cargo passed 16 tests, and all four focused Bazel targets passed before and after the extraction.
 
 | Contract | Evidence |
 | --- | --- |

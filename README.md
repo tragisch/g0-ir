@@ -15,7 +15,7 @@ breaking changes are recorded in the [CHANGELOG](docs/CHANGELOG.md).
 
 | Component                                               | Version | Publication status |
 | ------------------------------------------------------- | ------- | ------------------ |
-| G0-IR                                                   | 0.6.0   | In preparation     |
+| G0-IR                                                   | 0.9.0   | Release candidate, unreleased |
 | [G0-IR](https://crates.io/crates/g0-ir/0.5.0)            | 0.5.0   | Published          |
 | [vex-format](https://crates.io/crates/vex-format/0.1.0) | 0.1.0   | Published          |
 
@@ -24,35 +24,57 @@ installation methods.
 
 ## Architecture
 
+Target architecture. Dashed paths indicate planned integrations or
+runtime-dependent hardware options. See the [roadmap](docs/roadmap.md).
+
 ```mermaid
-flowchart LR
-    subgraph Frontends
+flowchart TB
+    subgraph Sources["Authoring and interchange"]
         F1[Rust builder]
         F2[PyTorch import]
-        F3[JSON / custom]
-        F4[TensorFlow import]
-        F5[ONNX import]
+        F3[TensorFlow import]
+        F4[Burn import · 0.9]
+        J[G0-IR JSON]
+        ONNX[ONNX]
+        W[(.girw weights)]
     end
 
     subgraph Core["G0-IR Core"]
-        V[validate] --> O[optimize] --> C[capability check] --> P[execution and memory plan]
+        G[Typed graph IR] --> V[Validate]
+        V --> O[Optimize] --> C[Capability check] --> P[Execution and memory plan]
+        V --> REF[Reference executor]
     end
 
     subgraph Backends
-        B1[Reference executor]
         R[Standalone Rust]
-        B2[coreai]
-        B3[pytorch]
-        B4[nm_lib]
-        B5[tensorflow]
-        B6[ONNX export]
+        CA[Core AI]
+        PT[PyTorch]
+        NM[nm_lib]
+        TF[TensorFlow]
+        CL[CubeCL]
     end
 
-    W[(.girw weights)] -.-> V
+    subgraph Hardware["Hardware and compute runtimes"]
+        CPU[CPU]
+        Metal[Apple GPU · Metal]
+        ANE[Apple Neural Engine]
+        CUDA[NVIDIA GPU · CUDA]
+        Vulkan[Vulkan GPU]
+        ROCm[AMD GPU · ROCm]
+    end
 
-    F1 & F2 & F3 & F4 & F5 --> V
-    V --> B1
-    P --> R & B2 & B3 & B4 & B5 & B6
+    F1 & F2 & F3 & W --> G
+    F4 -.-> G
+    J <--> G
+    ONNX <--> G
+    P --> R & CA & PT & NM & TF & CL
+
+    REF & R & CA & PT & NM & TF --> CPU
+    CA -.-> Metal & ANE
+    PT -.-> Metal & CUDA & ROCm
+    TF -.-> CUDA
+    CL --> Metal
+    CL -.-> CPU & CUDA & Vulkan & ROCm
 ```
 
 ## Quickstart
@@ -63,12 +85,12 @@ then create and execute a graph with the [standalone quickstart](docs/guides/qui
 - [Why G0-IR?](docs/guides/introduction.md)
 - [CLI and visualization](docs/guides/cli.md) and [Rust API](docs/guides/rust-api.md)
 - [Backend capabilities](docs/guides/capabilities.md) and [current limitations](docs/guides/scope.md)
+- [Optional CubeCL Metal backend](plugins/cubecl/README.md)
 
-## Examples and verification
+## Examples
 
 - [Examples for Rust, PyTorch and TensorFlow](examples/README.md)
 - [Backend conformance](docs/specifications/conformance.md#conformance-corpus)
-- [Performance measurements](benchmarks/RESULTS.md)
 
 ## Documentation and development
 
@@ -79,6 +101,7 @@ then create and execute a graph with the [standalone quickstart](docs/guides/qui
 - [JSON interchange specification](crates/g0-ir/spec/g0-ir-json.md)
 - [Plugin development](plugins/README.md)
 - [Requirements and verification](docs/verification/README.md)
+- [Developer benchmark runner](benchmarks/README.md) for measurements on local hardware
 
 Run `cargo test --locked --workspace --all-targets` or `bazel test //...`
 with Bazelisk. See [native test instructions](docs/native-tests.md) for

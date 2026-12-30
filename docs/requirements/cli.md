@@ -117,7 +117,7 @@ Missing executables and failed children must fail the CLI without emitting a res
 
 A Rust plugin must support the versioned protocol and its own standalone CLI.
 
-**Acceptance.** Compare the example chart in both modes, check capabilities without consuming input, reject protocol two and invalid graph JSON.
+**Acceptance.** Compare the example chart in both modes, check capabilities without consuming input, reject protocol two and invalid graph JSON. Pass runtime version 1 envelopes unchanged only to backends that advertise them, after the operation and dtype check; reject them elsewhere and reject runtime version 2.
 
 # `REQ-PLG-006`: Output confinement
 

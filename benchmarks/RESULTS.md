@@ -1,4 +1,4 @@
-# G0-IR 0.5.0 benchmark baseline
+# Core benchmark results (development evidence)
 
 Direct execution is 1.00×. Ratios compare the same workload and round on each
 platform. The executor measures runtime graph handling. Generated Rust also

@@ -1,0 +1,48 @@
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+
+rust_library(
+    name = "g0_ir_burn",
+    srcs = [
+        "src/lib.rs",
+        "src/lower.rs",
+    ],
+    edition = "2024",
+    deps = [
+        "@burn_crates//:burn",
+        "@burn_crates//:burn-capture",
+        "@burn_crates//:burn-ir",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+)
+
+[rust_test(
+    name = name,
+    size = "small",
+    srcs = ["tests/%s.rs" % name],
+    edition = "2024",
+    deps = [
+        ":g0_ir_burn",
+        "@burn_crates//:burn",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+) for name in [
+    "capture_test",
+    "operations_test",
+    "parameters_test",
+]]
+
+rust_test(
+    name = "trained_test",
+    size = "medium",
+    srcs = ["tests/trained_test.rs"],
+    data = glob(["tests/fixtures/*"]) + [
+        "@rules_rust//rust/toolchain:current_rust_stdlib_files",
+        "@rules_rust//rust/toolchain:current_rustc_files",
+    ],
+    edition = "2024",
+    env = {"G0_IR_RUSTC": "$(rootpath @rules_rust//rust/toolchain:current_rustc_files)"},
+    deps = [
+        "@burn_crates//:serde_json",
+        "@g0_ir//crates/g0-ir:g0_ir_lib",
+    ],
+)

@@ -26,7 +26,7 @@ Create typed zero inputs in graph order, apply explicit overrides by name or ID 
 
 ## DES-PLG-001: Plugin processes
 
-Look for a g0-ir- executable with a distinct import- prefix for frontends. Set protocol version one and inherit diagnostics. Query the backend profile before sending canonical JSON. Read stdout while a writer thread feeds stdin. Forward templates without concretizing their dimensions.
+Look for a g0-ir- executable with a distinct import- prefix for frontends. Set protocol version one and inherit diagnostics. Query the backend profile before sending canonical JSON. Read stdout while a writer thread feeds stdin. Forward templates without concretizing their dimensions. A Rust backend receives a runtime version 1 envelope through `Backend::emit_runtime` only if its profile advertises that version and `Capabilities::check_runtime` accepts the model; other backends reject it.
 
 ## DES-PLG-002: Rust plugin entry point
 

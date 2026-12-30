@@ -39,7 +39,7 @@ cover PyTorch ↔ TensorFlow conversions.
 ## Getting started
 
 For the published version add `g0-ir = "0.5"` to your Cargo dependencies.
-Use a path dependency for the 0.6.0 candidate. See the [Rust API documentation](https://docs.rs/g0-ir).
+Use a path dependency for the 0.9.0 release candidate. See the [Rust API documentation](https://docs.rs/g0-ir).
 
 Use the [JSON format specification](spec/g0-ir-json.md) and its
 [document schema](spec/g0-ir-json.schema.json) or construct graphs
@@ -58,11 +58,9 @@ assert_eq!(result, [0., 2.]);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-The packaged core and VeX writer use only first-party Rust crates. The
-complete source release contains the external plugins, operation contracts,
-requirements matrix, design reviews and revision-specific verification
-reports. Match the Git commit in `.cargo_vcs_info.json` with the source and
-evidence archive for this version.
+The packaged core and VeX writer use only first-party Rust crates.
+For source development and release verification, see the
+[contributor guide](https://github.com/tragisch/g0-ir/blob/main/.github/CONTRIBUTING.md).
 
 Citation metadata is in [CITATION.cff](CITATION.cff).
 

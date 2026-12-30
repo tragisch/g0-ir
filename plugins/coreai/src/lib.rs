@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fmt::Write;
 
 use g0_ir::backends::capabilities::KNOWN_OPSET_VERSIONS;
@@ -8,17 +9,19 @@ use g0_ir::graph::{AttributeValue, Graph, Node, Operation, TensorData, ValueId};
 use g0_ir::kernels;
 use g0_ir::types::DType;
 use g0_ir::weights::FileWeightResolver;
+use g0_ir::{RuntimeDimension, RuntimeGraph};
 
 const BACKEND: &str = "Core AI";
 
 /// The Core AI profile as data: every float type, and integer and boolean
 /// values in the roles [`validate`] admits; one output; no quantization;
 /// constants with inline data. `MaskedSoftmax` and the Opset 5 operations
-/// are not lowered yet.
+/// are not lowered yet. Runtime version 1 graphs are emitted with dynamic
+/// dimensions, see [`emit_runtime`].
 // links: DES-COREAI-001
 // satisfies: REQ-COREAI-001
 pub fn capabilities() -> Capabilities {
-    Capabilities::new(BACKEND)
+    let mut profile = Capabilities::new(BACKEND)
         .with_opset_versions(KNOWN_OPSET_VERSIONS)
         .with_operations(
             Operation::ALL
@@ -28,7 +31,9 @@ pub fn capabilities() -> Capabilities {
                 })
                 .cloned(),
         )
-        .with_dtypes(DType::ALL.iter().cloned())
+        .with_dtypes(DType::ALL.iter().cloned());
+    profile.runtime_versions = vec![1];
+    profile
 }
 
 /// `g0-ir coreai`: Core AI Python authoring code.
@@ -64,6 +69,205 @@ impl Backend for CoreAiBackend {
             emit(&graph)
         }
         .map(BackendOutput::Text)
+    }
+
+    fn emit_runtime(
+        &self,
+        model: &RuntimeGraph,
+        _document: &str,
+        options: &EmitOptions,
+    ) -> Result<BackendOutput, BackendError> {
+        reject_args(BACKEND, options)?;
+        let resolver = options.weights_dir.as_ref().map(FileWeightResolver::new);
+        emit_runtime(model, options.no_optimize, |graph| match &resolver {
+            Some(resolver) => g0_ir::backends::inline_external_weights(graph, resolver, BACKEND),
+            None => Ok(graph.clone()),
+        })
+        .map(BackendOutput::Text)
+    }
+}
+
+/// Two disjoint sets of probe extents for the runtime dimensions. A lowering
+/// that reads a runtime extent writes a different literal for each set.
+const PROBES: [[usize; 8]; 2] = [
+    [211, 223, 227, 229, 233, 239, 241, 251],
+    [307, 311, 313, 317, 331, 337, 347, 349],
+];
+
+/// Emits a runtime version 1 graph with dynamic dimensions.
+///
+/// The graph is specialized twice, at two disjoint sets of probe extents for
+/// its runtime dimensions, and lowered with the static code path. Port
+/// dimensions holding a probe extent become `-1`, and Reshape target entries
+/// holding one are read from the input shape at run time. Both programs must
+/// then be identical: any other place where a runtime extent reached the code,
+/// such as a Slice window or an expanded shape, differs and is rejected with
+/// its node, so placeholder extents never reach the authored model.
+// links: DES-COREAI-005
+// satisfies: REQ-COREAI-010
+pub fn emit_runtime(
+    model: &RuntimeGraph,
+    no_optimize: bool,
+    prepare: impl Fn(&Graph) -> Result<Graph, BackendError>,
+) -> Result<String, BackendError> {
+    let graph = model.graph();
+    if !graph.state.is_empty() {
+        return Err(runtime_error("stateful graphs are not supported"));
+    }
+    // One probe slot per declared symbol and per anonymous input extent.
+    let mut symbols = BTreeMap::new();
+    let mut slots = Vec::new();
+    let mut used = 0;
+    for dims in model.input_shapes() {
+        let mut axes = Vec::new();
+        for dim in dims {
+            axes.push(match dim {
+                RuntimeDimension::Fixed(size) => Err(*size),
+                RuntimeDimension::Expression(symbol) => {
+                    if !model.dimensions().contains_key(symbol) {
+                        return Err(runtime_error(format!(
+                            "input dimension `{symbol}` is not a declared runtime dimension"
+                        )));
+                    }
+                    Ok(*symbols.entry(symbol.clone()).or_insert_with(|| {
+                        used += 1;
+                        used - 1
+                    }))
+                }
+                RuntimeDimension::Unknown => {
+                    used += 1;
+                    Ok(used - 1)
+                }
+            });
+        }
+        slots.push(axes);
+    }
+    if used > PROBES[0].len() {
+        return Err(runtime_error(format!(
+            "at most {} runtime dimensions are supported",
+            PROBES[0].len()
+        )));
+    }
+    let mut programs = Vec::new();
+    for probes in &PROBES {
+        let shapes: Vec<Vec<usize>> = slots
+            .iter()
+            .map(|axes| {
+                axes.iter()
+                    .map(|slot| match slot {
+                        Ok(slot) => probes[*slot],
+                        Err(size) => *size,
+                    })
+                    .collect()
+            })
+            .collect();
+        let specialized = model
+            .specialize(&shapes)
+            .map_err(|error| runtime_error(error.to_string()))?;
+        let specialized = prepare(&specialized)?;
+        let optimized;
+        let lowered = if no_optimize {
+            &specialized
+        } else {
+            specialized.validate().map_err(BackendError::from)?;
+            validate_static(&specialized)?;
+            optimized = g0_ir::optimizer::optimize(&specialized)?;
+            &optimized
+        };
+        programs.push((lowered.clone(), &probes[..used]));
+    }
+    // A port dimension is dynamic where the two specializations differ.
+    let (first, second) = (&programs[0].0, &programs[1].0);
+    let ports: Vec<usize> = first
+        .inputs
+        .iter()
+        .chain(&first.outputs)
+        .map(|id| id.0)
+        .collect();
+    let mut dynamic = BTreeMap::new();
+    for &id in &ports {
+        let (a, b) = (
+            &first.values[id].tensor.shape,
+            &second.values.get(id).map(|v| &v.tensor.shape),
+        );
+        match b {
+            Some(b) if a.len() == b.len() => {
+                dynamic.insert(
+                    id,
+                    a.iter()
+                        .zip(b.iter())
+                        .map(|(x, y)| x != y)
+                        .collect::<Vec<_>>(),
+                );
+            }
+            _ => return Err(runtime_error("the lowering depends on runtime extents")),
+        }
+    }
+    let codes = programs
+        .iter()
+        .map(|(graph, probes)| {
+            emit_lowered(
+                graph,
+                &Dynamic {
+                    probes,
+                    ports: &dynamic,
+                },
+            )
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    // Report the first differing node line; a differing port alone is named
+    // as such.
+    let differing: Vec<&str> = codes[0]
+        .lines()
+        .zip(codes[1].lines())
+        .filter(|(a, b)| a != b)
+        .map(|(a, _)| a)
+        .collect();
+    if let Some(line) = differing.iter().find(|line| !line.contains("TensorSpec(")) {
+        return Err(runtime_extent(&programs[0].0, line));
+    }
+    if !differing.is_empty() || codes[0].lines().count() != codes[1].lines().count() {
+        return Err(runtime_error("the lowering depends on runtime extents"));
+    }
+    Ok(codes.into_iter().next().expect("two programs"))
+}
+
+/// Probe extents and dynamic port dimensions of one runtime lowering.
+struct Dynamic<'a> {
+    probes: &'a [usize],
+    ports: &'a BTreeMap<usize, Vec<bool>>,
+}
+
+fn runtime_error(message: impl Into<String>) -> BackendError {
+    BackendError::Other {
+        backend: BACKEND.into(),
+        message: format!("runtime graph: {}", message.into()),
+    }
+}
+
+/// Names the node that wrote the first line differing between both probes.
+fn runtime_extent(graph: &Graph, line: &str) -> BackendError {
+    let variable = line
+        .trim_start()
+        .split([' ', '_', '='])
+        .next()
+        .unwrap_or("");
+    let node = variable
+        .strip_prefix('v')
+        .and_then(|id| id.parse::<usize>().ok())
+        .and_then(|id| graph.values.get(id))
+        .and_then(|value| value.producer)
+        .map(|id| &graph.nodes[id.0]);
+    match node {
+        Some(node) => BackendError::ProfileViolation {
+            backend: BACKEND.into(),
+            node: node.id,
+            reason: format!(
+                "{:?} needs runtime extents, which a runtime graph cannot provide to Core AI",
+                node.operation
+            ),
+        },
+        None => runtime_error("a port or lowering depends on runtime extents"),
     }
 }
 
@@ -175,6 +379,19 @@ pub fn emit_with_resolver<R: g0_ir::weights::WeightResolver>(
 // satisfies: REQ-COREAI-002
 // satisfies: REQ-COREAI-003
 pub fn emit_unoptimized(graph: &Graph) -> Result<String, BackendError> {
+    emit_lowered(
+        graph,
+        &Dynamic {
+            probes: &[],
+            ports: &BTreeMap::new(),
+        },
+    )
+}
+
+/// Writes the authoring code. Port dimensions and Reshape target entries
+/// equal to one of the `dynamic` probe extents are written as runtime
+/// dimensions; an empty slice gives the static program.
+fn emit_lowered(graph: &Graph, dynamic: &Dynamic) -> Result<String, BackendError> {
     validate(graph)?;
 
     let entrypoint = sanitize_identifier(&graph.name);
@@ -205,7 +422,7 @@ pub fn emit_unoptimized(graph: &Graph) -> Result<String, BackendError> {
             code,
             "            {}: Annotated[Value, TensorSpec({}, {}, name={})],",
             input_variable(graph, *input),
-            shape_literal(&value.tensor.shape),
+            port_shape(&value.tensor.shape, dynamic.ports.get(&input.0)),
             numpy_dtype(&value.tensor.dtype),
             python_string(value.name.as_deref().unwrap_or("input")),
         )
@@ -214,7 +431,7 @@ pub fn emit_unoptimized(graph: &Graph) -> Result<String, BackendError> {
     writeln!(
         code,
         "        ) -> Annotated[Value, TensorSpec({}, {}, name={})]:",
-        shape_literal(&output_value.tensor.shape),
+        port_shape(&output_value.tensor.shape, dynamic.ports.get(&output.0)),
         numpy_dtype(&output_value.tensor.dtype),
         python_string(output_value.name.as_deref().unwrap_or("output")),
     )
@@ -341,17 +558,61 @@ pub fn emit_unoptimized(graph: &Graph) -> Result<String, BackendError> {
                     Some(AttributeValue::Ints(shape)) => shape,
                     _ => unreachable!("validated Core AI reshape shape"),
                 };
-                let shape_str = shape
-                    .iter()
-                    .map(|d| d.to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                writeln!(
-                    code,
-                    "            {output_name} = coreai.reshape({}, np.array([{shape_str}], dtype=np.int32))",
-                    value_reference(graph, node.inputs[0]),
-                )
-                .expect("write to string");
+                let input_shape = &graph.values[node.inputs[0].0].tensor.shape;
+                let copied = |extent: i64| {
+                    usize::try_from(extent)
+                        .ok()
+                        .filter(|extent| dynamic.probes.contains(extent))
+                        .and_then(|extent| input_shape.iter().position(|d| *d == extent))
+                };
+                if shape.iter().any(|extent| copied(*extent).is_some()) {
+                    // Runtime extents come from the input shape; literal runs
+                    // are uint32, the element type of `get_shape`.
+                    let input = value_reference(graph, node.inputs[0]);
+                    let mut pieces = Vec::new();
+                    let mut literal = Vec::new();
+                    for &extent in shape {
+                        match copied(extent) {
+                            Some(axis) => {
+                                if !literal.is_empty() {
+                                    pieces.push(format!(
+                                        "np.array([{}], dtype=np.uint32)",
+                                        std::mem::take(&mut literal).join(", ")
+                                    ));
+                                }
+                                pieces.push(format!(
+                                    "coreai.slice_(coreai.get_shape({input}), np.array([{axis}], dtype=np.int32), np.array([{}], dtype=np.int32), np.array([1], dtype=np.int32))",
+                                    axis + 1
+                                ));
+                            }
+                            None => literal.push(extent.to_string()),
+                        }
+                    }
+                    if !literal.is_empty() {
+                        pieces.push(format!(
+                            "np.array([{}], dtype=np.uint32)",
+                            literal.join(", ")
+                        ));
+                    }
+                    writeln!(
+                        code,
+                        "            {output_name} = coreai.reshape({input}, coreai.concat(np.array(0, dtype=np.int32), [{}]))",
+                        pieces.join(", "),
+                    )
+                    .expect("write to string");
+                } else {
+                    let shape_str = shape
+                        .iter()
+                        .map(|d| d.to_string())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    writeln!(
+                        code,
+                        "            {output_name} = coreai.reshape({}, np.array([{shape_str}], dtype=np.int32))",
+                        value_reference(graph, node.inputs[0]),
+                    )
+                    .expect("write to string");
+                }
             }
             Operation::Transpose => {
                 let perm = match node.attributes.get("perm") {
@@ -1326,6 +1587,25 @@ fn is_python_identifier(value: &str) -> bool {
             | "while"
             | "with"
             | "yield"
+    )
+}
+
+/// A port shape with each dynamic dimension written as `-1`.
+fn port_shape(shape: &[usize], dynamic: Option<&Vec<bool>>) -> String {
+    format!(
+        "[{}]",
+        shape
+            .iter()
+            .enumerate()
+            .map(|(axis, d)| {
+                if dynamic.is_some_and(|mask| mask[axis]) {
+                    "-1".to_string()
+                } else {
+                    d.to_string()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(", ")
     )
 }
 
