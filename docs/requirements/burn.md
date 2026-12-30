@@ -23,7 +23,7 @@ The frontend is a separate Rust library. Applications that do not import Burn mo
 
 **Acceptance.** Build and test the plugin with locked Cargo and Bazel on macOS ARM64 and Linux x86-64 with a CPU-only Burn configuration. Record the pinned Burn version, features, minimum compiler and dependency licenses. The core workspace builds and tests with its own minimum compiler and no Burn package in its lockfile.
 
-**Open.** Built and tested with locked Cargo and Bazel on macOS ARM64. Linux x86-64 runs with the 0.9 candidate.
+**Open.** Built and tested with locked Cargo and Bazel on macOS ARM64. On Linux x86-64 (Ubuntu 25.04, Rust 1.99.1, Bazel 9.3.3) the locked Cargo tests, the four Bazel targets and the core with Rust 1.85.0 pass and the core lockfile has no Burn package; acceptance awaits review.
 
 # `REQ-BURN-002`: Capture a model with explicit ordered boundaries
 
@@ -117,4 +117,4 @@ The same trained model gives numerically equivalent predictions in Burn and in t
 
 **Acceptance.** A documented example trains a small model in Burn, exports it and runs the result with the `g0-ir` CLI without a Burn dependency at run time. From a clean checkout, one command reproduces the CPU evidence on macOS and Linux. Record versions, model provenance, seeds, training configuration and observed numerical differences. Benchmarks report capture time and prediction latency separately and remain informative.
 
-**Open.** The single command reproduces the CPU evidence on macOS ARM64. The Linux x86-64 run follows with the 0.9 candidate.
+**Open.** The single command reproduces the CPU evidence on macOS ARM64. On Linux x86-64 training is deterministic but not bit-identical to the macOS fixtures: weights and expected values differ by at most 1.4e-7 (mlp), 7.4e-6 (block, block_masked) and 3.0e-3 (cnn). The command therefore checks bytes only on macOS ARM64 and elsewhere a drift limit of 1e-2; `g0-ir run` matches Burn CPU on Linux within 2.4e-7. Acceptance of the Linux run awaits review.

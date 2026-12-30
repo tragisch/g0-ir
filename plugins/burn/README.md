@@ -139,11 +139,13 @@ python3 plugins/burn/reproduce.py /tmp/burn-evidence
 
 From the repository root, this one command trains the four models in Burn on
 the CPU, captures them into the given directory, checks that graphs and
-expected outputs equal the committed fixtures byte for byte, builds the
+expected outputs equal the committed fixtures (byte for byte on macOS ARM64,
+where they are generated; elsewhere the same structure with every number
+within 1e-2, since training on another CPU rounds differently), builds the
 `g0-ir` CLI and runs every graph with `g0-ir run`, which has no Burn
 dependency, against the Burn outputs. `evidence.json` records host, compiler
 versions, model provenance, seeds, training configuration, the largest
-observed difference per model and informative timings: capture time inside
+observed difference and fixture drift per model and informative timings: capture time inside
 the generator and the median CLI latency, measured separately. A single
 graph runs directly:
 
