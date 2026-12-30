@@ -15,9 +15,10 @@ records them.
 | Mantra `--check-release` (packaged crates, consumers on Rust 1.85.0 and 1.99.1) | passed: 138 verified |
 | Mantra `--check-release --onnx --cubecl --burn --coreai-native --local-backends` | passed: 188 verified, 6 skipped, 2 partial, 19 planned |
 | `//tools/testing:mutations` (72 faults) | 72 detected |
+| Mantra `--check-cargo --local-backends --nm-lib-archive`, archive built from nm_lib at `cb323c4` | passed: REQ-NMLIB-001 to 006 verified |
 
 Remaining skips with all local options: REQ-COREAI-005, 008 and 009 need the
-Linux snapshot evidence (`--coreai-benchmark-evidence`); REQ-NMLIB-003 and 006
-need a real nm_lib archive, which this host does not have; REQ-REL-006 follows
-publication. Partial: REQ-BURN-003 (quantized and custom operations cannot be
+Linux snapshot evidence (`--coreai-benchmark-evidence`); REQ-REL-006 follows
+publication. The nm_lib run covers macOS ARM64 only; the candidate workflow
+still needs `G0_IR_NM_LIB_DIR` and `G0_IR_NM_LIB_ARCHIVE` on its runner. Partial: REQ-BURN-003 (quantized and custom operations cannot be
 recorded in Burn 0.22.1) and REQ-BURN-008 (Linux run).
