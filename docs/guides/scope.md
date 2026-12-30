@@ -40,7 +40,7 @@ profile introduces non-tensor semantics.
 
 ## Current limits and roadmap
 
-See the [release roadmap](../roadmap.md) and [0.6 implementation plan](../release-0.6.md) for the delivery sequence. The [complementary roadmap](../requirements/roadmap.md) tracks independent profiles.
+See the [release roadmap](../roadmap.md) for planned additions and the [capability matrix](capabilities.md) for supported operations.
 
 - **Dynamic shapes:** Static templates bind dimensions at load time. [Runtime v1](../specifications/runtime-shapes.md) supports fixed-rank tensors with named and unknown extents and concrete plan reuse.
 - **State and control flow:** State pairs support delayed feedback between steps. [Runtime v2](../specifications/scan-program.md) covers bounded forward Scan with one carry and one sequence. General loops and conditional regions remain planned.

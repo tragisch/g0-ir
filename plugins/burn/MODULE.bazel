@@ -1,0 +1,29 @@
+module(
+    name = "g0_ir_burn",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "g0-ir", version = "0.9.0", repo_name = "g0_ir")
+local_path_override(
+    module_name = "g0-ir",
+    path = "../..",
+)
+
+bazel_dep(name = "rules_rust", version = "0.75.0")
+
+rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
+rust.toolchain(
+    edition = "2024",
+    versions = ["1.99.1"],
+)
+use_repo(rust, "rust_toolchains")
+
+register_toolchains("@rust_toolchains//:all")
+
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
+crate.from_cargo(
+    name = "burn_crates",
+    cargo_lockfile = "//:bazel-deps/Cargo.lock",
+    manifests = ["//:bazel-deps/Cargo.toml"],
+)
+use_repo(crate, "burn_crates")

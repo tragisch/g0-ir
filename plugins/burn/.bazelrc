@@ -1,0 +1,3 @@
+# Keep procedural macros loadable on macOS 27.
+build --@rules_rust//rust/settings:extra_exec_rustc_flag=-Cstrip=none
+build --@rules_rust//rust/settings:extra_rustc_flag=-Cstrip=none

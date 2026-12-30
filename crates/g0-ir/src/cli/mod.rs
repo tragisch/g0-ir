@@ -153,6 +153,18 @@ where
             Ok(graph) if options.shapes.is_empty() => graph,
             Ok(_) => return Err(context("--shape requires a runtime model")),
             Err(json::JsonError::RuntimeModel) if matches!(command.as_str(), "check" | "json") => {
+                if json::runtime_version(&document).map_err(|e| context(&e.to_string()))? == 3 {
+                    let program = crate::RegionProgram::from_json(&document)
+                        .map_err(|e| context(&e.to_string()))?;
+                    if !options.dims.is_empty() || !options.shapes.is_empty() {
+                        return Err(context("region programs declare fixed input shapes"));
+                    }
+                    return Ok(if command == "check" {
+                        "ok\n".into()
+                    } else {
+                        program.to_json()
+                    });
+                }
                 if json::runtime_version(&document).map_err(|e| context(&e.to_string()))? == 2 {
                     let model = crate::ScanModel::from_json(&document)
                         .map_err(|e| context(&e.to_string()))?;
@@ -218,7 +230,15 @@ where
             Ok(graph) if options.shapes.is_empty() => graph,
             Ok(_) => return Err(context("--shape requires a runtime model")),
             Err(json::JsonError::RuntimeModel) => {
-                if json::runtime_version(&document).map_err(|e| context(&e.to_string()))? == 2 {
+                let version =
+                    json::runtime_version(&document).map_err(|e| context(&e.to_string()))?;
+                if version == 3 {
+                    let program = crate::RegionProgram::from_json(&document)
+                        .map_err(|e| context(&e.to_string()))?;
+                    return reference::run_region_executor(program, &options)
+                        .map_err(|e| context(&e));
+                }
+                if version == 2 {
                     let model = crate::ScanModel::from_json(&document)
                         .map_err(|e| context(&e.to_string()))?;
                     return reference::run_scan_executor(model, &options).map_err(|e| context(&e));
@@ -308,10 +328,8 @@ where
                 crate::RuntimeGraph::from_json(&document).map_err(|e| context(&e.to_string()))?;
             // Static shape rules cannot be applied to unresolved placeholders.
             // Runtime-aware plugins remain authoritative for their dynamic rules.
-            let mut profile = capabilities.clone();
-            profile.limits.clear();
-            profile
-                .check_validated(&model.graph)
+            capabilities
+                .check_runtime(&model)
                 .map_err(|e| context(&e.to_string()))?;
             return invoke_backend(&program, &options, document);
         }

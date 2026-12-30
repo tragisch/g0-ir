@@ -468,6 +468,253 @@ fn main() {
         onnx.save(nested, nested_path)
         self.assertIn("nested Scan regions", self.cli_run("import", "onnx", nested_path, ok=False).stderr)
 
+    def test_layer_normalization_and_division_import(self):
+        from onnx import helper as h, TensorProto as T, numpy_helper as nh
+        rng = np.random.default_rng(3)
+        weights = [nh.from_array(rng.standard_normal(8).astype(np.float32), "scale"),
+                   nh.from_array(rng.standard_normal(8).astype(np.float32), "bias"),
+                   nh.from_array(np.array(2.0, np.float32), "root")]
+
+        def build(shape, norm_inputs=("X", "scale", "bias"), outputs=("N",), dtype=T.FLOAT,
+                  initializers=weights, **attrs):
+            return h.make_model(h.make_graph([
+                h.make_node("LayerNormalization", list(norm_inputs), list(outputs), name="norm",
+                            epsilon=1e-5, **attrs),
+                h.make_node("Div", ["N", "root"], ["Y"], name="scaled"),
+            ], "norm_div", [h.make_tensor_value_info("X", dtype, shape)],
+                [h.make_tensor_value_info("Y", dtype, shape)], initializers),
+                ir_version=10, opset_imports=[h.make_opsetid("", 18)])
+
+        rows = [nh.from_array(rng.standard_normal((3, 8)).astype(np.float32), "scale"),
+                nh.from_array(rng.standard_normal((3, 8)).astype(np.float32), "bias"), weights[2]]
+        for name, model, shapes in [
+            ("two-axes", build(["B", 3, 8], axis=-2, initializers=rows), [(2, 3)]),
+            ("static", build([2, 3, 8]), [(2, 3)]),
+            ("dynamic", build(["B", "S", 8], axis=-1, stash_type=1), [(1, 3), (2, 5), (4, 1)]),
+            ("unbiased", build(["B", "S", 8], norm_inputs=("X", "scale")), [(2, 3)]),
+        ]:
+            with self.subTest(case=name):
+                source = self.root / (name + ".onnx")
+                onnx.save(model, source)
+                graph = self.root / (name + ".json")
+                graph.write_text(self.cli_run("import", "onnx", source).stdout)
+                document = json.loads(graph.read_text())
+                nodes = document.get("graph", document)["nodes"]
+                norm = next(n for n in nodes if n["operation"] == "LayerNorm")
+                self.assertEqual(norm["attributes"]["normalized_shape"], [3, 8] if name == "two-axes" else [8])
+                self.assertEqual(len(norm["inputs"]), 3 if name != "unbiased" else 2)
+                self.assertTrue(any(n["operation"] == "Div" for n in nodes))
+                target = self.root / name
+                self.cli_run("onnx", graph, "--out", target)
+                for b, s in shapes:
+                    feeds = {"X": rng.standard_normal((b, s, 8)).astype(np.float32)}
+                    expected = run_onnx(source, feeds)
+                    self.verify_outputs(graph, feeds, expected)
+                    np.testing.assert_allclose(run_onnx(target / "model.onnx", feeds)[0], expected[0],
+                                               rtol=1e-5, atol=1e-5)
+
+        # Without scale the exported LayerNormalization gets a scale of ones.
+        document = json.loads((self.root / "unbiased.json").read_text())
+        norm = next(n for n in document["graph"]["nodes"] if n["operation"] == "LayerNorm")
+        norm["inputs"] = norm["inputs"][:1]
+        plain = self.root / "plain.json"
+        plain.write_text(json.dumps(document))
+        self.cli_run("onnx", plain, "--out", self.root / "plain")
+        x = rng.standard_normal((2, 3, 8)).astype(np.float32)
+        mean, var = x.mean(-1, keepdims=True), x.var(-1, keepdims=True)
+        np.testing.assert_allclose(run_onnx(self.root / "plain" / "model.onnx", {"X": x})[0],
+                                   (x - mean) / np.sqrt(var + 1e-5) / 2, rtol=1e-5, atol=1e-5)
+
+        div = h.make_model(h.make_graph(
+            [h.make_node("Div", ["X", "X"], ["Y"], name="int_div")], "int_div",
+            [h.make_tensor_value_info("X", T.INT64, [4])],
+            [h.make_tensor_value_info("Y", T.INT64, [4])]),
+            ir_version=10, opset_imports=[h.make_opsetid("", 18)])
+        for name, model, diagnostic in [
+            ("symbolic-axis", build(["B", "S", 8], axis=1), "norm: LayerNormalization"),
+            ("statistics", build([2, 3, 8], outputs=("N", "mean", "inv")), "output arity"),
+            ("stash", build([2, 3, 8], stash_type=0), "norm: LayerNormalization requires stash_type 1"),
+            ("integer-div", div, "int_div: Div requires float32"),
+        ]:
+            with self.subTest(case=name):
+                path = self.root / (name + ".onnx")
+                onnx.save(model, path)
+                result = self.cli_run("import", "onnx", path, ok=False)
+                self.assertIn(diagnostic, result.stderr)
+
+    def test_shape_vectors_leave_no_constants(self):
+        from onnx import helper as h, TensorProto as T, numpy_helper as nh
+        model = h.make_model(h.make_graph([
+            h.make_node("Reshape", ["X", "split"], ["heads"], name="split_heads"),
+            h.make_node("Shape", ["X"], ["dims"]),
+            h.make_node("Gather", ["dims", "index"], ["batch"], axis=0),
+            h.make_node("Concat", ["batch", "minus"], ["flat"], axis=0),
+            h.make_node("Reshape", ["heads", "flat"], ["Y"], name="flatten"),
+            h.make_node("Gather", ["table", "rows"], ["Z"], name="lookup", axis=0),
+        ], "shape_vectors", [h.make_tensor_value_info("X", T.FLOAT, ["B", "S", 8])],
+            [h.make_tensor_value_info("Y", T.FLOAT, ["B", None]),
+             h.make_tensor_value_info("Z", T.FLOAT, [2, 3])],
+            [nh.from_array(np.array([0, 0, 2, 4], np.int64), "split"),
+             nh.from_array(np.array([0], np.int64), "index"),
+             nh.from_array(np.array([-1], np.int64), "minus"),
+             nh.from_array(np.arange(12, dtype=np.float32).reshape(4, 3), "table"),
+             nh.from_array(np.array([3, 1], np.int64), "rows"),
+             nh.from_array(np.array([1.5, 2.5], np.float32), "unused")]),
+            ir_version=10, opset_imports=[h.make_opsetid("", 18)])
+        source = self.root / "vectors.onnx"
+        onnx.save(model, source)
+        document = self.root / "vectors.json"
+        document.write_text(self.cli_run("import", "onnx", source).stdout)
+        graph = json.loads(document.read_text())["graph"]
+        names = {v["name"] for v in graph["values"]}
+        # Shape vectors become attributes; the Gather indices and other
+        # initializers stay data, even when no node reads them.
+        self.assertFalse(names & {"split", "index", "minus", "dims", "batch", "flat"}, names)
+        self.assertTrue({"rows", "unused"} <= names, names)
+        for v in graph["values"]:
+            self.assertEqual(graph["values"].index(v), v["id"])
+        for b, s in ((1, 3), (3, 2)):
+            feeds = {"X": np.arange(b * s * 8, dtype=np.float32).reshape(b, s, 8) / 10}
+            self.verify_outputs(document, feeds, run_onnx(source, feeds))
+        target = self.root / "vectors"
+        self.cli_run("onnx", document, "--out", target)
+        feeds = {"X": np.ones((2, 3, 8), np.float32)}
+        for a, b in zip(run_onnx(target / "model.onnx", feeds), run_onnx(source, feeds), strict=True):
+            np.testing.assert_array_equal(a, b)
+
+    def test_torch_onnx_export_runs_with_dynamic_batch_and_sequence(self):
+        import math
+        import warnings
+        import torch
+        from torch import nn
+
+        class Block(nn.Module):
+            def __init__(self, width=8, heads=2):
+                super().__init__()
+                self.norm1, self.norm2 = nn.LayerNorm(width), nn.LayerNorm(width)
+                self.query, self.key, self.value = (nn.Linear(width, width) for _ in range(3))
+                self.projection = nn.Linear(width, width)
+                self.expand, self.contract = nn.Linear(width, 2 * width), nn.Linear(2 * width, width)
+                self.heads, self.head = heads, width // heads
+
+            def forward(self, x):
+                b, s, w = x.shape
+                n = self.norm1(x)
+                q = self.query(n).reshape(b, s, self.heads, self.head).permute(0, 2, 1, 3)
+                k = self.key(n).reshape(b, s, self.heads, self.head).permute(0, 2, 3, 1)
+                v = self.value(n).reshape(b, s, self.heads, self.head).permute(0, 2, 1, 3)
+                scores = torch.matmul(q, k) / math.sqrt(self.head)
+                context = torch.matmul(torch.softmax(scores, dim=-1), v)
+                h = x + self.projection(context.permute(0, 2, 1, 3).reshape(b, s, w))
+                return h + self.contract(torch.relu(self.expand(self.norm2(h))))
+
+        torch.manual_seed(13)
+        model = Block().eval()
+        # The norms share their default weights, which the exporter writes
+        # as Identity of one initializer.
+        source = self.root / "block.onnx"
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            torch.onnx.export(model, (torch.randn(2, 3, 8),), str(source), input_names=["x"],
+                              output_names=["y"], dynamic_axes={"x": {0: "B", 1: "S"}},
+                              opset_version=18, dynamo=False)
+        exported = onnx.load(source)
+        self.assertEqual(exported.ir_version, 8)
+        operations = {n.op_type for n in exported.graph.node}
+        self.assertTrue({"Shape", "Gather", "Unsqueeze", "Concat", "Identity"} <= operations, operations)
+        graph = self.root / "block.json"
+        graph.write_text(self.cli_run("import", "onnx", source).stdout)
+        document = json.loads(graph.read_text())
+        nodes = document["graph"]["nodes"]
+        # One Where for the NaN-preserving Relu; shape computations and
+        # shared initializers leave no nodes or integer values behind.
+        self.assertEqual([n["operation"] for n in nodes].count("Where"), 1)
+        self.assertFalse({v["tensor"]["dtype"] for v in document["graph"]["values"]} - {"float32", "bool"})
+        self.assertEqual(sorted(document["dimensions"]), ["d0", "d1"])
+        rng = np.random.default_rng(5)
+        for b, s in ((1, 3), (4, 7), (2, 1), (1, 3)):
+            feeds = {"x": rng.standard_normal((b, s, 8)).astype(np.float32)}
+            expected = run_onnx(source, feeds)
+            with torch.no_grad():
+                np.testing.assert_allclose(expected[0], model(torch.from_numpy(feeds["x"])).numpy(),
+                                           rtol=1e-5, atol=1e-5)
+            self.verify_outputs(graph, feeds, expected)
+        target = self.root / "block"
+        self.cli_run("onnx", graph, "--out", target)
+        for b, s in ((1, 3), (3, 5)):
+            feeds = {"x": rng.standard_normal((b, s, 8)).astype(np.float32)}
+            np.testing.assert_allclose(run_onnx(target / "model.onnx", feeds)[0], run_onnx(source, feeds)[0],
+                                       rtol=1e-5, atol=1e-5)
+
+    def test_unsqueeze_identity_and_ir_versions(self):
+        from onnx import helper as h, TensorProto as T, numpy_helper as nh
+
+        def heads(ir_version=10, axes=(0,), identity_output=False):
+            nodes = [
+                h.make_node("Shape", ["X"], ["dims"]),
+                h.make_node("Gather", ["dims", "zero"], ["batch"], axis=0),
+                h.make_node("Unsqueeze", ["batch", "axes"], ["batch_vector"]),
+                h.make_node("Concat", ["batch_vector", "minus"], ["flat"], axis=0),
+                h.make_node("Reshape", ["X", "flat"], ["Y"], name="flatten"),
+                h.make_node("Identity", ["scale"], ["shared"]),
+                h.make_node("Mul", ["Y", "shared"], ["Z"]),
+            ]
+            outputs = [h.make_tensor_value_info("Z", T.FLOAT, ["B", 8])]
+            if identity_output:
+                nodes.append(h.make_node("Identity", ["Z"], ["W"]))
+                outputs.append(h.make_tensor_value_info("W", T.FLOAT, ["B", 8]))
+            return h.make_model(h.make_graph(
+                nodes, "heads", [h.make_tensor_value_info("X", T.FLOAT, ["B", 2, 4])], outputs,
+                [nh.from_array(np.array(0, np.int64), "zero"),
+                 nh.from_array(np.array(list(axes), np.int64), "axes"),
+                 nh.from_array(np.array([-1], np.int64), "minus"),
+                 nh.from_array(np.full(8, 0.5, np.float32), "scale")]),
+                ir_version=ir_version, opset_imports=[h.make_opsetid("", 18)])
+
+        for name, model in [("ir8", heads(8)), ("ir9", heads(9)), ("ir10", heads(10)),
+                            ("last-axis", heads(axes=(-1,))), ("identity-output", heads(identity_output=True))]:
+            with self.subTest(case=name):
+                source = self.root / (name + ".onnx")
+                onnx.save(model, source)
+                graph = self.root / (name + ".json")
+                graph.write_text(self.cli_run("import", "onnx", source).stdout)
+                document = json.loads(graph.read_text())["graph"]
+                operations = [n["operation"] for n in document["nodes"]]
+                # Only a public Identity output keeps its own value.
+                self.assertEqual(operations.count("Where"), int(name == "identity-output"), operations)
+                names = {v["name"] for v in document["values"]}
+                self.assertFalse(names & {"dims", "batch", "batch_vector", "flat", "shared"}, names)
+                for b in (1, 3):
+                    feeds = {"X": np.arange(b * 8, dtype=np.float32).reshape(b, 2, 4)}
+                    self.verify_outputs(graph, feeds, run_onnx(source, feeds))
+
+        data = h.make_model(h.make_graph(
+            [h.make_node("Unsqueeze", ["X", "axes"], ["Y"], name="data_unsqueeze")], "data",
+            [h.make_tensor_value_info("X", T.FLOAT, ["B", 4])],
+            [h.make_tensor_value_info("Y", T.FLOAT, ["B", 1, 4])],
+            [nh.from_array(np.array([1], np.int64), "axes")]),
+            ir_version=10, opset_imports=[h.make_opsetid("", 18)])
+        # Only a scalar becomes a one-element shape vector.
+        vector = h.make_model(h.make_graph(
+            [h.make_node("Shape", ["X"], ["dims"]),
+             h.make_node("Unsqueeze", ["dims", "axes"], ["Y"], name="vector_unsqueeze")], "vector",
+            [h.make_tensor_value_info("X", T.FLOAT, ["B", 4])],
+            [h.make_tensor_value_info("Y", T.INT64, [1, 2])],
+            [nh.from_array(np.array([0], np.int64), "axes")]),
+            ir_version=10, opset_imports=[h.make_opsetid("", 18)])
+        for name, model, diagnostic in [
+            ("ir7", heads(7), "ONNX IR 8 to 10"),
+            ("ir11", heads(11), "ONNX IR 8 to 10"),
+            ("data", data, "data_unsqueeze: unsupported ONNX operation Unsqueeze"),
+            ("vector", vector, "vector_unsqueeze: unsupported ONNX operation Unsqueeze"),
+        ]:
+            with self.subTest(case=name):
+                path = self.root / (name + ".onnx")
+                onnx.save(model, path)
+                result = self.cli_run("import", "onnx", path, ok=False)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(diagnostic, result.stderr)
+
     def test_nonfinite_relu_semantics(self):
         from onnx import helper as h, TensorProto as T
         model = h.make_model(h.make_graph(

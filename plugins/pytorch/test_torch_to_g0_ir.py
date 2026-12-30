@@ -510,6 +510,28 @@ class ExporterTests(unittest.TestCase):
             model, "flat", lambda N: (torch.randn(N, 4),), [{"N": 2}, {"N": 6}],
         )
 
+    def test_expand_to_the_input_shape_is_left_out(self):
+        class Heads(nn.Module):
+            def forward(self, q, k, x):
+                # torch.export lowers the 4D matmul to expand, view and bmm;
+                # its expands keep the shape. The last one broadcasts.
+                return torch.matmul(q, k) + x.expand(q.shape[0], 3, 5, 5)
+
+        model = Heads()
+        inputs = (torch.randn(2, 3, 5, 4), torch.randn(2, 3, 4, 5), torch.randn(1, 3, 5, 5))
+        ir = self.export(model, inputs, "heads")
+        expands = [n for n in ir["nodes"] if n["operation"] == "Expand"]
+        self.assertEqual(len(expands), 1, expands)
+        source = ir["values"][expands[0]["inputs"][0]]["tensor"]["shape"]
+        self.assertEqual((source, expands[0]["attributes"]["shape"]), ([1, 3, 5, 5], [2, 3, 5, 5]))
+        self.assert_matches_torch(model, inputs, "heads")
+        template = self.export(
+            model, (inputs[0], inputs[1], inputs[2]), "heads_dynamic",
+            dynamic_dims={"B": [(0, 0), (1, 0)]},
+        )
+        expands = [n for n in template["nodes"] if n["operation"] == "Expand"]
+        self.assertEqual([n["attributes"]["shape"] for n in expands], [["B", 3, 5, 5]])
+
     def test_unsupported_dimension_dependencies_are_rejected(self):
         class Gram(nn.Module):
             def forward(self, x):

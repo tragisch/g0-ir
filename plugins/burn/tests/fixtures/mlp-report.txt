@@ -1,0 +1,6 @@
+parameter input.weight ba0amla6lptjm [4x16] float32 1
+parameter input.bias 55djrm1dvrcia [16] float32 3
+parameter hidden.weight s5tl4t3qkgt58 [16x16] float32 7
+parameter hidden.bias a33l3v5tui91g [16] float32 9
+parameter output.weight 0fmhem23geoss [16x3] float32 13
+parameter output.bias m6qefklhosvaa [3] float32 15

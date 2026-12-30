@@ -19,5 +19,3 @@ Run from the repository root with Cargo:
 - [PyTorch TinyModel](pytorch_tinymodel/README.md) — import, execute and emit code.
 - [PyTorch Transformer](pytorch_transformer/README.md) — compare a masked encoder across backends.
 - [TensorFlow TinyModel](tensorflow_tinymodel/README.md) — import a Keras model and round-trip to TensorFlow.
-
-For performance workloads, see the [benchmarks](../benchmarks/README.md).

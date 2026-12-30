@@ -1,4 +1,43 @@
 {
+  "tools/mantra/coreai_native.py": {
+    "def native_build(": ["REQ-COREAI-005"],
+    "def native_conformance(": ["REQ-COREAI-006"],
+    "def native_session(": ["REQ-COREAI-007"],
+    "def native_specialization(": {"clarifies": ["REQ-COREAI-008"]},
+    "def native_dynamic(": ["REQ-COREAI-011"],
+    "def benchmark_evidence(": ["REQ-COREAI-008", "REQ-COREAI-009"],
+    "def portable_evidence(": ["REQ-COREAI-005"]
+  },
+  "plugins/coreai/native/Runner.swift": {
+    "struct Runner": ["REQ-COREAI-005"]
+  },
+  "plugins/coreai/native/Signature.swift": {
+    "public struct RuntimeSignature": ["REQ-COREAI-011"]
+  },
+  "plugins/coreai/native/Tensor.swift": {
+    "public struct Tensor": ["REQ-COREAI-006"]
+  },
+  "plugins/coreai/native/PreparedSession.swift": {
+    "public actor PreparedSession": ["REQ-COREAI-005", "REQ-COREAI-007", "REQ-COREAI-011"],
+    "public enum ComputePolicy": ["REQ-COREAI-008"]
+  },
+  "plugins/coreai/benchmarks/compare.py": {
+    "def measure(": ["REQ-COREAI-009"]
+  },
+  "tools/mantra/cubecl.py": {
+    "def release_plugin(": ["REQ-CUBECL-001", "REQ-CUBECL-008"],
+    "def benchmark_artifacts(": ["REQ-CUBECL-009"]
+  },
+  "tools/mantra/burn.py": {
+    "def native_comparison(": ["REQ-BURN-007"],
+    "def import_example(": {"clarifies": ["REQ-BURN-008"]}
+  },
+  "plugins/burn/examples/burn_native.rs": {
+    "fn main(": ["REQ-BURN-007"]
+  },
+  "plugins/burn/reproduce.py": {
+    "def main(": ["REQ-BURN-008"]
+  },
   "plugins/onnx/corpus.py": {
     "def generate(": ["REQ-ONNX-001"]
   },
@@ -39,6 +78,10 @@
     "    def test_export_native_shape_expression(": ["REQ-ONNX-007"],
     "    def test_literal_zero_runtime_reshape(": ["REQ-ONNX-007"],
     "    def test_nonfinite_relu_semantics(": ["REQ-ONNX-003", "REQ-ONNX-004"],
+    "    def test_layer_normalization_and_division_import(": ["REQ-ONNX-004", "REQ-ONNX-007"],
+    "    def test_shape_vectors_leave_no_constants(": ["REQ-ONNX-007"],
+    "    def test_torch_onnx_export_runs_with_dynamic_batch_and_sequence(": ["REQ-ONNX-001", "REQ-ONNX-004", "REQ-ONNX-007"],
+    "    def test_unsqueeze_identity_and_ir_versions(": ["REQ-ONNX-001", "REQ-ONNX-004", "REQ-ONNX-007"],
     "    def test_scan_custom_rnn(": ["REQ-ONNX-008", "REQ-DYN-009", "REQ-DYN-011"]
   },
   "crates/g0-ir/src/emitters/dot.rs": {
@@ -90,7 +133,8 @@
     "    def test_dynamic_batch_exports_a_template(": ["REQ-TORCH-008"],
     "    def test_dynamic_batch_transformer_binds_reshape_targets(": ["REQ-TORCH-008"],
     "    def test_derived_sizes_become_dimension_expressions(": ["REQ-TORCH-008"],
-    "    def test_unsupported_dimension_dependencies_are_rejected(": ["REQ-TORCH-008"]
+    "    def test_unsupported_dimension_dependencies_are_rejected(": ["REQ-TORCH-008"],
+    "    def test_expand_to_the_input_shape_is_left_out(": ["REQ-TORCH-006", "REQ-TORCH-008"]
   },
   "plugins/pytorch/src/lib.rs": {
     "fn emit_module(": ["REQ-XFW-001","REQ-XFW-002","REQ-XFW-003"]

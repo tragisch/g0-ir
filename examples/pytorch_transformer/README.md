@@ -13,9 +13,6 @@ uv run --locked --project plugins/pytorch python examples/pytorch_transformer/co
 ```
 
 Omit `--skip-export` to regenerate the graph and weight package from
-[`encoder_model.py`](encoder_model.py). Set `--iterations 0` for a correctness-only
-comparison. The optional `--backend nm_lib` requires the
+[`encoder_model.py`](encoder_model.py). The commands compare numerical outputs. Set `--iterations N` to measure this
+example on your hardware. The optional `--backend nm_lib` requires the
 [nm_lib static library](../../plugins/nm_lib/README.md).
-
-See the [G0-IR 0.5.0 benchmark baseline](../../benchmarks/RESULTS.md)
-for paired latency measurements.

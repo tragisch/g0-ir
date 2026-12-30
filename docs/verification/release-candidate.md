@@ -28,7 +28,7 @@ bazel run --lockfile_mode=error //benchmarks:smoke
 ```
 
 Save each `target/mantra` directory before the next run. On an equipped macOS
-host add `--local-backends` and `--nm-lib-archive` to the release pilot using the
+host add `--cubecl`, `--local-backends` and `--nm-lib-archive` to the release pilot using the
 [native test guide](../native-tests.md#optional-environments). Run cross-framework
 tests when evaluating runtime or numerical changes. Use paired benchmarks for
 informative performance comparisons. Benchmark smoke validates outputs and
@@ -46,7 +46,7 @@ bazel run --lockfile_mode=error //tools/testing:mutations
 The [candidate workflow](../../.github/workflows/release-candidate.yml)
 runs the two native configurations, the optional macOS backends and the
 mutation suite. Provision a macOS ARM64 runner labelled `g0-ir-backends`
-with `G0_IR_NM_LIB_DIR`, `G0_IR_NM_LIB_ARCHIVE`, the compatible SDK and
+with `G0_IR_NM_LIB_DIR`, `G0_IR_NM_LIB_ARCHIVE`, native Metal, the compatible SDK and
 locked plugin environments.
 
 To assemble saved results manually, set `MUTATION_RUN` to the completed

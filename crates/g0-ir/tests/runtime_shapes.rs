@@ -812,3 +812,130 @@ fn scan_rejects_mismatched_carry_signature() {
     let error = g0_ir::ScanModel::from_json(&scan_document(&body, "null")).unwrap_err();
     assert!(error.to_string().contains("carry shape"));
 }
+
+fn bind(b: usize, s: usize) -> std::collections::BTreeMap<String, usize> {
+    [("B".to_string(), b), ("S".to_string(), s)].into()
+}
+
+// verifies: REQ-DYN-019
+#[test]
+fn pytorch_template_runs_as_runtime_model_like_bound_templates() {
+    let template = include_str!("fixtures/pytorch-template.json");
+    assert_eq!(json::declared_dimensions(template).unwrap(), ["B", "S"]);
+    let model = RuntimeGraph::from_template(template).unwrap();
+    assert_eq!(
+        RuntimeGraph::from_json(&json::template_to_runtime(template).unwrap())
+            .unwrap()
+            .graph(),
+        model.graph()
+    );
+    let mut session = RuntimeSession::new(model.clone());
+    for (b, s) in [(1, 3), (4, 7), (2, 1), (1, 3), (3, 5)] {
+        let bound = json::from_json_with_dimensions(template, &bind(b, s)).unwrap();
+        assert_eq!(model.specialize(&[vec![b, s, 8]]).unwrap(), bound);
+        let inputs = [floats(&[b, s, 8], b * 7 + s)];
+        let actual = session.execute(&inputs).unwrap();
+        let expected = static_result(bound, &inputs);
+        assert_eq!(actual, expected, "B={b} S={s}");
+        assert_eq!(actual[0].shape, [b * s, 8]);
+    }
+    assert_eq!(session.prepared_plan_count(), 4);
+}
+
+// verifies: REQ-DYN-019
+#[test]
+fn template_conversion_preserves_expressions_ports_and_weights() {
+    let mut g = Graph::new("preserve");
+    let x = g
+        .input("x", TensorType::new(DType::Float32, vec![2, 3, 4]))
+        .unwrap();
+    let w = g
+        .constant_external(
+            "w",
+            TensorType::new(DType::Float32, vec![4, 4]),
+            g0_ir::ExternalTensorData {
+                package: "w.girw".into(),
+                offset: 64,
+                byte_length: 64,
+                element_count: 16,
+                storage_dtype: g0_ir::WeightStorageDType::Float32,
+            },
+        )
+        .unwrap();
+    let target = g
+        .constant_i64("target", TensorType::new(DType::Int64, vec![2]), [6, 4])
+        .unwrap();
+    let y = g.matmul("y", x, w).unwrap();
+    let z = g.reshape("z", y, [6, 4]).unwrap();
+    g.set_output(z).unwrap();
+    g.set_output(target).unwrap();
+    g.set_output(y).unwrap();
+    let source = json::to_json(&g)
+        .replace("[2,3,4]", r#"["B","S",4]"#)
+        .replace("[6,4]", r#"["B*S",4]"#);
+    let template = format!(r#"{{"dimensions":["B","S"],{}"#, &source[1..]);
+    let envelope = json::template_to_runtime(&template).unwrap();
+    for expected in [
+        r#""runtime_version":1"#,
+        r#""dimensions":{"B":{},"S":{}}"#,
+        r#""shape":["B*S",4]"#,
+        r#""values":["B*S",4]"#,
+        r#""package":"w.girw""#,
+        r#""offset":64"#,
+    ] {
+        assert!(envelope.contains(expected), "{expected}: {envelope}");
+    }
+    let model = RuntimeGraph::from_json(&envelope).unwrap();
+    let names = |graph: &Graph, ids: &[g0_ir::ValueId]| {
+        ids.iter()
+            .map(|id| graph.values[id.0].name.clone().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(model.graph(), &model.graph().inputs), ["x"]);
+    assert_eq!(
+        names(model.graph(), &model.graph().outputs),
+        ["z", "target", "y"]
+    );
+    assert_eq!(
+        model.input_shapes().next().unwrap(),
+        [
+            RuntimeDimension::Expression("B".into()),
+            RuntimeDimension::Expression("S".into()),
+            RuntimeDimension::Fixed(4)
+        ]
+    );
+    for (b, s) in [(2, 3), (5, 1)] {
+        assert_eq!(
+            model.specialize(&[vec![b, s, 4]]).unwrap(),
+            json::from_json_with_dimensions(&template, &bind(b, s)).unwrap()
+        );
+    }
+    // The template itself still binds with --dim.
+    assert!(json::from_json(&template).is_err());
+}
+
+// verifies: REQ-DYN-019
+#[test]
+fn template_symbols_must_occur_directly_in_an_input() {
+    let template = include_str!("fixtures/spec/templates/batch_reshape.g0-ir.json");
+    // T appears only in a derived shape and attribute.
+    let hidden = template
+        .replace(r#""dimensions": ["N"]"#, r#""dimensions": ["N", "T"]"#)
+        .replace(r#""N*4""#, r#""N*4+T-T""#);
+    assert_ne!(hidden, template);
+    for error in [
+        json::template_to_runtime(&hidden).unwrap_err().to_string(),
+        RuntimeGraph::from_template(&hidden)
+            .unwrap_err()
+            .to_string(),
+    ] {
+        assert!(error.contains("`T`"), "{error}");
+    }
+    assert!(RuntimeGraph::from_template(template).is_ok());
+    // Runtime envelopes are not templates.
+    let envelope = include_str!("fixtures/runtime-attention.json");
+    assert!(matches!(
+        json::template_to_runtime(envelope),
+        Err(json::JsonError::RuntimeModel)
+    ));
+}

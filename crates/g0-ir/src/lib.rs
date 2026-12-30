@@ -237,7 +237,8 @@ pub use optimizer::{
     OptimizeError,
 };
 pub use runtime::{
-    DimensionBounds, ExecutorError, ExecutorState, ReferenceExecutor, RuntimeDimension,
+    DimensionBounds, ExecutorError, ExecutorState, ReferenceExecutor, Region, RegionCounts,
+    RegionPort, RegionProgram, RegionSession, RegionStep, RegionType, RuntimeDimension,
     RuntimeGraph, RuntimeSession, RuntimeShapeError, RuntimeTensor, ScanModel, ScanSession,
     TensorValue,
 };

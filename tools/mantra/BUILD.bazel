@@ -4,6 +4,9 @@ py_library(
     name = "pilot_lib",
     srcs = [
         "__init__.py",
+        "burn.py",
+        "coreai_native.py",
+        "cubecl.py",
         "pilot.py",
         "python_tests.py",
     ],

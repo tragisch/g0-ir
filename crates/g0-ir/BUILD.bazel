@@ -14,6 +14,25 @@ exports_files(
     visibility = ["//plugins/coreai:__pkg__"],
 )
 
+exports_files(
+    [
+        "tests/fixtures/spec/valid/external_weights.g0-ir.json",
+        "tests/fixtures/weights_v2.girw",
+    ],
+    visibility = ["//plugins/coreai:__pkg__"],
+)
+
+# Shared ONNX attention fixture for optional backend conformance.
+exports_files(
+    [
+        "tests/fixtures/runtime-attention.json",
+        "tests/fixtures/runtime-attention-ort.txt",
+        # Admitted by the CubeCL Tanh kernel; run on Metal by its scan_test.
+        "tests/fixtures/conformance/standalone_activation.g0-ir.json",
+    ],
+    visibility = ["//visibility:public"],
+)
+
 filegroup(
     name = "conformance_corpus",
     srcs = glob(["tests/fixtures/conformance/*"]),
@@ -80,10 +99,12 @@ rust_library(
         "src/runtime/memory.rs",
         "src/runtime/mod.rs",
         "src/runtime/plan.rs",
+        "src/runtime/region.rs",
         "src/runtime/scan.rs",
         "src/runtime/state.rs",
         "src/runtime/value.rs",
         "src/serialization/json.rs",
+        "src/serialization/json/region.rs",
         "src/serialization/json/runtime.rs",
         "src/serialization/mod.rs",
         "src/types.rs",
@@ -146,9 +167,16 @@ g0_ir_test(
     name = "runtime_shapes_test",
     src = "tests/runtime_shapes.rs",
     compile_data = [
+        "tests/fixtures/pytorch-template.json",
         "tests/fixtures/runtime-attention.json",
         "tests/fixtures/runtime-attention-ort.txt",
+        "tests/fixtures/spec/templates/batch_reshape.g0-ir.json",
     ],
+)
+
+g0_ir_test(
+    name = "regions_test",
+    src = "tests/regions.rs",
 )
 
 g0_ir_codegen_test(
@@ -292,6 +320,7 @@ rust_test(
     srcs = ["tests/external_plugins.rs"],
     data = [
         "tests/fixtures/execution_mlp.g0-ir.json",
+        "tests/fixtures/runtime-attention.json",
         ":external_backend",
         ":g0-ir",
     ],

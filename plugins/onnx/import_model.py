@@ -10,8 +10,9 @@ IMPORT_OPS = {v: k for k, v in OPS.items()}
 
 
 def import_graph(model):
-    if model.ir_version != 10 or [(x.domain, x.version) for x in model.opset_import] != [("", 18)]:
-        raise ValueError("requires ONNX IR 10, standard domain, opset 18")
+    # torch.onnx.export writes IR 8; IR 8 to 10 read opset 18 alike.
+    if model.ir_version not in (8, 9, 10) or [(x.domain, x.version) for x in model.opset_import] != [("", 18)]:
+        raise ValueError("requires ONNX IR 8 to 10, standard domain, opset 18")
     if model.functions or model.training_info or model.graph.sparse_initializer:
         raise ValueError("functions, training and sparse initializers are unsupported")
     if any(n.op_type == "Scan" for n in model.graph.node):
@@ -27,6 +28,7 @@ def import_graph(model):
                 symbols[dim.dim_param] = symbol
                 dimensions[symbol] = {}
     public = {v.name: v for v in (*model.graph.input, *model.graph.output)}
+    public_outputs = {v.name for v in model.graph.output}
     reserved = {name for node in graph.node for name in (*node.input, *node.output)}
     reserved.update(v.name for v in (*graph.input, *graph.output, *graph.value_info, *graph.initializer))
 
@@ -108,7 +110,8 @@ def import_graph(model):
         allowed = {"Gemm": {"alpha", "beta", "transA", "transB"}, "Constant": {"value"},
                    "Conv": {"pads", "strides", "dilations", "group", "kernel_shape", "auto_pad"},
                    "Transpose": {"perm"}, "Softmax": {"axis"}, "Gather": {"axis"},
-                   "Concat": {"axis"}, "Reshape": {"allowzero"}}.get(op, set())
+                   "Concat": {"axis"}, "Reshape": {"allowzero"},
+                   "LayerNormalization": {"axis", "epsilon", "stash_type"}}.get(op, set())
         if attrs.keys() - allowed:
             raise ValueError(f"{label}: unsupported attributes {sorted(attrs.keys() - allowed)}")
         if op == "Constant":
@@ -137,6 +140,15 @@ def import_graph(model):
         if op == "Gather" and all(x in shape_vectors for x in ins) and attrs.get("axis", 0) in (0, -1):
             if all(type(i) is int for i in shape_vectors[ins[1]]):
                 shape_vectors[out] = [shape_vectors[ins[0]][i] for i in shape_vectors[ins[1]]]
+        elif (op == "Unsqueeze" and len(ins) == 2 and all(x in shape_vectors for x in ins)
+              and types[ins[0]][1] == []):
+            # torch.onnx.export turns each extent into a one-element vector
+            # before Concat builds a Reshape target. Shape inference already
+            # rejects axes other than 0 and -1 for a scalar.
+            types[out] = "int64", [1]
+            shape_vectors[out] = shape_vectors[ins[0]]
+            emit("Constant", out, data={"kind": "inline", "storage_dtype": "int64", "values": shape_vectors[out]})
+            continue
         elif op == "Concat" and all(x in shape_vectors for x in ins) and attrs.get("axis") in (0, -1):
             shape_vectors[out] = [item for x in ins for item in shape_vectors[x]]
         elif op in ("Add", "Sub", "Mul") and all(x in shape_vectors for x in ins):
@@ -170,6 +182,9 @@ def import_graph(model):
         if op == "Identity":
             if ins[0] in shape_vectors:
                 shape_vectors[out] = shape_vectors[ins[0]]
+            if out not in public_outputs:
+                ids[out] = ids[ins[0]]
+                continue
             # The optimizer removes identity Reshapes, potentially aliasing a
             # named output to its input. Preserve the distinct public value.
             condition = fresh(out + "_identity_condition", "bool", [])
@@ -186,6 +201,29 @@ def import_graph(model):
             condition = fresh(out + "_relu_negative", "bool", types[ins[0]][1])
             emit("Less", condition, [ins[0], zero])
             emit("Where", out, [condition, zero, ins[0]])
+            continue
+        if op == "LayerNormalization":
+            # Normalizes the trailing axes from `axis` with float32 statistics,
+            # as G0-IR LayerNorm does; scale and bias cover exactly those axes.
+            shape = types[ins[0]][1]
+            axis = attrs.get("axis", -1)
+            axis = axis + len(shape) if axis < 0 else axis
+            normalized = shape[axis:] if 0 <= axis < len(shape) else []
+            if (attrs.get("stash_type", 1) != 1):
+                raise ValueError(f"{label}: LayerNormalization requires stash_type 1")
+            if (len(ins) not in (2, 3) or not normalized
+                    or any(type(d) is not int for d in normalized)
+                    or any(types[x][0] != "float32" for x in ins)
+                    or any(types[x][1] != normalized for x in ins[1:])):
+                raise ValueError(f"{label}: LayerNormalization requires float32 operands, fixed "
+                                 "normalized extents and scale and bias of exactly those extents")
+            emit("LayerNorm", out, ins, {"normalized_shape": normalized,
+                                        "epsilon": float(attrs.get("epsilon", 1e-5))})
+            continue
+        if op == "Div":
+            if len(ins) != 2 or any(types[x][0] != "float32" for x in ins):
+                raise ValueError(f"{label}: Div requires float32 inputs")
+            emit("Div", out, ins)
             continue
         if op not in IMPORT_OPS:
             raise ValueError(f"{label}: unsupported ONNX operation {op}")
@@ -220,6 +258,24 @@ def import_graph(model):
             attrs = ({"shape": target, "reshape_mode": "literal_zero" if attrs.get("allowzero") else "copy_zero"}
                      if dynamic else {"shape": types[out][1]})
         emit(mapped, out, ins, attrs)
+    # Shape vectors become Reshape attributes; the shape computations that
+    # held them and are read by no remaining node are left out.
+    alive = {n["id"] for n in nodes}
+    while True:
+        used = {i for n in nodes if n["id"] in alive for i in n["inputs"]}
+        used |= {ids[v.name] for v in graph.output}
+        dead = {n["id"] for n in nodes
+                if n["id"] in alive and n["id"] not in used and n["name"] in shape_vectors}
+        if not dead:
+            break
+        alive -= dead
+    kept = sorted(alive)
+    renumber = {old: new for new, old in enumerate(kept)}
+    values = [dict(values[i], id=renumber[i], producer=renumber[i]) for i in kept]
+    nodes = [dict(nodes[i], id=renumber[i], inputs=[renumber[x] for x in nodes[i]["inputs"]],
+                  outputs=[renumber[i]]) for i in kept]
+    ids = {name: renumber[i] for name, i in ids.items() if i in renumber}
+    anonymous = {k: dict(v, value=renumber[v["value"]]) for k, v in anonymous.items()}
     result = {"format_version": 4, "opset_version": 5, "name": graph.name or "onnx",
             "metadata": {}, "inputs": [ids[v.name] for v in graph.input],
             "outputs": [ids[v.name] for v in graph.output], "values": values, "nodes": nodes}

@@ -16,6 +16,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 from tools.release import release
+from tools.mantra import burn, coreai_native, cubecl
 from tools.testing.native_tests import NM_LIB_FFI_TARGETS, ROOT, enter_checkout, run as run_tests, test_owners
 
 OUTPUT = ROOT / "target/mantra"
@@ -108,7 +109,8 @@ def external_annotations(root, records, owners, files, tests):
         for prefix, keys in bindings.items():
             kind = "verifies"
             if isinstance(keys, dict):
-                if set(keys) != {"clarifies"} or not (path.endswith(".py") and prefix.startswith("    def test_")):
+                if set(keys) != {"clarifies"} or not ((path.endswith(".py") and prefix.startswith("    def test_"))
+                                                       or (path in ("tools/mantra/coreai_native.py", "tools/mantra/burn.py") and prefix.startswith("def "))):
                     raise ValueError(f"{path}: invalid supplementary binding {prefix}")
                 kind, keys = "clarifies", keys["clarifies"]
             if not isinstance(keys, list) or not keys:
@@ -124,10 +126,11 @@ def external_annotations(root, records, owners, files, tests):
                     raise ValueError(f"{path}: check Python test binding {prefix}")
                 tests["python:" + path, name[1]] = (dict.fromkeys(keys, kind), location)
                 traces.append(dict(kind=kind, ids=keys, line=i + 1))
-            elif path == "tools/release/release.py" and prefix.startswith("def "):
+            elif path in ("tools/release/release.py", "tools/mantra/burn.py", "tools/mantra/cubecl.py", "tools/mantra/coreai_native.py") and prefix.startswith("def "):
                 name = prefix.removeprefix("def ").removesuffix("(")
-                tests["release", name] = (dict.fromkeys(keys, "verifies"), location)
-                traces.append(dict(kind="verifies", ids=keys, line=i + 1))
+                label = {"tools/mantra/burn.py": burn.LABEL, "tools/mantra/cubecl.py": cubecl.LABEL, "tools/mantra/coreai_native.py": coreai_native.LABEL}.get(path, "release")
+                tests[label, name] = (dict.fromkeys(keys, kind), location)
+                traces.append(dict(kind=kind, ids=keys, line=i + 1))
             elif prefix.startswith(("fn ", "    fn ")) and ("tests" in Path(path).parts or prefix.startswith("    ")):
                 function = re.fullmatch(r"fn (\w+)\(\) \{", lines[i].strip())
                 if not function or not i or lines[i - 1].strip() != "#[test]" or len(owners.get(path, ())) != 1:
@@ -153,6 +156,8 @@ def external_annotations(root, records, owners, files, tests):
 def annotations(root, records):
     files, tests = [], {}
     owners = test_owners(root)
+    owners.update(cubecl.OWNERS)
+    owners.update(burn.OWNERS)
     aliases = consolidated_successors(records)
     for package in [root, *sorted(root.glob("crates/*")), *sorted(root.glob("plugins/*"))]:
         for path in sorted(p for sub in ("src", "tests") for p in (package / sub).rglob("*.rs")):
@@ -426,6 +431,16 @@ MOVED_TESTS = {
 }
 
 
+RENAMED_TESTS = {
+    # Rank-4 MatMul became supported (REQ-CUBECL-010); the Softmax rejection stays.
+    ("//plugins/cubecl:session_test", "rank_four_matmul_and_nonlast_softmax_are_rejected"):
+        "nonlast_softmax_is_rejected",
+    ("//plugins/cubecl:profile_test", "phase_three_pins_actual_corpus_split"): "pins_actual_corpus_split",
+    ("//plugins/cubecl:profile_test", "phase_three_executes_every_admitted_corpus_case"): "executes_every_admitted_corpus_case",
+    ("//plugins/cubecl:session_test", "phase_two_rejects_unsupported_shapes_and_layouts"): "rejects_unsupported_shapes_and_layouts",
+}
+
+
 def regressions(previous, rows):
     """Keep earlier claims and every acceptance case, including pre-AP10 names."""
     entries = re.findall(r"^\| \[(REQ-[A-Z]+-\d{3})\](.+)\*\*(\w+)\*\* \|$", previous, re.M)
@@ -453,6 +468,7 @@ def regressions(previous, rows):
             elif label.startswith("python:plugins/"):
                 label = label.replace("_to_graphir.py", "_to_g0_ir.py")
             moved = MOVED_TESTS.get((label, name))
+            name = RENAMED_TESTS.get((label, name), name)
             if label in ("python:plugins/cross_framework/test_conversions.py",
                          "python:conformance/cross_framework/test_conversions.py"):
                 label = "python:tools/testing/conformance/cross_framework/test_conversions.py"
@@ -683,13 +699,24 @@ def main(argv=()):
         check_release = published or "--check-release" in argv
         platform_only = "--platform-only" in argv
         onnx_enabled = "--onnx" in argv
-        argv = [arg for arg in argv if arg not in ("--check-release", "--check-published", "--platform-only", "--onnx")]
+        cubecl_enabled = "--cubecl" in argv
+        burn_enabled = "--burn" in argv
+        coreai_enabled = "--coreai-native" in argv
+        benchmark_args = [arg for arg in argv if arg.startswith("--coreai-benchmark-evidence=")]
+        if len(benchmark_args) > 1 or (benchmark_args and not coreai_enabled):
+            raise ValueError("one --coreai-benchmark-evidence=PATH requires --coreai-native")
+        coreai_benchmark = Path(benchmark_args[0].split("=", 1)[1]).absolute() if benchmark_args else None
+        argv = [arg for arg in argv if arg not in ("--check-release", "--check-published", "--platform-only", "--onnx", "--cubecl", "--burn")]
+        argv = [arg for arg in argv if arg != "--coreai-native" and arg not in benchmark_args]
         if check_release and "--check-cargo" not in argv:
             argv.append("--check-cargo")
         native = run_tests(argv)
         validate_run(native)
         targets = dict(native["targets"], release=release_results(native, check_release, published))
         targets.update(python_results(tests, native["local_backends"], Path(tmp), onnx_enabled=onnx_enabled))
+        targets.update(cubecl.results(ROOT, cubecl_enabled, tests))
+        targets.update(burn.results(ROOT, burn_enabled, tests))
+        targets.update(coreai_native.results(ROOT, coreai_enabled, coreai_benchmark, tests))
         runs = evidence(records, tests, targets, nm_lib_ffi=native["nm_lib_ffi"])
         print("Native test roles:", dict(classify_native(runs)))
         for row in rows.values():
@@ -702,7 +729,7 @@ def main(argv=()):
                     if shutil.which(tool) else "unavailable"
                     for tool in ("bazel", "rustc", "cargo")}
         host = {key: native[key] for key in ("revision", "platform", "arch", "local_backends", "nm_lib_ffi")}
-        host.update(runtime=runtime_metadata(native, argv, check_release, onnx_enabled=onnx_enabled),
+        host.update(cubecl=cubecl_enabled, burn=burn_enabled, coreai_native=coreai_enabled, runtime=runtime_metadata(native, argv, check_release, onnx_enabled=onnx_enabled),
                     versions=versions, environment=os.environ.get("G0_IR_EXECUTION_ENV", platform.platform()),
                     test_sha256=hashlib.sha256((OUTPUT / "test-runs.json").read_bytes()).hexdigest())
         if platform_only:

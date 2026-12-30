@@ -20,7 +20,7 @@ Define the tested ONNX and G0-IR interchange subset before implementation. ONNX 
 
 **Acceptance.** Pin Python, ONNX, ONNX Runtime, ONNX IR and opset versions. Publish separate import/export matrices for operators, versions, attributes, operand roles, dtypes, shapes, weight forms and rejections. Inventory a reproducible MLP, CNN and variable-shape attention model, with framework-exported MLP and attention, plus shape computation, multiple typed ports, inline/external weights, fixed zero, unknown and repeated dimensions, invalid shape relations and zero-valued attributes. Record provenance, license, generator, versions, inputs and expected results; identify missing operators before claiming the profile.
 
-The [P0 profile and reproducible corpus](../../plugins/onnx/README.md) record the versions, operation inventory and independent reference checks.
+The [P0 profile and reproducible corpus](../../plugins/onnx/README.md) record the versions, operation inventory and independent reference checks. Import accepts ONNX IR 8 to 10 with opset 18, since `torch.onnx.export` writes IR 8; export writes IR 10. A framework export of a transformer block with dynamic batch and sequence size, which computes its reshape targets with Shape, Gather, Unsqueeze and Concat, is imported and checked against ONNX Runtime and in both directions.
 
 # `REQ-ONNX-002`: Integrate an optional ONNX plugin and its files
 

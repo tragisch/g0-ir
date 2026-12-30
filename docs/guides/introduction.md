@@ -17,6 +17,8 @@ runtime without writing a separate importer for every source framework.
 
 G0-IR currently specializes static shapes at load time. See the [scope](scope.md)
 and [backend capabilities](capabilities.md) before choosing a target.
+For performance decisions, measure your model and inputs on the intended
+backend and hardware.
 
 ## Choose your workflow
 

@@ -257,3 +257,72 @@ pub(crate) fn read_runtime_graph(input: &str) -> Result<RuntimeGraph, JsonError>
         lifetimes,
     })
 }
+
+/// Converts a load-time template into a runtime version 1 envelope.
+///
+/// The template's `dimensions` become envelope symbols without bounds. Shapes,
+/// expressions, integer-array attributes, inline `int64` values, ports and
+/// weight references stay as they are, so binding the envelope with concrete
+/// input shapes gives the graph that [`super::from_json_with_dimensions`]
+/// gives for the same sizes. Every symbol must occur directly in an input
+/// dimension; the error names a symbol that does not.
+// links: DES-DYN-002
+// satisfies: REQ-DYN-019
+pub fn template_to_runtime(input: &str) -> Result<String, JsonError> {
+    let mut template = Parser::new(input).parse()?;
+    let root = object_mut(&mut template, "template")?;
+    if root.contains_key("runtime_version") {
+        return Err(JsonError::RuntimeModel);
+    }
+    let symbols = read_declared_dimensions(root)?;
+    root.remove("dimensions");
+    let mut dimensions = BTreeMap::new();
+    for symbol in symbols {
+        dimensions.insert(symbol, JsonValue::Object(BTreeMap::new()));
+    }
+    let envelope = JsonValue::Object(BTreeMap::from([
+        (
+            "runtime_version".to_string(),
+            JsonValue::Number(JsonNumber::from(1)),
+        ),
+        ("dimensions".to_string(), JsonValue::Object(dimensions)),
+        ("graph".to_string(), template),
+    ]));
+    let mut text = String::new();
+    write_json_value(&mut text, &envelope);
+    // The runtime reader checks the graph, the expressions and that every
+    // symbol occurs directly in an input.
+    read_runtime_graph(&text)?;
+    Ok(text)
+}
+
+fn write_json_value(json: &mut String, value: &JsonValue) {
+    match value {
+        JsonValue::Null => json.push_str("null"),
+        JsonValue::Bool(value) => json.push_str(if *value { "true" } else { "false" }),
+        JsonValue::Number(number) => json.push_str(&number.text),
+        JsonValue::String(text) => write_quoted(json, text),
+        JsonValue::Array(items) => {
+            json.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    json.push(',');
+                }
+                write_json_value(json, item);
+            }
+            json.push(']');
+        }
+        JsonValue::Object(fields) => {
+            json.push('{');
+            for (index, (key, item)) in fields.iter().enumerate() {
+                if index > 0 {
+                    json.push(',');
+                }
+                write_quoted(json, key);
+                json.push(':');
+                write_json_value(json, item);
+            }
+            json.push('}');
+        }
+    }
+}

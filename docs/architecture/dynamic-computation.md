@@ -25,6 +25,10 @@ Use the existing static corpus and [paired benchmark protocol](../../benchmarks/
 Keep existing load-time templates. Introduce a versioned fixed-rank symbolic signature for runtime-variable inputs and propagate constraints through supported operations. Bind and check concrete dimensions before kernel execution, including checked element and byte counts. Keep static dimensions specialized. A dynamic model may retain compatible prepared plans, with a documented finite retention bound. Request scheduling and batching policy belong to the host. Output shapes and explicit KV-cache state remain typed.
 
 The [runtime-shape contract](../specifications/runtime-shapes.md) specifies runtime version 1, shape binding, an eight-plan session cache, CLI specialization and explicit backend capability negotiation.
+A load-time template converts into a runtime version 1 envelope in the core
+(`template_to_runtime`, `RuntimeGraph::from_template`); the envelope keeps the
+template's graph unchanged, so frontends without their own runtime writer, such
+as PyTorch, reach dynamic execution.
 
 # `DES-DYN-003`: Compose typed regions and structured control flow
 
@@ -33,7 +37,7 @@ The [runtime-shape contract](../specifications/runtime-shapes.md) specifies runt
 
 Represent programs as typed regions containing acyclic dataflow graphs. Region arguments and results define boundaries and captures are explicit. If selects exactly one region. While and Scan transport explicit carry values and maintain declared shape invariants. Dispatch occurs at region boundaries; reusable static regions continue through their prepared paths. Bound work through invocation budgets and release temporary values after their final use. The program format, importer, compiler, visualization and capability checks describe region ownership, nested features and supported combinations explicitly.
 
-The [Scan program contract](../specifications/scan-program.md) specifies the first supported region and its invocation budget, carry ownership and output shapes.
+The [Scan program contract](../specifications/scan-program.md) specifies the first supported region and its invocation budget, carry ownership and output shapes. The [region program contract](../specifications/region-program.md) (runtime version 3) adds nestable If and While regions over concrete graphs on the reference executor: names are defined once per region, nested regions see only their inputs, and one budget bounds all While iterations of an invocation.
 
 # `DES-DYN-004`: Model random sampling as explicit state transitions
 

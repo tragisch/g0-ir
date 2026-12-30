@@ -36,6 +36,11 @@ htmlcov/
 /.grail-db/
 /artifacts/
 /evidence/
+
+# Local CubeCL measurements and sealed verification archives
+/plugins/cubecl/benchmarks/results/
+/plugins/cubecl/verification/results/
+/benchmarks/results/cubecl-prototypes/
 *.log
 *.tmp
 *.bak

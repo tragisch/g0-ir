@@ -71,6 +71,27 @@ impl ScanModel {
         })
     }
 
+    /// The concrete body: inputs carry and element, outputs next carry and
+    /// sample.
+    pub fn body(&self) -> &Graph {
+        &self.body
+    }
+
+    /// Public names of the initial carry and the sequence.
+    pub fn input_names(&self) -> &[String; 2] {
+        &self.inputs
+    }
+
+    /// Public names of the final carry and the stacked outputs.
+    pub fn output_names(&self) -> &[String; 2] {
+        &self.outputs
+    }
+
+    /// The declared length: fixed, symbolic or unknown.
+    pub fn length(&self) -> &RuntimeDimension {
+        &self.length
+    }
+
     fn input_shape(&self, port: usize) -> &[usize] {
         &self.body.values[self.body.inputs[port].0].tensor.shape
     }

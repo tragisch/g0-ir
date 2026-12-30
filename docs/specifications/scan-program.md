@@ -32,6 +32,12 @@ source contains the emitted concrete body and `run_scan(initial, sequence,
 steps, budget)`, which returns final carry and flattened scan output.
 The caller supplies the number of steps and a budget explicitly.
 
+The CubeCL plugin advertises runtime version 2 as well. It checks the body
+against its concrete Metal profile and passes the program on; its runner and
+`CubeClScanSession` prepare the body once and run it per step with an explicit
+budget ([plan](../plans/cubecl-scan.md)). Other plugins keep the default
+rejection of the `Backend::emit_scan` hook.
+
 The pinned ONNX Runtime 1.32.0 CPU implementation rejects an empty Scan
 sequence with an internal slicer error. The ONNX 1.24.0 reference evaluator
 also rejects zero-length scans with collected outputs. G0-IR evaluates empty sequences

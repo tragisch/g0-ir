@@ -92,9 +92,37 @@ where
         return Ok(backend.capabilities().to_profile_json());
     }
     let options = parse_options(args)?;
-    let graph = json::from_json(&read_input()?).map_err(|error| error.to_string())?;
-    let output = backend
-        .emit(&graph, &options.emit)
-        .map_err(|error| error.to_string())?;
+    let document = read_input()?;
+    let output = match json::from_json(&document) {
+        Ok(graph) => backend.emit(&graph, &options.emit),
+        Err(json::JsonError::RuntimeModel) => {
+            let capabilities = backend.capabilities();
+            match json::runtime_version(&document).map_err(|error| error.to_string())? {
+                1 if capabilities.runtime_versions.contains(&1) => {
+                    let model = crate::RuntimeGraph::from_json(&document)
+                        .map_err(|error| error.to_string())?;
+                    capabilities
+                        .check_runtime(&model)
+                        .and_then(|()| backend.emit_runtime(&model, &document, &options.emit))
+                }
+                1 => {
+                    return Err(
+                        "backend does not support runtime_version 1; explicitly specialize with g0-ir json --shape"
+                            .into(),
+                    )
+                }
+                2 if capabilities.runtime_versions.contains(&2) => {
+                    let model =
+                        crate::ScanModel::from_json(&document).map_err(|error| error.to_string())?;
+                    capabilities
+                        .check(model.body())
+                        .and_then(|()| backend.emit_scan(&model, &document, &options.emit))
+                }
+                version => return Err(format!("backend does not support runtime_version {version}")),
+            }
+        }
+        Err(error) => return Err(error.to_string()),
+    }
+    .map_err(|error| error.to_string())?;
     deliver(output, options.out.as_deref())
 }

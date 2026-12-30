@@ -3,6 +3,163 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 package(default_visibility = ["//visibility:private"])
 
+# The macOS 27 SDK is intentionally an optional local toolchain. The
+# portable emitter has no dependency on either of these targets.
+genrule(
+    name = "native_session",
+    srcs = [
+        "native/PreparedSession.swift",
+        "native/Signature.swift",
+        "native/Tensor.swift",
+    ],
+    outs = [
+        "native/CoreAIRuntimeSession.swiftmodule",
+        "native/libCoreAIRuntimeSession.a",
+    ],
+    cmd = """
+        export DEVELOPER_DIR="$${DEVELOPER_DIR:-$$(/usr/bin/xcode-select -p)}"
+        sdk=$$(/usr/bin/xcrun --sdk macosx --show-sdk-path)
+        cache=$$(mktemp -d)
+        trap 'rm -rf "$$cache"' EXIT
+        /usr/bin/xcrun --sdk macosx swiftc -O -swift-version 6 -parse-as-library \\
+          -target arm64-apple-macos27.0 -sdk "$$sdk" -module-cache-path "$$cache" \\
+          -module-name CoreAIRuntimeSession -package-name G0IRCoreAI -emit-module -emit-library -static \\
+          -emit-module-path $(location native/CoreAIRuntimeSession.swiftmodule) \\
+          -o $(location native/libCoreAIRuntimeSession.a) $(SRCS)
+    """,
+    tags = [
+        "local",
+        "manual",
+        "requires-macos27",
+    ],
+    target_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:macos",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "native_runner",
+    srcs = [
+        "native/CoreAIRuntimeSession.swiftmodule",
+        "native/Runner.swift",
+        "native/libCoreAIRuntimeSession.a",
+    ],
+    outs = ["g0-ir-coreai-run"],
+    cmd = """
+        export DEVELOPER_DIR="$${DEVELOPER_DIR:-$$(/usr/bin/xcode-select -p)}"
+        sdk=$$(/usr/bin/xcrun --sdk macosx --show-sdk-path)
+        cache=$$(mktemp -d)
+        trap 'rm -rf "$$cache"' EXIT
+        /usr/bin/xcrun --sdk macosx swiftc -O -swift-version 6 -parse-as-library \\
+          -target arm64-apple-macos27.0 -sdk "$$sdk" -module-cache-path "$$cache" \\
+          -I $$(dirname $(location native/CoreAIRuntimeSession.swiftmodule)) \\
+          $(location native/Runner.swift) $(location native/libCoreAIRuntimeSession.a) -o $@
+    """,
+    executable = True,
+    tags = [
+        "local",
+        "manual",
+        "requires-macos27",
+    ],
+    target_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:macos",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "native_session_test_binary",
+    srcs = [
+        "native/CoreAIRuntimeSession.swiftmodule",
+        "native/SessionTests.swift",
+        "native/libCoreAIRuntimeSession.a",
+    ],
+    outs = ["native/session-tests"],
+    cmd = """
+        export DEVELOPER_DIR="$${DEVELOPER_DIR:-$$(/usr/bin/xcode-select -p)}"
+        sdk=$$(/usr/bin/xcrun --sdk macosx --show-sdk-path)
+        cache=$$(mktemp -d)
+        trap 'rm -rf "$$cache"' EXIT
+        /usr/bin/xcrun --sdk macosx swiftc -O -swift-version 6 -parse-as-library \\
+          -target arm64-apple-macos27.0 -sdk "$$sdk" -module-cache-path "$$cache" \\
+          -I $$(dirname $(location native/CoreAIRuntimeSession.swiftmodule)) \\
+          -package-name G0IRCoreAI $(location native/SessionTests.swift) $(location native/libCoreAIRuntimeSession.a) -o $@
+    """,
+    executable = True,
+    tags = [
+        "local",
+        "manual",
+        "requires-macos27",
+    ],
+    target_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:macos",
+    ],
+)
+
+genrule(
+    name = "native_benchmark",
+    srcs = [
+        "native/Benchmark.swift",
+        "native/CoreAIRuntimeSession.swiftmodule",
+        "native/libCoreAIRuntimeSession.a",
+    ],
+    outs = ["g0-ir-coreai-bench"],
+    cmd = """
+        export DEVELOPER_DIR="$${DEVELOPER_DIR:-$$(/usr/bin/xcode-select -p)}"
+        sdk=$$(/usr/bin/xcrun --sdk macosx --show-sdk-path)
+        cache=$$(mktemp -d)
+        trap 'rm -rf "$$cache"' EXIT
+        /usr/bin/xcrun --sdk macosx swiftc -O -swift-version 6 -parse-as-library \\
+          -target arm64-apple-macos27.0 -sdk "$$sdk" -module-cache-path "$$cache" \\
+          -I $$(dirname $(location native/CoreAIRuntimeSession.swiftmodule)) \\
+          $(location native/Benchmark.swift) $(location native/libCoreAIRuntimeSession.a) -o $@
+    """,
+    executable = True,
+    tags = [
+        "local",
+        "manual",
+        "requires-macos27",
+    ],
+    target_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:macos",
+    ],
+)
+
+sh_test(
+    name = "native_runtime_test",
+    timeout = "long",
+    srcs = ["native/verify.sh"],
+    data = [
+        "native/verify.py",
+        "tests/fixtures/dynamic-transformer-onnx.json",
+        "tests/fixtures/dynamic-transformer-torch-onnx.json",
+        ":g0-ir-coreai",
+        ":native_runner",
+        ":native_session_test_binary",
+        "//:g0-ir",
+        "//crates/g0-ir:tests/fixtures/execution_mlp.g0-ir.json",
+        "//crates/g0-ir:tests/fixtures/runtime-attention.json",
+        "//crates/g0-ir:tests/fixtures/runtime-attention-ort.txt",
+        "//crates/g0-ir:tests/fixtures/spec/valid/external_weights.g0-ir.json",
+        "//crates/g0-ir:tests/fixtures/weights_v2.girw",
+        "//tools/testing/conformance:corpus",
+    ],
+    tags = [
+        "local",
+        "manual",
+        "requires-macos27",
+    ],
+    target_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:macos",
+    ],
+)
+
 rust_library(
     name = "g0_ir_coreai",
     srcs = ["src/lib.rs"],
@@ -26,6 +183,21 @@ rust_test(
     size = "small",
     srcs = ["tests/coreai_unit.rs"],
     compile_data = ["//crates/g0-ir:tests/fixtures/execution_mlp.g0-ir.json"],
+    edition = "2021",
+    deps = [
+        ":g0_ir_coreai",
+        "//:g0_ir_lib",
+    ],
+)
+
+rust_test(
+    name = "coreai_runtime_test",
+    size = "small",
+    srcs = ["tests/coreai_runtime.rs"],
+    compile_data = [
+        "tests/fixtures/dynamic-transformer-onnx.json",
+        "//crates/g0-ir:tests/fixtures/runtime-attention.json",
+    ],
     edition = "2021",
     deps = [
         ":g0_ir_coreai",

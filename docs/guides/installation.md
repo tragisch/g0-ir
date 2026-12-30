@@ -65,7 +65,8 @@ Core AI model creation and execution require macOS 27 and its compatible
 Core AI environment (see [setup](../../plugins/coreai/README.md)). A native
 nm_lib FFI session needs the matching external library and archive (see
 [nm_lib setup](../../plugins/nm_lib/README.md)). The Rust backend generates
-standard-library-only source.
+standard-library-only source. For native Metal on Apple Silicon, build the
+[optional CubeCL plugin](../../plugins/cubecl/README.md) with its own Bazel module.
 
 See the [plugin safety and discovery rules](backends.md#plugin-safety) before
 adding an executable to `PATH`.

@@ -501,6 +501,161 @@ fn serve_with_answers_the_plugin_protocol() {
     assert_eq!(rust, backends::rust::emit(&linear(1)).unwrap());
 }
 
+/// Advertises runtime version 1 and returns the envelope it receives.
+struct RuntimeEcho {
+    operations: Vec<Operation>,
+}
+
+impl Backend for RuntimeEcho {
+    fn name(&self) -> &str {
+        "echo"
+    }
+
+    fn description(&self) -> &str {
+        "return runtime envelopes"
+    }
+
+    fn capabilities(&self) -> Capabilities {
+        let mut profile = Capabilities::new("echo")
+            .with_opset_versions([5])
+            .with_operations(self.operations.iter().cloned())
+            .with_dtypes([DType::Float32])
+            .with_limits(
+                Operation::Softmax,
+                OperationLimits::new().with_rule(ProfileRule::LastAxis),
+            );
+        profile.runtime_versions = vec![1];
+        profile
+    }
+
+    fn emit(&self, _: &Graph, _: &EmitOptions) -> Result<BackendOutput, BackendError> {
+        Ok(BackendOutput::Text("static".into()))
+    }
+
+    fn emit_runtime(
+        &self,
+        model: &g0_ir::RuntimeGraph,
+        document: &str,
+        _: &EmitOptions,
+    ) -> Result<BackendOutput, BackendError> {
+        assert_eq!(model.graph().inputs.len(), 2);
+        Ok(BackendOutput::Text(document.into()))
+    }
+}
+
+// verifies: REQ-PLG-005
+#[test]
+fn serve_with_passes_runtime_envelopes_only_to_advertising_backends() {
+    let envelope = fs::read_to_string(fixture_dir().join("runtime-attention.json")).unwrap();
+    let all = Operation::ALL.to_vec();
+    let echo = RuntimeEcho { operations: all };
+    // The envelope arrives unchanged; profile limits that need concrete shapes
+    // are left to the backend.
+    let output = g0_ir::plugin::serve_with(&echo, &[], || Ok(envelope.clone())).unwrap();
+    assert_eq!(output, envelope);
+    // Operations and dtypes are checked before the backend sees the model.
+    let narrow = RuntimeEcho {
+        operations: vec![Operation::Input, Operation::Constant, Operation::MatMul],
+    };
+    let error = g0_ir::plugin::serve_with(&narrow, &[], || Ok(envelope.clone())).unwrap_err();
+    assert!(error.contains("Transpose"), "{error}");
+    // A backend without runtime version 1 keeps rejecting envelopes.
+    let files = Files { path: "args.txt" };
+    let error = g0_ir::plugin::serve_with(&files, &[], || Ok(envelope.clone())).unwrap_err();
+    assert!(error.contains("runtime_version 1"), "{error}");
+    let error =
+        g0_ir::plugin::serve_with(&backends::rust::RustBackend, &[], || Ok(envelope.clone()))
+            .unwrap_err();
+    assert!(error.contains("runtime_version 1"), "{error}");
+    // Scan programs are not runtime version 1 envelopes.
+    let scan = r#"{"runtime_version": 2, "name": "scan", "inputs": [], "outputs": [], "length": 1, "body": {}}"#;
+    let error = g0_ir::plugin::serve_with(&echo, &[], || Ok(scan.to_string())).unwrap_err();
+    assert!(error.contains("runtime_version 2"), "{error}");
+}
+
+/// Advertises runtime version 2 for bodies of Input, Add and ReLU.
+struct ScanEcho;
+
+impl Backend for ScanEcho {
+    fn name(&self) -> &str {
+        "scan-echo"
+    }
+
+    fn description(&self) -> &str {
+        "return Scan programs"
+    }
+
+    fn capabilities(&self) -> Capabilities {
+        let mut profile = Capabilities::new("scan-echo")
+            .with_opset_versions([1, 2, 3, 4, 5])
+            .with_operations([Operation::Input, Operation::Add, Operation::ReLU])
+            .with_multiple_outputs(true)
+            .with_dtypes([DType::Float32]);
+        profile.runtime_versions = vec![2];
+        profile
+    }
+
+    fn emit(&self, _: &Graph, _: &EmitOptions) -> Result<BackendOutput, BackendError> {
+        Ok(BackendOutput::Text("static".into()))
+    }
+
+    fn emit_scan(
+        &self,
+        model: &g0_ir::ScanModel,
+        document: &str,
+        _: &EmitOptions,
+    ) -> Result<BackendOutput, BackendError> {
+        assert_eq!(
+            model.input_names(),
+            &["initial".to_string(), "sequence".to_string()]
+        );
+        assert_eq!(model.body().inputs.len(), 2);
+        Ok(BackendOutput::Text(document.into()))
+    }
+}
+
+fn scan_program(sample: Operation) -> String {
+    let mut body = Graph::new("cell");
+    let h = body
+        .input("h", TensorType::new(DType::Float32, [2]))
+        .unwrap();
+    let x = body
+        .input("x", TensorType::new(DType::Float32, [2]))
+        .unwrap();
+    let next = body.add("next", h, x).unwrap();
+    let out = match sample {
+        Operation::ReLU => body.relu("sample", next).unwrap(),
+        _ => body.tanh("sample", next).unwrap(),
+    };
+    body.set_output(next).unwrap();
+    body.set_output(out).unwrap();
+    format!(
+        r#"{{"runtime_version":2,"name":"scan","inputs":["initial","sequence"],"outputs":["final","samples"],"length":"steps","body":{}}}"#,
+        json::to_json(&body)
+    )
+}
+
+// verifies: REQ-PLG-005
+#[test]
+fn serve_with_passes_scan_programs_only_to_advertising_backends() {
+    let program = scan_program(Operation::ReLU);
+    let output = g0_ir::plugin::serve_with(&ScanEcho, &[], || Ok(program.clone())).unwrap();
+    assert_eq!(output, program);
+    // The body is checked against the profile before the backend sees it.
+    let tanh = scan_program(Operation::Tanh);
+    let error = g0_ir::plugin::serve_with(&ScanEcho, &[], || Ok(tanh)).unwrap_err();
+    assert!(error.contains("Tanh"), "{error}");
+    // Invalid programs fail in the core.
+    let invalid = r#"{"runtime_version": 2, "name": "scan", "inputs": [], "outputs": [], "length": 1, "body": {}}"#;
+    assert!(g0_ir::plugin::serve_with(&ScanEcho, &[], || Ok(invalid.into())).is_err());
+    // Backends without runtime version 2 keep the default rejection.
+    let echo = RuntimeEcho {
+        operations: Operation::ALL.to_vec(),
+    };
+    let error = g0_ir::plugin::serve_with(&echo, &[], || Ok(program.clone())).unwrap_err();
+    assert!(error.contains("runtime_version 2"), "{error}");
+}
+
 // verifies: REQ-RUST-011
 #[test]
 fn no_optimize_reaches_the_builtin_backend() {

@@ -1,8 +1,14 @@
-# Inference benchmarks
+# Developer benchmarks
 
-Measure G0-IR runtime graph handling against direct execution of the same
-computations. The [0.5.0 baseline](RESULTS.md) covers thirteen workloads on
-Apple M3 and Intel N150, including a recurrent tensor size sweep.
+Use the reference workloads to investigate runtime overhead, resource use and
+regressions on the same hardware. Application latency depends on the model,
+backend, runtime, device and measurement boundary. For deployment decisions,
+measure the actual workload on the target system. Benchmark programs and
+result archives belong to the source checkout; the g0-ir crate package
+excludes them.
+
+- [Core historical results and raw reports](RESULTS.md).
+- [CubeCL kernel and backend measurements](../plugins/cubecl/benchmarks/README.md).
 
 ## Run
 

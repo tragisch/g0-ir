@@ -4,15 +4,15 @@ product_id: "G0-IR",
 
 # Runtime plan preparation
 
-Backend P0 is a follow-up to the ONNX candidate. The
-[0.6 plan](../release-0.6.md) defines the release decision.
+Backend preparation is verified on main. The
+[verification record](../verification/backend-preparation.md) documents acceptance.
 The [runtime contract](../specifications/runtime-shapes.md) remains authoritative.
 
 # `REQ-PREP-001`: Preserve concrete execution across preparation
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-PREP-001"
-- **Source:** "docs/release-0.6.md / Delivery B / 1 and 2"
+- **Source:** "docs/specifications/runtime-shapes.md"
 - **Method:** "Differential"
 - **Backend:** "Reference"
 
@@ -26,7 +26,7 @@ The implementation uses a private preparation function and the existing model sc
 
 - **Parents:** ["PRD-006"]
 - **Design:** "DES-PREP-001"
-- **Source:** "docs/release-0.6.md / Delivery B / 1"
+- **Source:** "docs/specifications/runtime-shapes.md"
 - **Method:** "Integration"
 - **Backend:** "Reference"
 
@@ -40,7 +40,7 @@ The runtime cache tests cover eviction order, complete keys and session isolatio
 
 - **Parents:** ["PRD-002"]
 - **Design:** "DES-PREP-001"
-- **Source:** "docs/release-0.6.md / Delivery B / 1 and 3"
+- **Source:** "docs/specifications/runtime-shapes.md"
 - **Method:** "Integration"
 - **Backend:** "Reference"
 

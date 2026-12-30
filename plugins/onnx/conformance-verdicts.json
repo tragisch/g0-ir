@@ -48,8 +48,8 @@
     "unoptimized": "rejected"
   },
   "attention_block": {
-    "optimized": "rejected",
-    "unoptimized": "rejected"
+    "optimized": "accepted",
+    "unoptimized": "accepted"
   },
   "dense_relu_softmax_bf16": {
     "optimized": "rejected",

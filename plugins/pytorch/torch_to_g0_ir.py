@@ -617,7 +617,12 @@ class Converter:
 
     def expand(self, node: Any) -> None:
         shape, _ = self.meta(node)
-        self.emit(node, "Expand", [self.values[node.args[0]]], {"shape": shape})
+        source = node.args[0]
+        if list(source.meta["val"].shape) == list(shape):
+            # torch.export lowers matmul to expands that keep the shape.
+            self.values[node] = self.values[source]
+            return
+        self.emit(node, "Expand", [self.values[source]], {"shape": shape})
 
     def pad(self, node: Any) -> None:
         source = node.args[0]

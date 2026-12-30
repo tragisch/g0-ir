@@ -24,8 +24,11 @@
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 
+mod region;
 mod runtime;
+pub(crate) use region::{read_region_program, write_region_program};
 pub(crate) use runtime::read_runtime_graph;
+pub use runtime::template_to_runtime;
 
 pub(crate) fn runtime_version(input: &str) -> Result<i64, JsonError> {
     let value = Parser::new(input).parse()?;

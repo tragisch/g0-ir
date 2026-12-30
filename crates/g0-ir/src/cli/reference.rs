@@ -56,6 +56,43 @@ pub(super) fn run_scan_executor(
     Ok(format_runtime_outputs(names.iter(), result))
 }
 
+/// Run a region program (runtime version 3); its inputs have fixed shapes.
+// links: DES-DYN-003
+// satisfies: REQ-DYN-008
+pub(super) fn run_region_executor(
+    program: crate::RegionProgram,
+    options: &Options,
+) -> Result<String, String> {
+    if !options.shapes.is_empty() || !options.dims.is_empty() {
+        return Err("region programs declare fixed input shapes; omit --shape and --dim".into());
+    }
+    let mut supplied: std::collections::BTreeMap<_, _> = options.inputs.iter().cloned().collect();
+    if supplied.len() != options.inputs.len() {
+        return Err("each region program input takes one --input".into());
+    }
+    let inputs = program
+        .body()
+        .inputs
+        .iter()
+        .map(|port| {
+            let raw = supplied
+                .remove(&port.name)
+                .ok_or_else(|| format!("missing --input for {}", port.name))?;
+            Ok(crate::RuntimeTensor {
+                dtype: port.ty.dtype.clone(),
+                shape: port.ty.shape.clone(),
+                value: parse_tensor_input(&port.name, &port.ty.dtype, &raw)?,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    if let Some(name) = supplied.keys().next() {
+        return Err(format!("unknown region program input `{name}`"));
+    }
+    let names = program.body().outputs.clone();
+    let result = crate::RegionSession::new(program)?.execute(&inputs, SCAN_BUDGET)?;
+    Ok(format_runtime_outputs(names.iter(), result))
+}
+
 pub(super) fn runtime_input_shapes(
     model: &crate::RuntimeGraph,
     options: &Options,

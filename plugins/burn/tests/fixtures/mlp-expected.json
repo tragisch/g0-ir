@@ -1,0 +1,79 @@
+{
+  "inputs": [
+    {
+      "data": [
+        0.35300004482269287,
+        0.4140000343322754,
+        -0.8840000033378601,
+        0.8940000534057617,
+        -0.6629999876022339,
+        0.6239999532699585,
+        0.33399999141693115,
+        0.3309999704360962,
+        -0.9520000219345093,
+        -0.24699997901916504,
+        0.40299999713897705,
+        0.0700000524520874,
+        0.590999960899353,
+        -0.390999972820282,
+        0.5410000085830688,
+        -0.8090000152587891,
+        -0.6419999599456787,
+        0.24300003051757812,
+        0.6480000019073486,
+        -0.5850000381469727
+      ],
+      "dtype": "float32",
+      "name": "x",
+      "shape": [
+        5,
+        4
+      ]
+    }
+  ],
+  "model": "Linear 4x16, ReLU, Dropout 0.2, Linear 16x16, ReLU, Dropout 0.2, Linear 16x3",
+  "name": "mlp",
+  "oracle": "Burn CPU inference (flex backend) of the trained model in inference form",
+  "outputs": [
+    {
+      "data": [
+        0.6502132415771484,
+        0.7030541896820068,
+        -0.1637798398733139,
+        -0.34770330786705017,
+        0.3480827510356903,
+        -0.48564308881759644,
+        0.038877539336681366,
+        -0.06777355074882507,
+        -0.7799952626228333,
+        -0.451019287109375,
+        -0.8430719375610352,
+        0.036045923829078674,
+        -0.6946561336517334,
+        -0.6070891618728638,
+        -0.8609541058540344
+      ],
+      "dtype": "float32",
+      "name": "y",
+      "shape": [
+        5,
+        3
+      ]
+    }
+  ],
+  "provenance": {
+    "burn": "0.22.1",
+    "data": "xorshift values in [-1, 1), see examples/models/mod.rs",
+    "generator": "cargo run --locked --release --example trained_fixtures -- tests/fixtures",
+    "learning_rate": 0.01,
+    "loss": "mean squared error against a fixed teacher",
+    "optimizer": "Adam, default configuration",
+    "seed": 20261230,
+    "steps": 80
+  },
+  "running_statistics": {},
+  "tolerance": {
+    "absolute": 0.00001,
+    "relative": 0.0001
+  }
+}
